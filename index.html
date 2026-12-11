@@ -3,20 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>KAZIK HUB — Mini App</title>
+  <title>HUB — Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #09090f;
-      --card: #131320;
-      --card-2: #1a1a2b;
-      --text: #f4f4ff;
-      --muted: #8f90ad;
-      --accent: #7c4dff;
-      --accent-2: #00e5ff;
-      --ok: #22e584;
-      --warn: #ff4d6d;
-      --border: rgba(255, 255, 255, 0.08);
+      --bg: #000000;
+      --surface: #0c0c0c;
+      --surface-2: #161616;
+      --fg: #ffffff;
+      --muted: #9a9a9a;
+      --line: #262626;
+      --line-strong: #ffffff;
     }
 
     * {
@@ -28,9 +25,9 @@
     body {
       margin: 0;
       padding: 14px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #1a1133 0%, var(--bg) 55%);
-      color: var(--text);
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       min-height: 100vh;
     }
 
@@ -46,263 +43,373 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
       padding: 12px 14px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
     }
 
-    .user-info {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .brand {
-      font-size: 11px;
-      letter-spacing: 1.4px;
-      color: var(--accent-2);
-      font-weight: 800;
-    }
-
-    .player {
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    .wallet {
+    .brand-block {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
 
-    .balance-pill {
-      background: var(--card-2);
-      border: 1px solid rgba(34, 229, 132, 0.28);
-      color: var(--ok);
-      font-weight: 800;
-      font-size: 14px;
-      padding: 8px 12px;
-      border-radius: 12px;
-    }
-
-    button {
-      border: none;
-      border-radius: 12px;
-      font-family: inherit;
+    .brand-title {
+      font-size: 15px;
       font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .avatar-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      padding: 0;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-2);
+      color: var(--fg);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
       cursor: pointer;
-      transition: transform 0.08s ease, opacity 0.15s ease;
+      flex-shrink: 0;
     }
 
-    button:active {
-      transform: scale(0.96);
+    .avatar-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
-    .btn-topup {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #07070d;
-      padding: 8px 12px;
-      font-size: 13px;
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
     }
 
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 16px;
-    }
-
-    .panel-title {
-      margin: 0 0 12px;
-      font-size: 16px;
-      font-weight: 800;
+    .card-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      margin-bottom: 12px;
     }
 
-    .games-grid {
+    .card-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .games-list {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .game-card {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 16px;
+    .game-tile {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
       padding: 14px;
+      color: var(--fg);
       text-align: left;
-      color: var(--text);
+      cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
 
-    .game-card:hover {
-      border-color: rgba(0, 229, 255, 0.45);
+    .game-tile:active,
+    .btn:active,
+    .method-btn:active,
+    .amount-btn:active {
+      transform: scale(0.98);
     }
 
-    .game-icon {
-      font-size: 24px;
+    .game-tile:hover {
+      border-color: var(--line-strong);
     }
 
     .game-name {
       font-size: 15px;
-      font-weight: 800;
+      font-weight: 700;
     }
 
-    .game-desc {
+    .game-sub {
       font-size: 12px;
       color: var(--muted);
       line-height: 1.35;
     }
 
-    .hidden {
-      display: none !important;
+    .btn {
+      background: var(--fg);
+      color: var(--bg);
+      border: 1px solid var(--fg);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    .stage-header {
+    .btn-ghost {
+      background: transparent;
+      color: var(--fg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--line-strong);
+    }
+
+    .profile-row {
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+    }
+
+    .profile-row:last-child {
+      border-bottom: none;
+    }
+
+    .profile-label {
+      color: var(--muted);
+    }
+
+    .profile-val {
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .balance-big {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .methods-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
       margin-bottom: 12px;
     }
 
-    .btn-back {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 12px;
+    .method-btn {
+      background: var(--surface-2);
+      color: var(--fg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 8px;
       font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    .btn-action {
-      background: var(--ok);
-      color: #06110b;
-      padding: 11px 16px;
-      font-size: 14px;
-      width: 100%;
+    .method-btn.active {
+      background: var(--fg);
+      color: var(--bg);
+      border-color: var(--fg);
     }
 
-    .clicker-arena {
+    .amounts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .amount-btn {
+      background: var(--surface-2);
+      color: var(--fg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .amount-btn.active {
+      border-color: var(--fg);
+    }
+
+    .arena {
       position: relative;
-      height: 250px;
-      background: #0d0d17;
-      border: 1px solid var(--border);
-      border-radius: 16px;
+      height: 240px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
       overflow: hidden;
       margin-bottom: 12px;
     }
 
-    .target-orb {
+    .target {
       position: absolute;
-      width: 64px;
-      height: 64px;
+      width: 58px;
+      height: 58px;
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #ffffff, var(--accent-2) 45%, var(--accent));
-      box-shadow: 0 0 24px rgba(0, 229, 255, 0.55);
+      background: var(--fg);
+      color: var(--bg);
+      border: 1px solid var(--fg);
+      font-size: 12px;
+      font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 900;
-      color: #080810;
+      cursor: pointer;
     }
 
     canvas {
       width: 100%;
-      height: 260px;
+      height: 240px;
       display: block;
-      background: #0d0d17;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      margin-bottom: 12px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin-bottom: 10px;
     }
 
-    .controls-row {
+    .steer-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
-    .btn-steer {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 12px;
-      font-size: 15px;
-    }
-
-    .status-line {
-      font-size: 13px;
+    .note {
+      margin-top: 10px;
+      font-size: 12px;
       color: var(--muted);
-      margin-top: 8px;
-      min-height: 18px;
+      line-height: 1.4;
+      min-height: 16px;
+    }
+
+    .hidden {
+      display: none !important;
     }
   </style>
 </head>
 <body>
   <div class="app">
     <header class="topbar">
-      <div class="user-info">
-        <span class="brand">WEB-APPKAZIK</span>
-        <span class="player" id="playerName">Игрок</span>
+      <div class="brand-block">
+        <button class="btn-ghost hidden" id="backToHubBtn">← Назад</button>
+        <span class="brand-title" id="headerTitle">Игры</span>
       </div>
-      <div class="wallet">
-        <div class="balance-pill" id="balanceView">0 CR</div>
-        <button class="btn-topup" id="topupBtn">+ Пополнить</button>
-      </div>
+      <button class="avatar-btn" id="avatarBtn" title="Профиль" aria-label="Открыть профиль">
+        <span id="avatarFallback">U</span>
+      </button>
     </header>
 
-    <section class="panel" id="hubView">
-      <div class="panel-title">
-        <span>Игровой хаб</span>
-        <span style="font-size:12px;color:var(--muted);">v0.1</span>
+    <!-- Главный хаб игр -->
+    <section class="card" id="hubSection">
+      <div class="card-head">
+        <h2 class="card-title">Список игр</h2>
+        <span style="font-size:13px;font-weight:700;" id="hubBalance">0</span>
       </div>
-      <div class="games-grid">
-        <button class="game-card" data-game="clicker">
-          <span class="game-icon">⚡</span>
-          <span class="game-name">Неон-Тап</span>
-          <span class="game-desc">Лови шары на время и качай комбо за монеты.</span>
+      <div class="games-list">
+        <button class="game-tile" data-open="tap">
+          <span class="game-name">Точка</span>
+          <span class="game-sub">Тапай по меткам на время и набирай очки.</span>
         </button>
-        <button class="game-card" data-game="dodge">
-          <span class="game-icon">🛸</span>
-          <span class="game-name">Уворот</span>
-          <span class="game-desc">Рули влево-вправо и не лови красные блоки.</span>
+        <button class="game-tile" data-open="dodge">
+          <span class="game-name">Блоки</span>
+          <span class="game-sub">Уходи от падающих препятствий влево-вправо.</span>
         </button>
       </div>
-      <div class="status-line" id="hubStatus">Ставки убраны — только игры и баланс.</div>
+      <div class="note" id="hubNote">Тапни на аватарку справа вверху, чтобы открыть профиль и пополнение.</div>
     </section>
 
-    <section class="panel hidden" id="clickerView">
-      <div class="stage-header">
-        <button class="btn-back" data-back>← Хаб</button>
-        <strong id="clickerStats">Очки: 0 | Время: 15с</strong>
+    <!-- Профиль и пополнение -->
+    <section class="card hidden" id="profileSection">
+      <div class="card-head">
+        <h2 class="card-title">Профиль</h2>
       </div>
-      <div class="clicker-arena" id="clickerArena">
-        <div class="target-orb hidden" id="targetOrb">TAP</div>
+
+      <div style="margin-bottom:14px;">
+        <div class="note" style="margin:0 0 4px;">Текущий баланс</div>
+        <div class="balance-big" id="profileBalance">0</div>
       </div>
-      <button class="btn-action" id="startClickerBtn">Старт раунда (15 сек)</button>
-      <div class="status-line" id="clickerMsg">Жми старт и тапай по шару!</div>
+
+      <div style="margin-bottom:14px;">
+        <div class="profile-row">
+          <span class="profile-label">Имя</span>
+          <span class="profile-val" id="pName">Гость</span>
+        </div>
+        <div class="profile-row">
+          <span class="profile-label">Username</span>
+          <span class="profile-val" id="pUsername">—</span>
+        </div>
+        <div class="profile-row">
+          <span class="profile-label">Telegram ID</span>
+          <span class="profile-val" id="pId">—</span>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--line);padding-top:14px;">
+        <h3 class="card-title" style="margin-bottom:10px;">Пополнение</h3>
+
+        <div class="methods-grid" id="methodGroup">
+          <button class="method-btn active" data-method="stars">Звёзды</button>
+          <button class="method-btn" data-method="sbp">Рубли (СБП)</button>
+          <button class="method-btn" data-method="crypto">Crypto</button>
+        </div>
+
+        <div class="amounts-grid" id="amountGroup">
+          <button class="amount-btn active" data-amount="100">+100</button>
+          <button class="amount-btn" data-amount="500">+500</button>
+          <button class="amount-btn" data-amount="1000">+1000</button>
+        </div>
+
+        <button class="btn" style="width:100%;" id="confirmTopupBtn">Пополнить через Звёзды</button>
+        <div class="note" id="topupNote">Выбран способ: Звёзды. Позже подключим боевой счёт/бот-хендлер.</div>
+      </div>
     </section>
 
-    <section class="panel hidden" id="dodgeView">
-      <div class="stage-header">
-        <button class="btn-back" data-back>← Хаб</button>
-        <strong id="dodgeStats">Счёт: 0</strong>
+    <!-- Игра 1: Точка -->
+    <section class="card hidden" id="tapSection">
+      <div class="card-head">
+        <h2 class="card-title">Точка</h2>
+        <span style="font-size:13px;font-weight:700;" id="tapHud">0 | 15с</span>
       </div>
-      <canvas id="dodgeCanvas" width="420" height="260"></canvas>
-      <div class="controls-row">
-        <button class="btn-steer" id="leftBtn">← Влево</button>
-        <button class="btn-steer" id="rightBtn">Вправо →</button>
+      <div class="arena" id="tapArena">
+        <button class="target hidden" id="tapTarget">ТАП</button>
       </div>
-      <div style="margin-top:10px;">
-        <button class="btn-action" id="startDodgeBtn">Запустить заезд</button>
+      <button class="btn" style="width:100%;" id="tapStartBtn">Старт</button>
+      <div class="note" id="tapNote">15 секунд на раунд.</div>
+    </section>
+
+    <!-- Игра 2: Блоки -->
+    <section class="card hidden" id="dodgeSection">
+      <div class="card-head">
+        <h2 class="card-title">Блоки</h2>
+        <span style="font-size:13px;font-weight:700;" id="dodgeHud">Счёт: 0</span>
       </div>
-      <div class="status-line" id="dodgeMsg">Уворачивайся от красных блоков.</div>
+      <canvas id="dodgeCanvas" width="420" height="240"></canvas>
+      <div class="steer-row">
+        <button class="btn-ghost" id="leftBtn">← Влево</button>
+        <button class="btn-ghost" id="rightBtn">Вправо →</button>
+      </div>
+      <button class="btn" style="width:100%;" id="dodgeStartBtn">Старт</button>
+      <div class="note" id="dodgeNote">Не касайся белых блоков.</div>
     </section>
   </div>
 
@@ -311,228 +418,287 @@
     if (tg) {
       tg.ready();
       tg.expand();
+      tg.setBackgroundColor("#000000");
+      tg.setHeaderColor("#000000");
     }
 
-    const STORAGE_KEY = "kazik_miniapp_balance_v1";
-    let balance = Number(localStorage.getItem(STORAGE_KEY) || 100);
+    const BALANCE_KEY = "bw_hub_balance_v1";
+    let balance = Number(localStorage.getItem(BALANCE_KEY) || 100);
 
-    const balanceView = document.getElementById("balanceView");
-    const playerNameEl = document.getElementById("playerName");
-    const hubStatus = document.getElementById("hubStatus");
+    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+    const displayName = tgUser
+      ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ")
+      : "Гость";
+    const displayUsername = tgUser && tgUser.username ? `@${tgUser.username}` : "—";
+    const displayId = tgUser && tgUser.id ? String(tgUser.id) : "—";
 
-    const tgUser = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
-    if (tgUser) {
-      playerNameEl.textContent = tgUser.first_name + (tgUser.username ? ` (@${tgUser.username})` : "");
+    const avatarBtn = document.getElementById("avatarBtn");
+    const avatarFallback = document.getElementById("avatarFallback");
+    avatarFallback.textContent = (displayName[0] || "U").toUpperCase();
+
+    if (tgUser && tgUser.photo_url) {
+      const img = document.createElement("img");
+      img.src = tgUser.photo_url;
+      img.alt = displayName;
+      img.onload = () => {
+        avatarFallback.remove();
+        avatarBtn.appendChild(img);
+      };
     }
 
-    function renderBalance() {
-      localStorage.setItem(STORAGE_KEY, String(balance));
-      balanceView.textContent = `${balance} CR`;
+    document.getElementById("pName").textContent = displayName;
+    document.getElementById("pUsername").textContent = displayUsername;
+    document.getElementById("pId").textContent = displayId;
+
+    const hubBalance = document.getElementById("hubBalance");
+    const profileBalance = document.getElementById("profileBalance");
+
+    function syncBalanceUI() {
+      localStorage.setItem(BALANCE_KEY, String(balance));
+      hubBalance.textContent = `${balance} PTS`;
+      profileBalance.textContent = `${balance} PTS`;
     }
 
-    function addBalance(amount, reason = "") {
-      balance = Math.max(0, balance + amount);
-      renderBalance();
-      if (reason) hubStatus.textContent = reason;
+    function changeBalance(delta) {
+      balance = Math.max(0, balance + delta);
+      syncBalanceUI();
     }
 
-    renderBalance();
+    syncBalanceUI();
 
-    // Демо-пополнение: позже заменишь на вызов бота / платёжного шлюза
-    document.getElementById("topupBtn").addEventListener("click", () => {
-      addBalance(50, "Баланс пополнен на +50 CR (тест-режим).");
+    // Навигация между экранами
+    const sections = {
+      hub: document.getElementById("hubSection"),
+      profile: document.getElementById("profileSection"),
+      tap: document.getElementById("tapSection"),
+      dodge: document.getElementById("dodgeSection")
+    };
+    const headerTitle = document.getElementById("headerTitle");
+    const backToHubBtn = document.getElementById("backToHubBtn");
+
+    let tapInterval = null;
+    let dodgeRaf = null;
+
+    const titles = {
+      hub: "Игры",
+      profile: "Профиль",
+      tap: "Точка",
+      dodge: "Блоки"
+    };
+
+    function openScreen(name) {
+      Object.values(sections).forEach((s) => s.classList.add("hidden"));
+      sections[name].classList.remove("hidden");
+      headerTitle.textContent = titles[name] || "Игры";
+      backToHubBtn.classList.toggle("hidden", name === "hub");
+
+      if (name !== "tap" && tapInterval) {
+        clearInterval(tapInterval);
+        tapInterval = null;
+        document.getElementById("tapTarget").classList.add("hidden");
+      }
+      if (name !== "dodge" && dodgeRaf) {
+        cancelAnimationFrame(dodgeRaf);
+        dodgeRaf = null;
+      }
+    }
+
+    avatarBtn.addEventListener("click", () => openScreen("profile"));
+    backToHubBtn.addEventListener("click", () => openScreen("hub"));
+    document.querySelectorAll("[data-open]").forEach((btn) => {
+      btn.addEventListener("click", () => openScreen(btn.dataset.open));
+    });
+
+    // Пополнение: Звёзды / Рубли (СБП) / Crypto
+    const methodLabels = {
+      stars: "Звёзды",
+      sbp: "Рубли (СБП)",
+      crypto: "Crypto"
+    };
+    let selectedMethod = "stars";
+    let selectedAmount = 100;
+
+    const confirmTopupBtn = document.getElementById("confirmTopupBtn");
+    const topupNote = document.getElementById("topupNote");
+
+    function updateTopupButton() {
+      confirmTopupBtn.textContent = `Пополнить через ${methodLabels[selectedMethod]}`;
+    }
+
+    document.querySelectorAll("#methodGroup .method-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#methodGroup .method-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedMethod = btn.dataset.method;
+        updateTopupButton();
+        topupNote.textContent = `Способ: ${methodLabels[selectedMethod]}. Сумма: +${selectedAmount} PTS.`;
+      });
+    });
+
+    document.querySelectorAll("#amountGroup .amount-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#amountGroup .amount-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedAmount = Number(btn.dataset.amount);
+        topupNote.textContent = `Способ: ${methodLabels[selectedMethod]}. Сумма: +${selectedAmount} PTS.`;
+      });
+    });
+
+    confirmTopupBtn.addEventListener("click", () => {
+      changeBalance(selectedAmount);
+      topupNote.textContent = `Зачислено +${selectedAmount} PTS через ${methodLabels[selectedMethod]} (тест).`;
       if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
     });
 
-    const views = {
-      hub: document.getElementById("hubView"),
-      clicker: document.getElementById("clickerView"),
-      dodge: document.getElementById("dodgeView")
-    };
+    // Игра 1: Точка
+    const tapArena = document.getElementById("tapArena");
+    const tapTarget = document.getElementById("tapTarget");
+    const tapHud = document.getElementById("tapHud");
+    const tapNote = document.getElementById("tapNote");
+    const tapStartBtn = document.getElementById("tapStartBtn");
 
-    let clickerTimer = null;
-    let dodgeLoopId = null;
+    let tScore = 0;
+    let tLeft = 15;
+    let tActive = false;
 
-    function showView(name) {
-      Object.values(views).forEach((el) => el.classList.add("hidden"));
-      views[name].classList.remove("hidden");
-      if (name !== "clicker" && clickerTimer) {
-        clearInterval(clickerTimer);
-        clickerTimer = null;
-        document.getElementById("targetOrb").classList.add("hidden");
-      }
-      if (name !== "dodge" && dodgeLoopId) {
-        cancelAnimationFrame(dodgeLoopId);
-        dodgeLoopId = null;
-      }
+    function moveTarget() {
+      const maxX = Math.max(8, tapArena.clientWidth - 66);
+      const maxY = Math.max(8, tapArena.clientHeight - 66);
+      tapTarget.style.left = `${Math.floor(Math.random() * maxX)}px`;
+      tapTarget.style.top = `${Math.floor(Math.random() * maxY)}px`;
     }
 
-    document.querySelectorAll("[data-game]").forEach((btn) => {
-      btn.addEventListener("click", () => showView(btn.dataset.game));
-    });
-
-    document.querySelectorAll("[data-back]").forEach((btn) => {
-      btn.addEventListener("click", () => showView("hub"));
-    });
-
-    // Игра 1: Неон-Тап
-    const arena = document.getElementById("clickerArena");
-    const orb = document.getElementById("targetOrb");
-    const clickerStats = document.getElementById("clickerStats");
-    const clickerMsg = document.getElementById("clickerMsg");
-    const startClickerBtn = document.getElementById("startClickerBtn");
-
-    let cScore = 0;
-    let cTime = 15;
-    let cActive = false;
-
-    function placeOrb() {
-      const maxX = Math.max(10, arena.clientWidth - 74);
-      const maxY = Math.max(10, arena.clientHeight - 74);
-      orb.style.left = `${Math.floor(Math.random() * maxX)}px`;
-      orb.style.top = `${Math.floor(Math.random() * maxY)}px`;
-    }
-
-    orb.addEventListener("pointerdown", (e) => {
+    tapTarget.addEventListener("pointerdown", (e) => {
       e.preventDefault();
-      if (!cActive) return;
-      cScore += 2;
-      clickerStats.textContent = `Очки: ${cScore} | Время: ${cTime}с`;
-      placeOrb();
-      if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+      if (!tActive) return;
+      tScore += 1;
+      tapHud.textContent = `${tScore} | ${tLeft}с`;
+      moveTarget();
     });
 
-    startClickerBtn.addEventListener("click", () => {
-      if (cActive) return;
-      cScore = 0;
-      cTime = 15;
-      cActive = true;
-      startClickerBtn.disabled = true;
-      clickerMsg.textContent = "Погнали! Каждый тап = +2 очка.";
-      clickerStats.textContent = `Очки: ${cScore} | Время: ${cTime}с`;
-      orb.classList.remove("hidden");
-      placeOrb();
+    tapStartBtn.addEventListener("click", () => {
+      if (tActive) return;
+      tScore = 0;
+      tLeft = 15;
+      tActive = true;
+      tapStartBtn.disabled = true;
+      tapHud.textContent = `0 | 15с`;
+      tapNote.textContent = "Раунд идёт.";
+      tapTarget.classList.remove("hidden");
+      moveTarget();
 
-      clickerTimer = setInterval(() => {
-        cTime -= 1;
-        clickerStats.textContent = `Очки: ${cScore} | Время: ${cTime}с`;
-        if (cTime <= 0) {
-          clearInterval(clickerTimer);
-          clickerTimer = null;
-          cActive = false;
-          startClickerBtn.disabled = false;
-          orb.classList.add("hidden");
-          const reward = Math.floor(cScore / 2);
-          addBalance(reward, `Неон-Тап завершён: начислено +${reward} CR.`);
-          clickerMsg.textContent = `Раунд окончен! Награда: +${reward} CR.`;
+      tapInterval = setInterval(() => {
+        tLeft -= 1;
+        tapHud.textContent = `${tScore} | ${tLeft}с`;
+        if (tLeft <= 0) {
+          clearInterval(tapInterval);
+          tapInterval = null;
+          tActive = false;
+          tapStartBtn.disabled = false;
+          tapTarget.classList.add("hidden");
+          const reward = tScore;
+          changeBalance(reward);
+          tapNote.textContent = `Финиш: ${tScore} очков, начислено +${reward} PTS.`;
         }
       }, 1000);
     });
 
-    // Игра 2: Уворот
+    // Игра 2: Блоки
     const canvas = document.getElementById("dodgeCanvas");
     const ctx = canvas.getContext("2d");
-    const dodgeStats = document.getElementById("dodgeStats");
-    const dodgeMsg = document.getElementById("dodgeMsg");
-    const startDodgeBtn = document.getElementById("startDodgeBtn");
+    const dodgeHud = document.getElementById("dodgeHud");
+    const dodgeNote = document.getElementById("dodgeNote");
+    const dodgeStartBtn = document.getElementById("dodgeStartBtn");
 
     let dScore = 0;
-    let dRunning = false;
-    let playerX = canvas.width / 2 - 22;
-    const playerW = 44;
-    const playerH = 18;
-    let moveDir = 0;
-    let blocks = [];
-    let spawnCounter = 0;
+    let dActive = false;
+    let px = canvas.width / 2 - 20;
+    const pw = 40;
+    const ph = 14;
+    let dir = 0;
+    let obstacles = [];
+    let tick = 0;
 
-    function setMove(dir) {
-      moveDir = dir;
+    function bindHold(id, val) {
+      const el = document.getElementById(id);
+      el.addEventListener("pointerdown", () => { dir = val; });
+      el.addEventListener("pointerup", () => { if (dir === val) dir = 0; });
+      el.addEventListener("pointerleave", () => { if (dir === val) dir = 0; });
+      el.addEventListener("pointercancel", () => { if (dir === val) dir = 0; });
     }
 
-    document.getElementById("leftBtn").addEventListener("pointerdown", () => setMove(-1));
-    document.getElementById("leftBtn").addEventListener("pointerup", () => setMove(0));
-    document.getElementById("leftBtn").addEventListener("pointerleave", () => setMove(0));
-    document.getElementById("rightBtn").addEventListener("pointerdown", () => setMove(1));
-    document.getElementById("rightBtn").addEventListener("pointerup", () => setMove(0));
-    document.getElementById("rightBtn").addEventListener("pointerleave", () => setMove(0));
+    bindHold("leftBtn", -1);
+    bindHold("rightBtn", 1);
 
-    function drawDodge() {
+    function renderDodge() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(px, canvas.height - 26, pw, ph);
 
-      // Игрок
-      ctx.fillStyle = "#00e5ff";
-      ctx.fillRect(playerX, canvas.height - 32, playerW, playerH);
-
-      // Блоки
-      ctx.fillStyle = "#ff4d6d";
-      for (const b of blocks) {
-        ctx.fillRect(b.x, b.y, b.w, b.h);
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.5;
+      for (const ob of obstacles) {
+        ctx.strokeRect(ob.x, ob.y, ob.w, ob.h);
       }
     }
 
-    function stepDodge() {
-      if (!dRunning) return;
+    function loopDodge() {
+      if (!dActive) return;
+      px += dir * 5;
+      px = Math.max(6, Math.min(canvas.width - pw - 6, px));
 
-      playerX += moveDir * 5;
-      playerX = Math.max(8, Math.min(canvas.width - playerW - 8, playerX));
-
-      spawnCounter += 1;
-      if (spawnCounter % 26 === 0) {
-        blocks.push({
-          x: Math.random() * (canvas.width - 42),
-          y: -20,
-          w: 36 + Math.random() * 18,
-          h: 16,
-          speed: 2.6 + Math.min(4, dScore * 0.08)
+      tick += 1;
+      if (tick % 25 === 0) {
+        obstacles.push({
+          x: Math.random() * (canvas.width - 44),
+          y: -18,
+          w: 36 + Math.random() * 16,
+          h: 14,
+          speed: 2.7 + Math.min(4, dScore * 0.08)
         });
       }
 
-      const py = canvas.height - 32;
-      for (let i = blocks.length - 1; i >= 0; i--) {
-        const b = blocks[i];
-        b.y += b.speed;
+      const py = canvas.height - 26;
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const ob = obstacles[i];
+        ob.y += ob.speed;
 
-        const hit =
-          playerX < b.x + b.w &&
-          playerX + playerW > b.x &&
-          py < b.y + b.h &&
-          py + playerH > b.y;
-
+        const hit = px < ob.x + ob.w && px + pw > ob.x && py < ob.y + ob.h && py + ph > ob.y;
         if (hit) {
-          dRunning = false;
-          startDodgeBtn.disabled = false;
-          const reward = Math.floor(dScore / 5);
-          addBalance(reward, `Уворот окончен: начислено +${reward} CR.`);
-          dodgeMsg.textContent = `Влетел в блок! Счёт: ${dScore}, награда: +${reward} CR.`;
-          drawDodge();
+          dActive = false;
+          dodgeStartBtn.disabled = false;
+          const reward = Math.floor(dScore / 3);
+          changeBalance(reward);
+          dodgeNote.textContent = `Столкновение. Счёт: ${dScore}, начислено +${reward} PTS.`;
+          renderDodge();
           return;
         }
 
-        if (b.y > canvas.height + 20) {
-          blocks.splice(i, 1);
+        if (ob.y > canvas.height + 16) {
+          obstacles.splice(i, 1);
           dScore += 1;
-          dodgeStats.textContent = `Счёт: ${dScore}`;
+          dodgeHud.textContent = `Счёт: ${dScore}`;
         }
       }
 
-      drawDodge();
-      dodgeLoopId = requestAnimationFrame(stepDodge);
+      renderDodge();
+      dodgeRaf = requestAnimationFrame(loopDodge);
     }
 
-    startDodgeBtn.addEventListener("click", () => {
-      if (dRunning) return;
+    dodgeStartBtn.addEventListener("click", () => {
+      if (dActive) return;
       dScore = 0;
-      blocks = [];
-      spawnCounter = 0;
-      playerX = canvas.width / 2 - playerW / 2;
-      dRunning = true;
-      startDodgeBtn.disabled = true;
-      dodgeStats.textContent = "Счёт: 0";
-      dodgeMsg.textContent = "Заезд пошёл!";
-      dodgeLoopId = requestAnimationFrame(stepDodge);
+      obstacles = [];
+      tick = 0;
+      px = canvas.width / 2 - pw / 2;
+      dActive = true;
+      dodgeStartBtn.disabled = true;
+      dodgeHud.textContent = "Счёт: 0";
+      dodgeNote.textContent = "Поехали.";
+      dodgeRaf = requestAnimationFrame(loopDodge);
     });
 
-    drawDodge();
+    renderDodge();
   </script>
 </body>
 </html>
