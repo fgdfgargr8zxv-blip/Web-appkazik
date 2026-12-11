@@ -1,832 +1,913 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>HUB — Mini App</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    :root,
-    [data-theme="dark"] {
-      --bg: #000000;
-      --surface: #0c0c0c;
-      --surface-2: #161616;
-      --fg: #ffffff;
-      --muted: #9a9a9a;
-      --line: #262626;
-      --line-strong: #ffffff;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Интерактивный Web App — Сцены и Адаптация</title>
+<style>
+  :root {
+    --bg: #07080d;
+    --panel: rgba(16, 19, 29, 0.88);
+    --panel-border: rgba(255, 255, 255, 0.12);
+    --accent: #7c5cff;
+    --accent-2: #ff3b7f;
+    --accent-glow: rgba(124, 92, 255, 0.35);
+    --text: #f3f5fb;
+    --muted: #98a2b8;
+    --ok: #34d399;
+    --radius: 16px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
 
-    [data-theme="light"] {
-      --bg: #ffffff;
-      --surface: #f5f5f5;
-      --surface-2: #ebebeb;
-      --fg: #0a0a0a;
-      --muted: #595959;
-      --line: #d9d9d9;
-      --line-strong: #0a0a0a;
-    }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
 
-    * {
-      box-sizing: border-box;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 50% 20%, #14182b 0%, var(--bg) 72%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    overflow: hidden;
+    user-select: none;
+  }
 
-    body {
-      margin: 0;
-      padding: 14px;
-      background: var(--bg);
-      color: var(--fg);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      min-height: 100vh;
-      transition: background-color 0.15s ease, color 0.15s ease;
-    }
+  #app {
+    position: relative;
+    width: 100vw;
+    height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
 
-    .app {
-      max-width: 480px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
+  #scene {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    display: block;
+    touch-action: manipulation;
+    cursor: pointer;
+  }
 
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 14px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-    }
+  .ui-layer {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: calc(12px + var(--safe-top)) clamp(12px, 3vw, 28px) calc(14px + var(--safe-bottom));
+  }
 
-    .brand-block {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+  .interactive {
+    pointer-events: auto;
+  }
 
-    .brand-title {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
 
-    .avatar-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      padding: 0;
-      border: 1px solid var(--line-strong);
-      background: var(--surface-2);
-      color: var(--fg);
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
+  .hud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    font-size: clamp(12px, 1.5vw, 14px);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
 
-    .avatar-btn img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 10px var(--ok);
+  }
 
+  .hud-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  button, .btn {
+    position: relative;
+    z-index: 20;
+    pointer-events: auto;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: linear-gradient(145deg, rgba(32, 37, 58, 0.92), rgba(16, 19, 31, 0.95));
+    color: var(--text);
+    border-radius: 12px;
+    padding: 10px 15px;
+    min-height: 44px;
+    min-width: 44px;
+    font-family: inherit;
+    font-size: clamp(13px, 1.5vw, 14px);
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  }
+
+  button:hover {
+    border-color: rgba(124, 92, 255, 0.75);
+    box-shadow: 0 0 18px var(--accent-glow);
+    transform: translateY(-1px);
+  }
+
+  button:active {
+    transform: scale(0.96);
+  }
+
+  button.primary {
+    background: linear-gradient(135deg, var(--accent), #5b3df5);
+    border-color: rgba(255, 255, 255, 0.28);
+    box-shadow: 0 8px 24px var(--accent-glow);
+  }
+
+  button.danger {
+    background: linear-gradient(135deg, var(--accent-2), #b91c5c);
+  }
+
+  button.active-mode {
+    outline: 2px solid var(--ok);
+    border-color: var(--ok);
+  }
+
+  .center-stage {
+    margin: auto;
+    width: min(560px, 100%);
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .card {
+    pointer-events: auto;
+    width: 100%;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius);
+    padding: clamp(16px, 3vw, 24px);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  }
+
+  .card.hidden {
+    display: none;
+  }
+
+  .title-badge {
+    display: inline-block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #c4b5fd;
+    background: rgba(124, 92, 255, 0.18);
+    border: 1px solid rgba(124, 92, 255, 0.35);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-size: clamp(22px, 4vw, 32px);
+    line-height: 1.15;
+    margin-bottom: 8px;
+    letter-spacing: -0.02em;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: clamp(13px, 1.8vw, 15px);
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+
+  .scene-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .scene-title {
+    font-size: clamp(17px, 2.5vw, 22px);
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #fff;
+  }
+
+  .scene-text {
+    font-size: clamp(14px, 1.9vw, 16px);
+    line-height: 1.55;
+    color: #e2e8f0;
+    margin-bottom: 16px;
+  }
+
+  .choices {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  @media (min-width: 680px) {
+    .choices.two-col {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .choice-btn {
+    justify-content: flex-start;
+    text-align: left;
+    padding: 13px 16px;
+    line-height: 1.35;
+  }
+
+  .bottom-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .progress-wrap {
+    flex: 1 1 180px;
+    max-width: 340px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 999px;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    pointer-events: auto;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    transition: width 0.35s ease;
+  }
+
+  .bottom-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(76px + var(--safe-bottom));
+    transform: translateX(-50%) translateY(12px);
+    z-index: 30;
+    background: rgba(20, 24, 38, 0.94);
+    border: 1px solid rgba(124, 92, 255, 0.5);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (max-width: 520px) {
+    .hud-pill .label-hide-sm {
+      display: none;
+    }
+    button, .btn {
+      padding: 10px 12px;
+      font-size: 13px;
+    }
     .card {
-      background: var(--surface);
-      border: 1px solid var(--line);
+      padding: 16px;
       border-radius: 14px;
-      padding: 14px;
     }
+  }
 
-    .card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
+  @media (min-width: 1024px) {
+    .center-stage {
+      width: min(640px, 92vw);
     }
-
-    .card-title {
-      margin: 0;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    .games-list {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .game-tile {
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 14px;
-      color: var(--fg);
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .game-tile:hover {
-      border-color: var(--line-strong);
-    }
-
-    .game-tile:active,
-    .btn:active,
-    .btn-ghost:active,
-    .choice-btn:active {
-      transform: scale(0.98);
-    }
-
-    .game-name {
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    .game-sub {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.35;
-    }
-
-    .btn {
-      background: var(--fg);
-      color: var(--bg);
-      border: 1px solid var(--fg);
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--fg);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-ghost:hover {
-      border-color: var(--line-strong);
-    }
-
-    .profile-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--line);
-      font-size: 14px;
-      gap: 12px;
-    }
-
-    .profile-row:last-child {
-      border-bottom: none;
-    }
-
-    .profile-label {
-      color: var(--muted);
-    }
-
-    .profile-val {
-      font-weight: 600;
-      text-align: right;
-      word-break: break-word;
-    }
-
-    .balance-big {
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .choice-btn {
-      background: var(--surface-2);
-      color: var(--fg);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 10px 8px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .choice-btn.active {
-      background: var(--fg);
-      color: var(--bg);
-      border-color: var(--fg);
-    }
-
-    .arena {
-      position: relative;
-      height: 240px;
-      background: var(--bg);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      overflow: hidden;
-      margin-bottom: 12px;
-      touch-action: none;
-    }
-
-    .target {
-      position: absolute;
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      background: var(--fg);
-      color: var(--bg);
-      border: 1px solid var(--line-strong);
-      font-size: 12px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    canvas {
-      width: 100%;
-      height: 240px;
-      display: block;
-      background: var(--bg);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      margin-bottom: 10px;
-      touch-action: none;
-    }
-
-    .steer-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .note {
-      margin-top: 10px;
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.4;
-      min-height: 16px;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-  </style>
+  }
+</style>
 </head>
-<body data-theme="dark">
-  <div class="app">
-    <header class="topbar">
-      <div class="brand-block">
-        <button class="btn-ghost hidden" id="backToHubBtn">← Назад</button>
-        <span class="brand-title" id="headerTitle">Игры</span>
-      </div>
-      <button class="avatar-btn" id="avatarBtn" title="Профиль" aria-label="Открыть профиль">
-        <span id="avatarFallback">U</span>
-      </button>
-    </header>
+<body>
+<div id="app">
+  <canvas id="scene"></canvas>
 
-    <!-- Хаб игр -->
-    <section class="card" id="hubSection">
-      <div class="card-head">
-        <h2 class="card-title">Список игр</h2>
-        <span style="font-size:13px;font-weight:700;" id="hubBalance">0 PTS</span>
-      </div>
-      <div class="games-list">
-        <button class="game-tile" data-open="tap">
-          <span class="game-name">Точка</span>
-          <span class="game-sub">Тапай по меткам за 15 секунд и забирай награду.</span>
-        </button>
-        <button class="game-tile" data-open="dodge">
-          <span class="game-name">Блоки</span>
-          <span class="game-sub">Уходи от падающих блоков влево-вправо.</span>
-        </button>
-      </div>
-      <div class="note" id="hubNote">Нажми на аватарку справа вверху — там профиль, пополнение и тема.</div>
-    </section>
-
-    <!-- Профиль, пополнение и настройки темы -->
-    <section class="card hidden" id="profileSection">
-      <div class="card-head">
-        <h2 class="card-title">Профиль</h2>
+  <div class="ui-layer">
+    <div class="top-bar">
+      <div class="hud-pill interactive">
+        <span class="dot" id="statusDot"></span>
+        <span id="clockLabel">00:01</span>
+        <span class="label-hide-sm" style="color: var(--muted);">•</span>
+        <span class="label-hide-sm" id="moodLabel">НЕОНОВЫЙ РЕЖИМ</span>
       </div>
 
-      <div style="margin-bottom:14px;">
-        <div class="note" style="margin:0 0 4px;">Текущий баланс</div>
-        <div class="balance-big" id="profileBalance">0 PTS</div>
+      <div class="hud-actions">
+        <button type="button" id="btnPulse" title="Импульс света и молния (Пробел)">⚡ Импульс</button>
+        <button type="button" id="btnRain" class="active-mode" title="Переключить дождь">🌧 Дождь</button>
+        <button type="button" id="btnSound" title="Звуковой синтезатор (WebAudio)">🔊 Звук</button>
+        <button type="button" id="btnRestart" class="danger" title="Начать заново">↺ Сброс</button>
       </div>
+    </div>
 
-      <div style="margin-bottom:14px;">
-        <div class="profile-row">
-          <span class="profile-label">Имя</span>
-          <span class="profile-val" id="pName">Гость</span>
-        </div>
-        <div class="profile-row">
-          <span class="profile-label">Username</span>
-          <span class="profile-val" id="pUsername">—</span>
-        </div>
-        <div class="profile-row">
-          <span class="profile-label">Telegram ID</span>
-          <span class="profile-val" id="pId">—</span>
+    <div class="center-stage">
+      <div class="card" id="startCard">
+        <span class="title-badge">Интерактивный Web App • Mobile &amp; Desktop</span>
+        <h1>НОЧНОЙ СЦЕНАРИЙ</h1>
+        <p class="subtitle">
+          Адаптивный интерфейс, параллакс-окружение и ветвящиеся сцены. Всё жмётся и на таче, и на мышке.
+        </p>
+        <div class="choices two-col">
+          <button type="button" class="primary choice-btn" id="btnStart">▶ Запустить сценарий</button>
+          <button type="button" class="choice-btn" id="btnFreeRoam">✨ Свободный режим</button>
         </div>
       </div>
 
-      <div style="border-top:1px solid var(--line);padding-top:14px;margin-bottom:14px;">
-        <h3 class="card-title" style="margin-bottom:10px;">Настройки интерфейса</h3>
-        <div class="grid-2" id="themeGroup">
-          <button class="choice-btn active" data-theme-val="dark">Тёмная</button>
-          <button class="choice-btn" data-theme-val="light">Светлая</button>
+      <div class="card hidden" id="storyCard">
+        <div class="scene-meta">
+          <span id="sceneStep">СЦЕНА 1 / 5</span>
+          <span id="sceneTag">Сектор А</span>
         </div>
-        <div class="note" id="themeNote" style="margin-top:4px;">Выбрана тёмная тема.</div>
+        <div class="scene-title" id="sceneTitle">Заголовок сцены</div>
+        <div class="scene-text" id="sceneText">Описание сцены...</div>
+        <div class="choices" id="choicesBox"></div>
       </div>
+    </div>
 
-      <div style="border-top:1px solid var(--line);padding-top:14px;">
-        <h3 class="card-title" style="margin-bottom:10px;">Пополнение</h3>
-
-        <div class="grid-3" id="methodGroup">
-          <button class="choice-btn active" data-method="stars">Звёзды</button>
-          <button class="choice-btn" data-method="sbp">Рубли (СБП)</button>
-          <button class="choice-btn" data-method="crypto">Crypto</button>
+    <div class="bottom-bar">
+      <div class="progress-wrap">
+        <span style="font-size: 12px; font-weight: 700;" id="progressText">0%</span>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
         </div>
+      </div>
 
-        <div class="grid-3" id="amountGroup">
-          <button class="choice-btn active" data-amount="100">+100</button>
-          <button class="choice-btn" data-amount="500">+500</button>
-          <button class="choice-btn" data-amount="1000">+1000</button>
-        </div>
-
-        <button class="btn" style="width:100%;" id="confirmTopupBtn">Пополнить через Звёзды</button>
-        <div class="note" id="topupNote">Демо-режим: для реальных денег/звёзд подключи проверку платежа на бэкенде или боте.</div>
+      <div class="bottom-buttons">
+        <button type="button" id="btnPrev" title="Предыдущая сцена">← Назад</button>
+        <button type="button" id="btnNext" class="primary" title="Следующая сцена">Далее →</button>
       </div>
-    </section>
-
-    <!-- Игра 1: Точка -->
-    <section class="card hidden" id="tapSection">
-      <div class="card-head">
-        <h2 class="card-title">Точка</h2>
-        <span style="font-size:13px;font-weight:700;" id="tapHud">0 | 15с</span>
-      </div>
-      <div class="arena" id="tapArena">
-        <button type="button" class="target hidden" id="tapTarget">ТАП</button>
-      </div>
-      <button type="button" class="btn" style="width:100%;" id="tapStartBtn">Старт</button>
-      <div class="note" id="tapNote">15 секунд на раунд. Максимум награды за раунд — 30 PTS.</div>
-    </section>
-
-    <!-- Игра 2: Блоки -->
-    <section class="card hidden" id="dodgeSection">
-      <div class="card-head">
-        <h2 class="card-title">Блоки</h2>
-        <span style="font-size:13px;font-weight:700;" id="dodgeHud">Счёт: 0</span>
-      </div>
-      <canvas id="dodgeCanvas" width="420" height="240"></canvas>
-      <div class="steer-row">
-        <button type="button" class="btn-ghost" id="leftBtn">← Влево</button>
-        <button type="button" class="btn-ghost" id="rightBtn">Вправо →</button>
-      </div>
-      <button type="button" class="btn" style="width:100%;" id="dodgeStartBtn">Старт</button>
-      <div class="note" id="dodgeNote">Не касайся белых контуров. Максимум награды за заезд — 50 PTS.</div>
-    </section>
+    </div>
   </div>
 
-  <script>
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) {
-      tg.ready();
-      tg.expand();
+  <div class="toast" id="toast">Готово</div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const SCENES = [
+    {
+      id: 0,
+      step: "СЦЕНА 1 / 5",
+      tag: "Сектор А",
+      time: "00:01",
+      mood: "МОКРЫЙ НЕОН",
+      title: "Старт на ночной линии",
+      text: "Дождь шуршит по асфальту, в окнах домов загораются редкие огоньки. Выбери направление, чтобы двигаться дальше.",
+      choices: [
+        { label: "Уйти в левую ветку и дать импульс", next: 1, pulse: true, note: "Левая ветка" },
+        { label: "Пойти в правую ветку без вспышки", next: 2, note: "Правая ветка" }
+      ]
+    },
+    {
+      id: 1,
+      step: "СЦЕНА 2 / 5",
+      tag: "Сектор Б",
+      time: "00:04",
+      mood: "СИНИЙ РАЗРЯД",
+      title: "Мерцающий горизонт",
+      text: "Линии света на горизонте становятся ярче. Свободная камера реагирует на курсор и тапы.",
+      choices: [
+        { label: "Ускориться к центру событий", next: 3, pulse: true, note: "Ускорение" },
+        { label: "Сразу перейти к финалу", next: 4, note: "Переход к финалу" }
+      ]
+    },
+    {
+      id: 2,
+      step: "СЦЕНА 2 / 5",
+      tag: "Сектор В",
+      time: "00:03",
+      mood: "ТИХИЙ ДОЖДЬ",
+      title: "Боковой маршрут под фонарями",
+      text: "Спокойный темп, параллакс домов плывёт плавно. Можно переключить звук или дождь прямо на лету.",
+      choices: [
+        { label: "Свернуть в сектор с разрядом", next: 1, note: "Переход в сектор Б" },
+        { label: "Вызвать молнию и идти дальше", next: 3, pulse: true, note: "Молния активирована" }
+      ]
+    },
+    {
+      id: 3,
+      step: "СЦЕНА 3 / 5",
+      tag: "Эпицентр",
+      time: "00:08",
+      mood: "ГРОЗОВОЙ ФРОНТ",
+      title: "Вспышка и частицы света",
+      text: "Искры разлетаются от центра или точки клика, а интерфейс остаётся поверх слоя анимации и не блокирует кнопки.",
+      choices: [
+        { label: "Завершить сценарий красиво", next: 4, pulse: true, note: "Финальный рывок" },
+        { label: "Вернуться на первую сцену", next: 0, note: "Возврат к началу" }
+      ]
+    },
+    {
+      id: 4,
+      step: "ФИНАЛ",
+      tag: "Финиш",
+      time: "00:12",
+      mood: "СПОКОЙНЫЙ СВЕТ",
+      title: "Сценарий пройден",
+      text: "Все кнопки и адаптация готовы. Можешь перезапустить ветку или уйти в свободный просмотр.",
+      choices: [
+        { label: "Начать заново", next: 0, note: "Новый заход" },
+        { label: "Оставить только фон и анимацию", next: null, note: "Свободный режим" }
+      ]
     }
+  ];
 
-    const BALANCE_KEY = "bw_hub_balance_v2";
-    const THEME_KEY = "bw_hub_theme_v1";
-    const TOPUP_COOLDOWN_MS = 1500;
-    const MAX_BALANCE = 1000000;
+  const state = {
+    started: false,
+    freeRoam: false,
+    sceneIndex: 0,
+    history: [0],
+    rain: true,
+    sound: false,
+    flash: 0,
+    shake: 0,
+    width: window.innerWidth,
+    height: window.innerHeight,
+    dpr: Math.min(window.devicePixelRatio || 1, 2),
+    pointer: { x: window.innerWidth * 0.5, y: window.innerHeight * 0.5 },
+    drops: [],
+    sparks: [],
+    stars: [],
+    buildings: []
+  };
 
-    function readSafeBalance() {
-      const raw = Number(localStorage.getItem(BALANCE_KEY));
-      if (!Number.isFinite(raw) || raw < 0) return 100;
-      return Math.min(MAX_BALANCE, Math.floor(raw));
-    }
+  const canvas = document.getElementById("scene");
+  const ctx = canvas.getContext("2d", { alpha: true });
 
-    function readSafeTheme() {
-      const saved = localStorage.getItem(THEME_KEY);
-      return saved === "light" ? "light" : "dark";
-    }
+  const startCard = document.getElementById("startCard");
+  const storyCard = document.getElementById("storyCard");
+  const sceneStep = document.getElementById("sceneStep");
+  const sceneTag = document.getElementById("sceneTag");
+  const sceneTitle = document.getElementById("sceneTitle");
+  const sceneText = document.getElementById("sceneText");
+  const choicesBox = document.getElementById("choicesBox");
+  const clockLabel = document.getElementById("clockLabel");
+  const moodLabel = document.getElementById("moodLabel");
+  const progressText = document.getElementById("progressText");
+  const progressFill = document.getElementById("progressFill");
+  const toastEl = document.getElementById("toast");
 
-    let balance = readSafeBalance();
-    let currentTheme = readSafeTheme();
-    let lastTopupAt = 0;
+  const btnStart = document.getElementById("btnStart");
+  const btnFreeRoam = document.getElementById("btnFreeRoam");
+  const btnPulse = document.getElementById("btnPulse");
+  const btnRain = document.getElementById("btnRain");
+  const btnSound = document.getElementById("btnSound");
+  const btnRestart = document.getElementById("btnRestart");
+  const btnPrev = document.getElementById("btnPrev");
+  const btnNext = document.getElementById("btnNext");
 
-    function getCanvasColors() {
-      if (currentTheme === "light") {
-        return { bg: "#ffffff", fg: "#0a0a0a" };
+  let audioCtx = null;
+  function playTone(freq = 220, duration = 0.14, type = "triangle", gainVal = 0.06) {
+    if (!state.sound) return;
+    try {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
       }
-      return { bg: "#000000", fg: "#ffffff" };
-    }
+      if (!audioCtx) return;
+      if (audioCtx.state === "suspended") audioCtx.resume();
 
-    function applyTheme(theme) {
-      currentTheme = theme === "light" ? "light" : "dark";
-      document.body.setAttribute("data-theme", currentTheme);
-      localStorage.setItem(THEME_KEY, currentTheme);
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq * 0.55), audioCtx.currentTime + duration);
 
-      document.querySelectorAll("#themeGroup .choice-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.themeVal === currentTheme);
+      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch (_) {}
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1500);
+  }
+
+  function triggerPulse(x = state.width * 0.5, y = state.height * 0.35, label = "⚡ Импульс!") {
+    state.flash = 0.9;
+    state.shake = 8;
+    for (let i = 0; i < 22; i++) {
+      const angle = (Math.PI * 2 * i) / 22 + Math.random() * 0.25;
+      const speed = 2.2 + Math.random() * 5.5;
+      state.sparks.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 1.2,
+        life: 1,
+        decay: 0.022 + Math.random() * 0.02,
+        color: i % 2 === 0 ? "#a78bfa" : "#fb7185"
       });
+    }
+    playTone(440, 0.18, "sawtooth", 0.05);
+    showToast(label);
+  }
 
-      const themeNote = document.getElementById("themeNote");
-      if (themeNote) {
-        themeNote.textContent = currentTheme === "light" ? "Выбрана светлая тема." : "Выбрана тёмная тема.";
+  function rebuildEnvironment() {
+    state.width = window.innerWidth;
+    state.height = window.innerHeight;
+    state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width = Math.floor(state.width * state.dpr);
+    canvas.height = Math.floor(state.height * state.dpr);
+    ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+
+    const dropCount = Math.min(130, Math.max(45, Math.floor(state.width / 11)));
+    state.drops = Array.from({ length: dropCount }, () => ({
+      x: Math.random() * state.width,
+      y: Math.random() * state.height,
+      len: 10 + Math.random() * 18,
+      speed: 7 + Math.random() * 9,
+      alpha: 0.18 + Math.random() * 0.35
+    }));
+
+    state.stars = Array.from({ length: 48 }, () => ({
+      x: Math.random() * state.width,
+      y: Math.random() * state.height * 0.55,
+      r: 0.7 + Math.random() * 1.6,
+      twinkle: Math.random() * Math.PI * 2
+    }));
+
+    const bCount = Math.max(8, Math.ceil(state.width / 110) + 2);
+    const bWidth = state.width / (bCount - 2);
+    state.buildings = Array.from({ length: bCount }, (_, idx) => {
+      const h = state.height * (0.16 + ((idx * 37) % 19) * 0.012);
+      const windows = [];
+      const cols = Math.max(2, Math.floor(bWidth / 18));
+      const rows = Math.max(2, Math.floor(h / 24));
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if ((r + c + idx) % 3 === 0) {
+            windows.push({ c, r, lit: ((r * 7 + c * 3 + idx) % 5) === 0 });
+          }
+        }
       }
+      return { x: idx * bWidth, w: bWidth + 2, h, windows, cols, rows };
+    });
+  }
 
-      if (tg) {
-        const hex = currentTheme === "light" ? "#ffffff" : "#000000";
-        if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor(hex);
-        if (typeof tg.setHeaderColor === "function") tg.setHeaderColor(hex);
+  function renderScene(now) {
+    const t = now * 0.001;
+    const w = state.width;
+    const h = state.height;
+
+    const px = ((state.pointer.x / Math.max(1, w)) - 0.5) * 24;
+    const py = ((state.pointer.y / Math.max(1, h)) - 0.5) * 14;
+
+    ctx.save();
+    if (state.shake > 0.1) {
+      const sx = (Math.random() - 0.5) * state.shake;
+      const sy = (Math.random() - 0.5) * state.shake;
+      ctx.translate(sx, sy);
+      state.shake *= 0.84;
+    }
+
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, "#06070c");
+    sky.addColorStop(0.55, "#101426");
+    sky.addColorStop(1, "#181329");
+    ctx.fillStyle = sky;
+    ctx.fillRect(-20, -20, w + 40, h + 40);
+
+    if (state.flash > 0.01) {
+      ctx.fillStyle = `rgba(196, 181, 253, ${state.flash * 0.28})`;
+      ctx.fillRect(-20, -20, w + 40, h + 40);
+      state.flash *= 0.88;
+    }
+
+    for (const st of state.stars) {
+      const a = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(t * 2 + st.twinkle));
+      ctx.fillStyle = `rgba(240, 244, 255, ${a})`;
+      ctx.beginPath();
+      ctx.arc(st.x + px * 0.15, st.y + py * 0.1, st.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const horizonY = h * 0.68;
+    const glow = ctx.createRadialGradient(w * 0.5 + px * 0.4, horizonY, 10, w * 0.5, horizonY, Math.max(w, h) * 0.55);
+    glow.addColorStop(0, "rgba(124, 92, 255, 0.26)");
+    glow.addColorStop(0.5, "rgba(255, 59, 127, 0.09)");
+    glow.addColorStop(1, "rgba(7, 8, 13, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+
+    const scrollOffset = ((t * 28 + px * 1.4) % (w / Math.max(1, state.buildings.length - 2)));
+    for (const b of state.buildings) {
+      const bx = b.x - scrollOffset;
+      const by = horizonY - b.h + py * 0.35;
+      ctx.fillStyle = "#0b0e19";
+      ctx.fillRect(bx, by, b.w, b.h + h * 0.12);
+
+      const padX = b.w / (b.cols + 1);
+      const padY = b.h / (b.rows + 1);
+      for (const win of b.windows) {
+        const wx = bx + (win.c + 1) * padX - 3;
+        const wy = by + (win.r + 1) * padY - 4;
+        ctx.fillStyle = win.lit ? "rgba(251, 191, 36, 0.48)" : "rgba(124, 92, 255, 0.14)";
+        ctx.fillRect(wx, wy, 5, 7);
       }
+    }
 
-      if (typeof renderDodge === "function") {
-        renderDodge();
+    const groundY = horizonY + 8 + py * 0.4;
+    ctx.fillStyle = "#08090f";
+    ctx.fillRect(-20, groundY, w + 40, h - groundY + 30);
+
+    ctx.strokeStyle = "rgba(124, 92, 255, 0.55)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, groundY + 4);
+    ctx.lineTo(w, groundY + 4);
+    ctx.stroke();
+
+    if (state.rain) {
+      ctx.lineWidth = 1.2;
+      for (const d of state.drops) {
+        d.x -= d.speed * 0.24;
+        d.y += d.speed;
+        if (d.y > h || d.x < -20) {
+          d.x = Math.random() * (w + 120);
+          d.y = -20;
+        }
+        ctx.strokeStyle = `rgba(186, 204, 255, ${d.alpha})`;
+        ctx.beginPath();
+        ctx.moveTo(d.x, d.y);
+        ctx.lineTo(d.x - d.len * 0.24, d.y + d.len);
+        ctx.stroke();
       }
     }
 
-    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
-    const displayName = tgUser && typeof tgUser.first_name === "string" && tgUser.first_name.trim()
-      ? [tgUser.first_name.trim(), typeof tgUser.last_name === "string" ? tgUser.last_name.trim() : ""]
-          .filter(Boolean)
-          .join(" ")
-          .slice(0, 64)
-      : "Гость";
-    const displayUsername = tgUser && typeof tgUser.username === "string" && tgUser.username.trim()
-      ? `@${tgUser.username.trim().replace(/^@+/, "").slice(0, 32)}`
-      : "—";
-    const displayId = tgUser && (typeof tgUser.id === "number" || typeof tgUser.id === "string")
-      ? String(tgUser.id).slice(0, 24)
-      : "—";
+    for (let i = state.sparks.length - 1; i >= 0; i--) {
+      const sp = state.sparks[i];
+      sp.x += sp.vx;
+      sp.y += sp.vy;
+      sp.vy += 0.14;
+      sp.life -= sp.decay;
+      if (sp.life <= 0) {
+        state.sparks.splice(i, 1);
+        continue;
+      }
+      ctx.globalAlpha = Math.max(0, sp.life);
+      ctx.fillStyle = sp.color;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
 
-    const avatarBtn = document.getElementById("avatarBtn");
-    const avatarFallback = document.getElementById("avatarFallback");
-    avatarFallback.textContent = (displayName[0] || "U").toUpperCase();
+    ctx.restore();
+    requestAnimationFrame(renderScene);
+  }
 
-    if (tgUser && typeof tgUser.photo_url === "string" && /^https:\/\//i.test(tgUser.photo_url)) {
-      const img = document.createElement("img");
-      img.src = tgUser.photo_url;
-      img.alt = displayName;
-      img.onload = () => {
-        avatarFallback.remove();
-        avatarBtn.innerHTML = "";
-        avatarBtn.appendChild(img);
-      };
+  function renderUI() {
+    const sc = SCENES[state.sceneIndex] || SCENES[0];
+    clockLabel.textContent = sc.time;
+    moodLabel.textContent = sc.mood;
+
+    const pct = Math.round(((state.sceneIndex + 1) / SCENES.length) * 100);
+    progressText.textContent = `${pct}%`;
+    progressFill.style.width = `${pct}%`;
+
+    btnPrev.disabled = !state.started || state.history.length <= 1;
+    btnNext.disabled = !state.started || state.sceneIndex >= SCENES.length - 1;
+
+    if (!state.started) {
+      startCard.classList.remove("hidden");
+      storyCard.classList.add("hidden");
+      return;
     }
 
-    document.getElementById("pName").textContent = displayName;
-    document.getElementById("pUsername").textContent = displayUsername;
-    document.getElementById("pId").textContent = displayId;
+    startCard.classList.add("hidden");
+    storyCard.classList.remove("hidden");
 
-    const hubBalance = document.getElementById("hubBalance");
-    const profileBalance = document.getElementById("profileBalance");
+    sceneStep.textContent = state.freeRoam ? "СВОБОДНЫЙ РЕЖИМ" : sc.step;
+    sceneTag.textContent = sc.tag;
+    sceneTitle.textContent = sc.title;
+    sceneText.textContent = sc.text;
 
-    function syncBalanceUI() {
-      balance = Math.max(0, Math.min(MAX_BALANCE, Math.floor(Number(balance) || 0)));
-      localStorage.setItem(BALANCE_KEY, String(balance));
-      hubBalance.textContent = `${balance} PTS`;
-      profileBalance.textContent = `${balance} PTS`;
-    }
-
-    function addReward(amount) {
-      const clean = Math.max(0, Math.min(10000, Math.floor(Number(amount) || 0)));
-      balance = Math.min(MAX_BALANCE, balance + clean);
-      syncBalanceUI();
-      return clean;
-    }
-
-    syncBalanceUI();
-    applyTheme(currentTheme);
-
-    // Переключатель темы в профиле
-    document.querySelectorAll("#themeGroup .choice-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        applyTheme(btn.dataset.themeVal);
+    choicesBox.innerHTML = "";
+    sc.choices.forEach((choice) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "choice-btn";
+      btn.textContent = choice.label;
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        playTone(330, 0.12, "triangle", 0.06);
+        if (choice.pulse) {
+          triggerPulse(state.width * 0.5, state.height * 0.35, choice.note || "Выбор сделан");
+        } else {
+          showToast(choice.note || "Выбор сделан");
+        }
+        if (typeof choice.next === "number") {
+          goToScene(choice.next);
+        } else {
+          state.freeRoam = true;
+          storyCard.classList.add("hidden");
+          renderUI();
+        }
       });
+      choicesBox.appendChild(btn);
     });
+  }
 
-    // Навигация между экранами
-    const sections = {
-      hub: document.getElementById("hubSection"),
-      profile: document.getElementById("profileSection"),
-      tap: document.getElementById("tapSection"),
-      dodge: document.getElementById("dodgeSection")
-    };
-    const headerTitle = document.getElementById("headerTitle");
-    const backToHubBtn = document.getElementById("backToHubBtn");
-
-    const titles = {
-      hub: "Игры",
-      profile: "Профиль",
-      tap: "Точка",
-      dodge: "Блоки"
-    };
-
-    let tapInterval = null;
-    let dodgeRaf = null;
-    let tActive = false;
-    let dActive = false;
-    let dir = 0;
-
-    function stopTapGame() {
-      if (tapInterval) {
-        clearInterval(tapInterval);
-        tapInterval = null;
-      }
-      tActive = false;
-      const tapTarget = document.getElementById("tapTarget");
-      const tapStartBtn = document.getElementById("tapStartBtn");
-      if (tapTarget) tapTarget.classList.add("hidden");
-      if (tapStartBtn) tapStartBtn.disabled = false;
+  function goToScene(index) {
+    const safeIdx = Math.max(0, Math.min(SCENES.length - 1, index));
+    state.started = true;
+    state.freeRoam = false;
+    state.sceneIndex = safeIdx;
+    if (state.history[state.history.length - 1] !== safeIdx) {
+      state.history.push(safeIdx);
     }
+    renderUI();
+  }
 
-    function stopDodgeGame() {
-      if (dodgeRaf) {
-        cancelAnimationFrame(dodgeRaf);
-        dodgeRaf = null;
-      }
-      dActive = false;
-      dir = 0;
-      const dodgeStartBtn = document.getElementById("dodgeStartBtn");
-      if (dodgeStartBtn) dodgeStartBtn.disabled = false;
+  btnStart.addEventListener("click", (e) => {
+    e.stopPropagation();
+    goToScene(0);
+    triggerPulse(state.width * 0.5, state.height * 0.38, "Сценарий запущен!");
+  });
+
+  btnFreeRoam.addEventListener("click", (e) => {
+    e.stopPropagation();
+    state.started = true;
+    state.freeRoam = true;
+    startCard.classList.add("hidden");
+    storyCard.classList.add("hidden");
+    btnPrev.disabled = false;
+    btnNext.disabled = false;
+    triggerPulse(state.width * 0.5, state.height * 0.4, "Свободный режим");
+  });
+
+  btnPulse.addEventListener("click", (e) => {
+    e.stopPropagation();
+    triggerPulse(state.width * 0.5, state.height * 0.35, "⚡ Разряд дан!");
+  });
+
+  btnRain.addEventListener("click", (e) => {
+    e.stopPropagation();
+    state.rain = !state.rain;
+    btnRain.classList.toggle("active-mode", state.rain);
+    playTone(state.rain ? 520 : 260, 0.1, "sine", 0.05);
+    showToast(state.rain ? "Дождь включён" : "Дождь выключен");
+  });
+
+  btnSound.addEventListener("click", (e) => {
+    e.stopPropagation();
+    state.sound = !state.sound;
+    btnSound.classList.toggle("active-mode", state.sound);
+    btnSound.textContent = state.sound ? "🔇 Звук ВКЛ" : "🔊 Звук";
+    if (state.sound) playTone(587.33, 0.15, "triangle", 0.07);
+    showToast(state.sound ? "Звук включён" : "Звук выключен");
+  });
+
+  btnRestart.addEventListener("click", (e) => {
+    e.stopPropagation();
+    state.started = false;
+    state.freeRoam = false;
+    state.sceneIndex = 0;
+    state.history = [0];
+    playTone(196, 0.16, "sawtooth", 0.05);
+    renderUI();
+    showToast("Сброшено на старт");
+  });
+
+  btnPrev.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (state.freeRoam) {
+      state.freeRoam = false;
+      state.started = true;
+      renderUI();
+      return;
     }
-
-    function openScreen(name) {
-      if (!sections[name]) return;
-      if (name !== "tap") stopTapGame();
-      if (name !== "dodge") stopDodgeGame();
-
-      Object.values(sections).forEach((s) => s.classList.add("hidden"));
-      sections[name].classList.remove("hidden");
-      headerTitle.textContent = titles[name] || "Игры";
-      backToHubBtn.classList.toggle("hidden", name === "hub");
+    if (state.history.length > 1) {
+      state.history.pop();
+      state.sceneIndex = state.history[state.history.length - 1];
+      state.started = true;
+      playTone(293.66, 0.11, "triangle", 0.05);
+      renderUI();
     }
+  });
 
-    avatarBtn.addEventListener("click", () => openScreen("profile"));
-    backToHubBtn.addEventListener("click", () => openScreen("hub"));
-    document.querySelectorAll("[data-open]").forEach((btn) => {
-      btn.addEventListener("click", () => openScreen(btn.dataset.open));
-    });
-
-    // Пополнение: Звёзды / Рубли (СБП) / Crypto
-    const methodLabels = {
-      stars: "Звёзды",
-      sbp: "Рубли (СБП)",
-      crypto: "Crypto"
-    };
-    const allowedAmounts = new Set([100, 500, 1000]);
-    let selectedMethod = "stars";
-    let selectedAmount = 100;
-
-    const confirmTopupBtn = document.getElementById("confirmTopupBtn");
-    const topupNote = document.getElementById("topupNote");
-
-    function updateTopupButton() {
-      confirmTopupBtn.textContent = `Пополнить через ${methodLabels[selectedMethod]}`;
+  btnNext.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!state.started) {
+      goToScene(0);
+      return;
     }
-
-    document.querySelectorAll("#methodGroup .choice-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const m = btn.dataset.method;
-        if (!methodLabels[m]) return;
-        document.querySelectorAll("#methodGroup .choice-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        selectedMethod = m;
-        updateTopupButton();
-        topupNote.textContent = `Способ: ${methodLabels[selectedMethod]}. Сумма: +${selectedAmount} PTS.`;
-      });
-    });
-
-    document.querySelectorAll("#amountGroup .choice-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const amt = Number(btn.dataset.amount);
-        if (!allowedAmounts.has(amt)) return;
-        document.querySelectorAll("#amountGroup .choice-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        selectedAmount = amt;
-        topupNote.textContent = `Способ: ${methodLabels[selectedMethod]}. Сумма: +${selectedAmount} PTS.`;
-      });
-    });
-
-    confirmTopupBtn.addEventListener("click", () => {
-      const now = Date.now();
-      if (now - lastTopupAt < TOPUP_COOLDOWN_MS) return;
-      lastTopupAt = now;
-
-      const added = addReward(selectedAmount);
-      topupNote.textContent = `Зачислено +${added} PTS через ${methodLabels[selectedMethod]} (демо).`;
-      if (tg && tg.HapticFeedback && typeof tg.HapticFeedback.notificationOccurred === "function") {
-        tg.HapticFeedback.notificationOccurred("success");
-      }
-    });
-
-    // Игра 1: Точка
-    const tapArena = document.getElementById("tapArena");
-    const tapTarget = document.getElementById("tapTarget");
-    const tapHud = document.getElementById("tapHud");
-    const tapNote = document.getElementById("tapNote");
-    const tapStartBtn = document.getElementById("tapStartBtn");
-
-    let tScore = 0;
-    let tLeft = 15;
-    let lastTapAt = 0;
-
-    function moveTarget() {
-      const maxX = Math.max(8, tapArena.clientWidth - 64);
-      const maxY = Math.max(8, tapArena.clientHeight - 64);
-      tapTarget.style.left = `${Math.floor(Math.random() * maxX)}px`;
-      tapTarget.style.top = `${Math.floor(Math.random() * maxY)}px`;
+    if (state.freeRoam) {
+      state.freeRoam = false;
+      renderUI();
+      return;
     }
+    if (state.sceneIndex < SCENES.length - 1) {
+      goToScene(state.sceneIndex + 1);
+      playTone(392, 0.11, "triangle", 0.05);
+    }
+  });
 
-    tapTarget.addEventListener("pointerdown", (e) => {
+  canvas.addEventListener("pointerdown", (e) => {
+    state.pointer.x = e.clientX;
+    state.pointer.y = e.clientY;
+    triggerPulse(e.clientX, e.clientY, "✨ Искра!");
+  });
+
+  window.addEventListener("pointermove", (e) => {
+    state.pointer.x = e.clientX;
+    state.pointer.y = e.clientY;
+  }, { passive: true });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.code === "Space") {
       e.preventDefault();
-      if (!tActive) return;
-      const now = Date.now();
-      if (now - lastTapAt < 65) return;
-      lastTapAt = now;
-
-      tScore += 1;
-      tapHud.textContent = `${tScore} | ${tLeft}с`;
-      moveTarget();
-    });
-
-    tapStartBtn.addEventListener("click", () => {
-      if (tActive) return;
-      stopTapGame();
-      tScore = 0;
-      tLeft = 15;
-      tActive = true;
-      tapStartBtn.disabled = true;
-      tapHud.textContent = `0 | 15с`;
-      tapNote.textContent = "Раунд идёт.";
-      tapTarget.classList.remove("hidden");
-      moveTarget();
-
-      tapInterval = setInterval(() => {
-        tLeft -= 1;
-        tapHud.textContent = `${tScore} | ${tLeft}с`;
-        if (tLeft <= 0) {
-          const finalScore = tScore;
-          stopTapGame();
-          const reward = addReward(Math.min(30, finalScore));
-          tapNote.textContent = `Финиш: ${finalScore} очков, начислено +${reward} PTS.`;
-        }
-      }, 1000);
-    });
-
-    // Игра 2: Блоки
-    const canvas = document.getElementById("dodgeCanvas");
-    const ctx = canvas.getContext("2d");
-    const dodgeHud = document.getElementById("dodgeHud");
-    const dodgeNote = document.getElementById("dodgeNote");
-    const dodgeStartBtn = document.getElementById("dodgeStartBtn");
-
-    let dScore = 0;
-    let px = canvas.width / 2 - 20;
-    const pw = 40;
-    const ph = 14;
-    let obstacles = [];
-    let tick = 0;
-
-    function bindHold(id, val) {
-      const el = document.getElementById(id);
-      el.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        dir = val;
-      });
-      el.addEventListener("pointerup", () => {
-        if (dir === val) dir = 0;
-      });
-      el.addEventListener("pointercancel", () => {
-        if (dir === val) dir = 0;
-      });
+      triggerPulse(state.width * 0.5, state.height * 0.35, "⚡ Импульс!");
+    } else if (e.code === "ArrowRight") {
+      btnNext.click();
+    } else if (e.code === "ArrowLeft") {
+      btnPrev.click();
     }
+  });
 
-    bindHold("leftBtn", -1);
-    bindHold("rightBtn", 1);
+  window.addEventListener("resize", rebuildEnvironment, { passive: true });
+  window.addEventListener("orientationchange", () => setTimeout(rebuildEnvironment, 120), { passive: true });
 
-    window.addEventListener("pointerup", () => {
-      dir = 0;
-    });
-    window.addEventListener("pointercancel", () => {
-      dir = 0;
-    });
-
-    function renderDodge() {
-      const palette = getCanvasColors();
-      ctx.fillStyle = palette.bg;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      ctx.fillStyle = palette.fg;
-      ctx.fillRect(px, canvas.height - 26, pw, ph);
-
-      ctx.strokeStyle = palette.fg;
-      ctx.lineWidth = 1.5;
-      for (const ob of obstacles) {
-        ctx.strokeRect(ob.x, ob.y, ob.w, ob.h);
-      }
-    }
-
-    function loopDodge() {
-      if (!dActive) return;
-      px += dir * 5;
-      px = Math.max(6, Math.min(canvas.width - pw - 6, px));
-
-      tick += 1;
-      if (tick % 25 === 0) {
-        obstacles.push({
-          x: Math.random() * (canvas.width - 44),
-          y: -18,
-          w: 36 + Math.random() * 16,
-          h: 14,
-          speed: 2.7 + Math.min(4, dScore * 0.08)
-        });
-      }
-
-      const py = canvas.height - 26;
-      for (let i = obstacles.length - 1; i >= 0; i--) {
-        const ob = obstacles[i];
-        ob.y += ob.speed;
-
-        const hit = px < ob.x + ob.w && px + pw > ob.x && py < ob.y + ob.h && py + ph > ob.y;
-        if (hit) {
-          const finalScore = dScore;
-          stopDodgeGame();
-          const reward = addReward(Math.min(50, Math.floor(finalScore / 2)));
-          dodgeNote.textContent = `Столкновение. Счёт: ${finalScore}, начислено +${reward} PTS.`;
-          renderDodge();
-          return;
-        }
-
-        if (ob.y > canvas.height + 16) {
-          obstacles.splice(i, 1);
-          dScore += 1;
-          dodgeHud.textContent = `Счёт: ${dScore}`;
-        }
-      }
-
-      renderDodge();
-      dodgeRaf = requestAnimationFrame(loopDodge);
-    }
-
-    dodgeStartBtn.addEventListener("click", () => {
-      if (dActive) return;
-      stopDodgeGame();
-      dScore = 0;
-      obstacles = [];
-      tick = 0;
-      px = canvas.width / 2 - pw / 2;
-      dActive = true;
-      dodgeStartBtn.disabled = true;
-      dodgeHud.textContent = "Счёт: 0";
-      dodgeNote.textContent = "Поехали.";
-      dodgeRaf = requestAnimationFrame(loopDodge);
-    });
-
-    renderDodge();
-  </script>
+  rebuildEnvironment();
+  renderUI();
+  requestAnimationFrame(renderScene);
+})();
+</script>
 </body>
 </html>
