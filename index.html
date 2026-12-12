@@ -10,23 +10,23 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0c0e13;
-      --bg-elevated: #131720;
-      --surface: rgba(24, 29, 40, 0.78);
-      --surface-hover: rgba(33, 40, 55, 0.92);
-      --border: rgba(255, 255, 255, 0.08);
+      --bg: #0b0d12;
+      --surface: rgba(21, 26, 36, 0.82);
+      --surface-soft: rgba(255, 255, 255, 0.032);
+      --surface-hover: rgba(31, 38, 52, 0.94);
+      --border: rgba(255, 255, 255, 0.075);
       --border-strong: rgba(255, 255, 255, 0.14);
       --text: #eef1f6;
-      --text-muted: #8f98ac;
+      --text-muted: #8b94a8;
       --accent: #7c9cff;
-      --accent-soft: rgba(124, 156, 255, 0.16);
+      --accent-soft: rgba(124, 156, 255, 0.15);
       --emerald: #4fd1a5;
-      --emerald-soft: rgba(79, 209, 165, 0.15);
-      --amber: #e6b85c;
-      --amber-soft: rgba(230, 184, 92, 0.15);
-      --rose: #eb788c;
-      --rose-soft: rgba(235, 120, 140, 0.15);
-      --shadow-card: 0 14px 34px rgba(0, 0, 0, 0.35);
+      --emerald-soft: rgba(79, 209, 165, 0.14);
+      --amber: #e3b559;
+      --amber-soft: rgba(227, 181, 89, 0.14);
+      --rose: #e6788c;
+      --rose-soft: rgba(230, 120, 140, 0.14);
+      --shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
       --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
       --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
     }
@@ -40,170 +40,149 @@
 
     html, body {
       min-height: 100%;
-      background-color: var(--bg);
+      background: var(--bg);
       color: var(--text);
       font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
       overflow-x: hidden;
       user-select: none;
     }
 
-    /* Мягкий атмосферный фон без резких бликов */
     .ambient-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
-      overflow: hidden;
       background:
-        radial-gradient(circle at 18% 12%, rgba(124, 156, 255, 0.11), transparent 44%),
-        radial-gradient(circle at 85% 24%, rgba(79, 209, 165, 0.08), transparent 46%),
-        radial-gradient(circle at 50% 92%, rgba(230, 184, 92, 0.07), transparent 50%),
+        radial-gradient(circle at 16% 10%, rgba(124, 156, 255, 0.09), transparent 42%),
+        radial-gradient(circle at 86% 22%, rgba(79, 209, 165, 0.07), transparent 45%),
         var(--bg);
     }
 
     .ambient-orb {
       position: absolute;
+      width: 200px;
+      height: 200px;
       border-radius: 50%;
-      filter: blur(52px);
-      opacity: 0.55;
-      animation: floatOrb 14s var(--ease-smooth) infinite alternate;
+      filter: blur(54px);
+      opacity: 0.45;
+      animation: drift 16s var(--ease-smooth) infinite alternate;
     }
 
-    .ambient-orb.orb-a {
-      width: 240px;
-      height: 240px;
-      top: -60px;
-      left: -50px;
-      background: rgba(124, 156, 255, 0.16);
+    .ambient-orb.a {
+      top: -50px;
+      left: -40px;
+      background: rgba(124, 156, 255, 0.14);
     }
 
-    .ambient-orb.orb-b {
-      width: 220px;
-      height: 220px;
-      bottom: 70px;
-      right: -60px;
-      background: rgba(79, 209, 165, 0.12);
-      animation-delay: -5s;
+    .ambient-orb.b {
+      bottom: 80px;
+      right: -50px;
+      background: rgba(79, 209, 165, 0.11);
+      animation-delay: -6s;
     }
 
-    @keyframes floatOrb {
+    @keyframes drift {
       0% { transform: translate3d(0, 0, 0) scale(1); }
-      100% { transform: translate3d(18px, -16px, 0) scale(1.08); }
+      100% { transform: translate3d(14px, -12px, 0) scale(1.06); }
     }
 
+    /* Компактный контейнер без растягивания в высоту */
     .app-shell {
       position: relative;
       z-index: 1;
-      max-width: 480px;
+      max-width: 440px;
       margin: 0 auto;
-      min-height: 100vh;
-      padding: 16px 16px calc(98px + env(safe-area-inset-bottom, 0px));
+      padding: 12px 14px calc(86px + env(safe-area-inset-bottom, 0px));
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 10px;
     }
 
-    /* Верхняя компактная шапка баланса и режима */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 11px 14px;
-      border-radius: 22px;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 18px;
       background: var(--surface);
       border: 1px solid var(--border);
-      backdrop-filter: blur(18px);
-      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
     }
 
-    .balance-box {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .balance-label {
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
+    .bal-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       color: var(--text-muted);
     }
 
-    .balance-value {
+    .bal-val {
       font-family: 'Syne', 'Manrope', sans-serif;
-      font-size: 20px;
+      font-size: 17px;
       font-weight: 800;
       letter-spacing: -0.02em;
-      color: var(--text);
-      transition: transform 0.28s var(--ease-spring), color 0.25s var(--ease-smooth);
+      transition: transform 0.25s var(--ease-spring), color 0.22s var(--ease-smooth);
     }
 
-    .balance-value.pulse {
-      transform: scale(1.05);
+    .bal-val.bump {
+      transform: scale(1.04);
       color: var(--emerald);
     }
 
-    .mode-pill {
+    .mode-btn {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 8px 13px;
+      gap: 6px;
+      padding: 6px 11px;
       border-radius: 999px;
       border: 1px solid var(--border-strong);
-      background: rgba(255, 255, 255, 0.04);
+      background: var(--surface-soft);
       color: var(--text);
       font-family: 'Manrope', sans-serif;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.22s var(--ease-spring), background 0.22s var(--ease-smooth), border-color 0.22s var(--ease-smooth);
+      transition: transform 0.2s var(--ease-spring), background 0.2s;
     }
 
-    .mode-pill:active {
+    .mode-btn:active {
       transform: scale(0.95);
     }
 
     .mode-dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--emerald);
-      box-shadow: 0 0 0 3px rgba(79, 209, 165, 0.18);
-      transition: background 0.25s var(--ease-smooth);
     }
 
-    .mode-pill[data-mode="real"] .mode-dot {
+    .mode-btn[data-mode="real"] .mode-dot {
       background: var(--amber);
-      box-shadow: 0 0 0 3px rgba(230, 184, 92, 0.18);
     }
 
-    /* Контейнер экранов с плавным переходом */
-    .views-stage {
-      position: relative;
-      flex: 1;
-    }
-
+    /* Плавный переход между экранами */
     .view-panel {
       display: none;
       flex-direction: column;
-      gap: 14px;
+      gap: 10px;
       opacity: 0;
-      transform: translateY(14px) scale(0.985);
-      filter: blur(4px);
+      transform: translateY(10px) scale(0.99);
+      filter: blur(3px);
     }
 
     .view-panel.active {
       display: flex;
-      animation: viewEnter 0.42s var(--ease-spring) forwards;
+      animation: panelIn 0.34s var(--ease-spring) forwards;
     }
 
-    @keyframes viewEnter {
+    @keyframes panelIn {
       0% {
         opacity: 0;
-        transform: translateY(14px) scale(0.985);
-        filter: blur(4px);
+        transform: translateY(10px) scale(0.99);
+        filter: blur(3px);
       }
       100% {
         opacity: 1;
@@ -215,36 +194,33 @@
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 26px;
-      padding: 18px;
-      backdrop-filter: blur(18px);
-      box-shadow: var(--shadow-card);
-      transition: border-color 0.25s var(--ease-smooth), transform 0.28s var(--ease-spring);
+      border-radius: 20px;
+      padding: 13px;
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
     }
 
-    /* Профиль — стартовый экран */
-    .profile-hero {
+    /* Профиль */
+    .profile-head {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 11px;
     }
 
-    .avatar-frame {
-      position: relative;
-      width: 68px;
-      height: 68px;
+    .avatar-ring {
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
-      padding: 2.5px;
-      background: linear-gradient(135deg, rgba(124, 156, 255, 0.7), rgba(79, 209, 165, 0.65));
+      padding: 2px;
+      background: linear-gradient(135deg, rgba(124, 156, 255, 0.65), rgba(79, 209, 165, 0.55));
       flex-shrink: 0;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
     }
 
-    .avatar-inner {
+    .avatar-core {
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      background: #171c27;
+      background: #141923;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -252,23 +228,17 @@
       color: var(--text);
     }
 
-    .avatar-inner img {
+    .avatar-core img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      display: block;
-    }
-
-    .profile-meta {
-      flex: 1;
-      min-width: 0;
     }
 
     .profile-name {
       font-family: 'Syne', 'Manrope', sans-serif;
-      font-size: 20px;
+      font-size: 17px;
       font-weight: 800;
-      letter-spacing: -0.02em;
+      line-height: 1.2;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -276,816 +246,778 @@
 
     .profile-sub {
       margin-top: 3px;
-      font-size: 13px;
+      font-size: 12px;
       color: var(--text-muted);
       display: flex;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 6px;
     }
 
-    .chip-soft {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 10px;
+    .pill-tag {
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
       background: var(--accent-soft);
       color: var(--accent);
-      border: 1px solid rgba(124, 156, 255, 0.22);
     }
 
-    .stats-grid-3 {
+    .mini-stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 14px;
+      gap: 8px;
+      margin-top: 11px;
     }
 
-    .stat-tile {
-      padding: 12px 10px;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.03);
+    .mini-stat {
+      padding: 9px 8px;
+      border-radius: 14px;
+      background: var(--surface-soft);
       border: 1px solid var(--border);
       text-align: center;
     }
 
-    .stat-tile-val {
-      font-family: 'Syne', 'Manrope', sans-serif;
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .stat-tile-lbl {
-      margin-top: 2px;
-      font-size: 11px;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .section-title-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-
-    .section-heading {
-      font-family: 'Syne', 'Manrope', sans-serif;
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-    }
-
-    .section-hint {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .quick-nav-strip {
-      display: flex;
-      gap: 10px;
-      margin-top: 14px;
-    }
-
-    .pill-cta {
-      flex: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 12px 14px;
-      border-radius: 18px;
-      border: 1px solid var(--border-strong);
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--text);
-      font-family: 'Manrope', sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.24s var(--ease-spring), background 0.22s var(--ease-smooth), border-color 0.22s var(--ease-smooth);
-    }
-
-    .pill-cta.primary {
-      background: linear-gradient(135deg, rgba(124, 156, 255, 0.25), rgba(79, 209, 165, 0.18));
-      border-color: rgba(124, 156, 255, 0.38);
-    }
-
-    .pill-cta:hover {
-      background: var(--surface-hover);
-      transform: translateY(-1px);
-    }
-
-    .pill-cta:active {
-      transform: scale(0.97);
-    }
-
-    /* Раздел «Ставки»: выбор ставки + 4 плитки игр */
-    .bet-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .bet-presets {
-      display: flex;
-      gap: 7px;
-      flex-wrap: wrap;
-    }
-
-    .bet-chip {
-      padding: 7px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.03);
-      color: var(--text-muted);
-      font-family: 'Manrope', sans-serif;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s var(--ease-smooth);
-    }
-
-    .bet-chip.active {
-      color: var(--text);
-      background: var(--accent-soft);
-      border-color: rgba(124, 156, 255, 0.45);
-      transform: translateY(-1px);
-    }
-
-    .games-grid-4 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-
-    .game-tile {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 16px;
-      border-radius: 24px;
-      border: 1px solid var(--border);
-      background: linear-gradient(160deg, rgba(28, 34, 48, 0.85), rgba(17, 21, 31, 0.92));
-      color: var(--text);
-      text-align: left;
-      cursor: pointer;
-      overflow: hidden;
-      transition: transform 0.28s var(--ease-spring), border-color 0.25s var(--ease-smooth), box-shadow 0.28s var(--ease-smooth);
-    }
-
-    .game-tile:hover {
-      transform: translateY(-3px);
-      border-color: var(--border-strong);
-      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.36);
-    }
-
-    .game-tile:active {
-      transform: scale(0.97);
-    }
-
-    .game-tile.selected {
-      border-color: rgba(124, 156, 255, 0.52);
-      box-shadow: 0 14px 30px rgba(124, 156, 255, 0.14);
-    }
-
-    .game-icon-badge {
-      width: 46px;
-      height: 46px;
-      border-radius: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      transition: transform 0.3s var(--ease-spring);
-    }
-
-    .game-tile:hover .game-icon-badge {
-      transform: scale(1.07) rotate(-2deg);
-    }
-
-    .game-title {
-      font-family: 'Syne', 'Manrope', sans-serif;
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-    }
-
-    .game-desc {
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.35;
-    }
-
-    /* Игровой стол выбранной мини-игры */
-    .stage-box {
-      margin-top: 12px;
-      padding: 16px;
-      border-radius: 22px;
-      background: rgba(11, 14, 20, 0.65);
-      border: 1px solid var(--border);
-    }
-
-    .slots-reels {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin: 12px 0;
-    }
-
-    .reel-cell {
-      height: 74px;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.22s var(--ease-spring), border-color 0.2s;
-    }
-
-    .reel-cell.spinning {
-      animation: reelTick 0.16s linear infinite;
-      border-color: rgba(124, 156, 255, 0.45);
-    }
-
-    @keyframes reelTick {
-      0% { transform: translateY(-3px); }
-      50% { transform: translateY(3px); }
-      100% { transform: translateY(-3px); }
-    }
-
-    .mines-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      margin: 12px 0;
-    }
-
-    .mine-cell {
-      aspect-ratio: 1 / 1;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text);
-      font-weight: 800;
-      font-size: 13px;
-      cursor: pointer;
-      transition: transform 0.2s var(--ease-spring), background 0.2s, border-color 0.2s;
-    }
-
-    .mine-cell:hover:not(:disabled) {
-      transform: scale(1.04);
-      border-color: var(--border-strong);
-    }
-
-    .mine-cell.safe {
-      background: var(--emerald-soft);
-      border-color: rgba(79, 209, 165, 0.45);
-      color: var(--emerald);
-    }
-
-    .mine-cell.boom {
-      background: var(--rose-soft);
-      border-color: rgba(235, 120, 140, 0.5);
-      color: var(--rose);
-    }
-
-    .dart-track {
-      position: relative;
-      height: 44px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border);
-      margin: 12px 0;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .dart-zone {
-      width: 28%;
-      height: 100%;
-      background: linear-gradient(90deg, rgba(79, 209, 165, 0.14), rgba(230, 184, 92, 0.26), rgba(79, 209, 165, 0.14));
-      border-left: 1px dashed rgba(230, 184, 92, 0.45);
-      border-right: 1px dashed rgba(230, 184, 92, 0.45);
-    }
-
-    .dart-marker {
-      position: absolute;
-      top: 4px;
-      bottom: 4px;
-      width: 12px;
-      border-radius: 999px;
-      background: var(--text);
-      box-shadow: 0 0 12px rgba(238, 241, 246, 0.45);
-      left: 50%;
-      transform: translateX(-50%);
-      transition: left 0.42s var(--ease-spring);
-    }
-
-    .play-btn {
-      width: 100%;
-      padding: 13px 16px;
-      border-radius: 18px;
-      border: 1px solid rgba(124, 156, 255, 0.42);
-      background: linear-gradient(135deg, rgba(124, 156, 255, 0.26), rgba(79, 209, 165, 0.2));
-      color: var(--text);
+    .mini-stat-v {
       font-family: 'Syne', 'Manrope', sans-serif;
       font-size: 14px;
       font-weight: 800;
-      letter-spacing: 0.01em;
-      cursor: pointer;
-      transition: transform 0.24s var(--ease-spring), filter 0.2s;
     }
 
-    .play-btn:active {
-      transform: scale(0.97);
-    }
-
-    .outcome-banner {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 14px;
-      font-size: 13px;
-      font-weight: 600;
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid var(--border);
+    .mini-stat-l {
+      font-size: 10px;
       color: var(--text-muted);
-      min-height: 40px;
+      font-weight: 600;
+      margin-top: 1px;
+    }
+
+    .sec-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
+      margin-bottom: 8px;
     }
 
-    .outcome-banner.win {
-      color: var(--emerald);
-      background: var(--emerald-soft);
-      border-color: rgba(79, 209, 165, 0.35);
+    .sec-title {
+      font-family: 'Syne', 'Manrope', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
     }
 
-    .outcome-banner.lose {
-      color: var(--rose);
-      background: var(--rose-soft);
-      border-color: rgba(235, 120, 140, 0.35);
+    .sec-meta {
+      font-size: 11px;
+      color: var(--text-muted);
     }
 
-    /* Раздел NFT (Plush Pepe коллекция) */
-    .nft-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-top: 12px;
+    .players-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 172px;
+      overflow-y: auto;
     }
 
-    .nft-card {
-      padding: 14px;
-      border-radius: 22px;
-      background: rgba(255, 255, 255, 0.03);
+    .player-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 13px;
+      background: var(--surface-soft);
       border: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .player-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .player-rank {
+      width: 18px;
+      font-weight: 800;
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .player-nick {
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-bal {
+      font-family: 'Syne', 'Manrope', sans-serif;
+      font-weight: 800;
+      color: var(--emerald);
+      font-size: 12px;
+    }
+
+    /* Ставки и кастомная ставка */
+    .bet-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .bet-pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-family: 'Manrope', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s var(--ease-smooth);
+    }
+
+    .bet-pill.active {
+      color: var(--text);
+      background: var(--accent-soft);
+      border-color: rgba(124, 156, 255, 0.45);
+    }
+
+    .bet-input {
+      flex: 1;
+      min-width: 84px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(10, 13, 19, 0.7);
+      color: var(--text);
+      font-family: 'Manrope', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .bet-input:focus {
+      border-color: var(--accent);
+    }
+
+    /* 4 компактные плитки игр */
+    .games-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .g-tile {
       display: flex;
       flex-direction: column;
       align-items: center;
-      text-align: center;
-      gap: 8px;
-      transition: transform 0.28s var(--ease-spring), border-color 0.25s;
+      gap: 5px;
+      padding: 9px 6px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.24s var(--ease-spring), border-color 0.2s, background 0.2s;
     }
 
-    .nft-card:hover {
+    .g-tile:active {
+      transform: scale(0.95);
+    }
+
+    .g-tile.active {
+      border-color: rgba(124, 156, 255, 0.5);
+      background: var(--surface-hover);
       transform: translateY(-2px);
-      border-color: var(--border-strong);
     }
 
-    .nft-plush-wrap {
-      width: 74px;
-      height: 74px;
-      border-radius: 22px;
-      background: radial-gradient(circle at 35% 25%, rgba(79, 209, 165, 0.2), rgba(17, 22, 32, 0.9));
+    .g-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .g-name {
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .stage {
+      padding: 11px;
+      border-radius: 16px;
+      background: rgba(10, 13, 19, 0.62);
+      border: 1px solid var(--border);
+    }
+
+    .controls-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .ctrl-box {
+      padding: 7px 9px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .ctrl-lbl {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .ctrl-inp {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: 'Manrope', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      outline: none;
+    }
+
+    .reels-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .reel {
+      height: 54px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .reel.spin {
+      animation: spinTick 0.14s linear infinite;
+      border-color: rgba(124, 156, 255, 0.45);
+    }
+
+    @keyframes spinTick {
+      0% { transform: translateY(-2px); }
+      50% { transform: translateY(2px); }
+      100% { transform: translateY(-2px); }
+    }
+
+    .mines-board {
+      display: grid;
+      gap: 5px;
+      margin-bottom: 9px;
+    }
+
+    .m-cell {
+      aspect-ratio: 1 / 1;
+      min-height: 28px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.16s var(--ease-spring), background 0.18s;
+    }
+
+    .m-cell:active:not(:disabled) {
+      transform: scale(0.92);
+    }
+
+    .m-cell.safe {
+      background: var(--emerald-soft);
+      border-color: rgba(79, 209, 165, 0.42);
+      color: var(--emerald);
+    }
+
+    .m-cell.mine {
+      background: var(--rose-soft);
+      border-color: rgba(230, 120, 140, 0.48);
+      color: var(--rose);
+    }
+
+    /* Реальный дартс: доска с кольцами и прилетающий дротик */
+    .dartboard-wrap {
+      position: relative;
+      width: 148px;
+      height: 148px;
+      margin: 2px auto 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dartboard-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .dart-projectile {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      left: 50%;
+      top: 50%;
+      transform: translate(46px, -54px) rotate(24deg) scale(0.75);
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        transform 0.44s var(--ease-spring),
+        opacity 0.18s var(--ease-smooth);
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+    }
+
+    .dart-projectile.landed {
+      opacity: 1;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(124, 156, 255, 0.4);
+      background: linear-gradient(135deg, rgba(124, 156, 255, 0.24), rgba(79, 209, 165, 0.16));
+      color: var(--text);
+      font-family: 'Syne', 'Manrope', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease-spring);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .result-line {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .result-line.win {
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      border-color: rgba(79, 209, 165, 0.34);
+    }
+
+    .result-line.lose {
+      color: var(--rose);
+      background: var(--rose-soft);
+      border-color: rgba(230, 120, 140, 0.34);
+    }
+
+    /* Раздел NFT — пустой от лишних блоков, с моделью Plush Pepe */
+    .nft-clean-stage {
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .plush-hero-model {
+      width: 138px;
+      height: 138px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 28%, rgba(79, 209, 165, 0.18), rgba(20, 25, 35, 0.9));
       border: 1px solid rgba(79, 209, 165, 0.24);
       display: flex;
       align-items: center;
       justify-content: center;
-      animation: plushFloat 4.2s var(--ease-smooth) infinite alternate;
+      animation: gentlePepe 3.8s var(--ease-smooth) infinite alternate;
     }
 
-    @keyframes plushFloat {
-      0% { transform: translateY(0px) rotate(-1.5deg); }
-      100% { transform: translateY(-4px) rotate(1.5deg); }
+    @keyframes gentlePepe {
+      0% { transform: translateY(0) rotate(-2deg); }
+      100% { transform: translateY(-5px) rotate(2deg); }
     }
 
-    .nft-name {
-      font-family: 'Syne', 'Manrope', sans-serif;
-      font-size: 13px;
-      font-weight: 800;
+    /* Админ-панель (только для админа) */
+    .adm-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-top: 8px;
     }
 
-    .nft-tag {
+    .adm-btn {
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: 'Manrope', sans-serif;
       font-size: 11px;
       font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--emerald-soft);
-      color: var(--emerald);
+      cursor: pointer;
+      transition: transform 0.18s var(--ease-spring), background 0.18s;
     }
 
-    /* Нижняя плавающая панель с круглыми кнопками перехода */
-    .dock-nav {
+    .adm-btn:active {
+      transform: scale(0.96);
+    }
+
+    .adm-btn.accent {
+      background: var(--accent-soft);
+      border-color: rgba(124, 156, 255, 0.4);
+    }
+
+    /* Круглые кнопки перехода внизу */
+    .dock {
       position: fixed;
       left: 50%;
-      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
       transform: translateX(-50%);
-      z-index: 20;
+      z-index: 25;
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 18px;
-      padding: 10px 18px;
+      gap: 14px;
+      padding: 8px 16px;
       border-radius: 999px;
-      background: rgba(18, 22, 31, 0.86);
+      background: rgba(16, 20, 29, 0.88);
       border: 1px solid var(--border-strong);
-      backdrop-filter: blur(22px);
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
     }
 
-    .round-nav-btn {
-      position: relative;
-      width: 56px;
-      height: 56px;
+    .round-btn {
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
       border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.04);
+      background: var(--surface-soft);
       color: var(--text-muted);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition:
-        transform 0.32s var(--ease-spring),
-        background 0.25s var(--ease-smooth),
-        color 0.25s var(--ease-smooth),
-        border-color 0.25s var(--ease-smooth),
-        box-shadow 0.3s var(--ease-smooth);
+      transition: transform 0.28s var(--ease-spring), background 0.22s, color 0.22s, border-color 0.22s;
     }
 
-    .round-nav-btn:hover {
-      color: var(--text);
-      border-color: var(--border-strong);
-      transform: translateY(-2px);
-    }
-
-    .round-nav-btn:active {
+    .round-btn:active {
       transform: scale(0.92);
     }
 
-    .round-nav-btn.active {
+    .round-btn.active {
       color: var(--text);
-      background: linear-gradient(145deg, rgba(124, 156, 255, 0.28), rgba(79, 209, 165, 0.2));
-      border-color: rgba(124, 156, 255, 0.55);
-      transform: translateY(-4px) scale(1.06);
-      box-shadow: 0 10px 24px rgba(124, 156, 255, 0.22);
+      background: linear-gradient(145deg, rgba(124, 156, 255, 0.26), rgba(79, 209, 165, 0.18));
+      border-color: rgba(124, 156, 255, 0.52);
+      transform: translateY(-3px) scale(1.05);
     }
 
-    .round-nav-btn .nft-word {
-      font-family: 'Syne', 'Manrope', sans-serif;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      line-height: 1;
-    }
-
-    .round-nav-btn .avatar-mini {
-      width: 40px;
-      height: 40px;
+    .round-avatar {
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(255, 255, 255, 0.06);
     }
 
-    .round-nav-btn .avatar-mini img {
+    .round-avatar img {
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
 
-    .toast-msg {
+    .toast {
       position: fixed;
-      top: 16px;
+      top: 14px;
       left: 50%;
-      transform: translateX(-50%) translateY(-20px);
+      transform: translateX(-50%) translateY(-16px);
       z-index: 40;
-      padding: 9px 15px;
+      padding: 8px 14px;
       border-radius: 999px;
-      background: rgba(22, 27, 38, 0.94);
+      background: rgba(20, 25, 36, 0.95);
       border: 1px solid var(--border-strong);
       color: var(--text);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.24s var(--ease-smooth), transform 0.28s var(--ease-spring);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      transition: opacity 0.2s, transform 0.26s var(--ease-spring);
       white-space: nowrap;
     }
 
-    .toast-msg.show {
+    .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
-      }
     }
   </style>
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true">
-    <div class="ambient-orb orb-a"></div>
-    <div class="ambient-orb orb-b"></div>
+    <div class="ambient-orb a"></div>
+    <div class="ambient-orb b"></div>
   </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <div id="toast" class="toast-msg" role="status" aria-live="polite"></div>
-
-  <!-- Многоразовый SVG-спрайт спокойных, мягких иконок -->
+  <!-- Спрайт иконок -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
-      <!-- Игровой автомат (иконка Ставки) -->
-      <symbol id="icon-slot-machine" viewBox="0 0 24 24" fill="none">
+      <symbol id="ic-machine" viewBox="0 0 24 24" fill="none">
         <rect x="4" y="4" width="14" height="16" rx="3.5" stroke="currentColor" stroke-width="1.7" />
         <rect x="6.5" y="7" width="9" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5" />
         <path d="M9.5 7V13M12.5 7V13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
         <path d="M7 16.5H15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
         <path d="M18 10H19.5C20.3 10 21 10.7 21 11.5V15.5C21 16.3 20.3 17 19.5 17H18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
-        <circle cx="20.2" cy="8.8" r="1.4" fill="currentColor" />
+        <circle cx="20.2" cy="8.8" r="1.3" fill="currentColor" />
       </symbol>
 
-      <!-- Аватар-силуэт по умолчанию -->
-      <symbol id="icon-avatar-default" viewBox="0 0 24 24" fill="none">
+      <symbol id="ic-user" viewBox="0 0 24 24" fill="none">
         <circle cx="12" cy="8.5" r="3.6" stroke="currentColor" stroke-width="1.7" />
         <path d="M5.2 19.2C6.4 16.2 9 14.5 12 14.5C15 14.5 17.6 16.2 18.8 19.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
       </symbol>
 
-      <!-- Плюшевый Pepe (Plush Pepe NFT) -->
-      <symbol id="icon-plush-pepe" viewBox="0 0 48 48" fill="none">
-        <path d="M12 15C10 10.5 13.5 7.5 17.5 10.5C20.5 9.2 27.5 9.2 30.5 10.5C34.5 7.5 38 10.5 36 15" fill="#4fd1a5" fill-opacity="0.28" stroke="#68d9b2" stroke-width="2" stroke-linecap="round" />
-        <ellipse cx="24" cy="27" rx="14" ry="12" fill="#4fd1a5" fill-opacity="0.22" stroke="#68d9b2" stroke-width="2" />
-        <circle cx="19" cy="22" r="4.2" fill="#eef1f6" fill-opacity="0.9" />
-        <circle cx="29" cy="22" r="4.2" fill="#eef1f6" fill-opacity="0.9" />
-        <circle cx="19.6" cy="22" r="1.8" fill="#131720" />
-        <circle cx="28.4" cy="22" r="1.8" fill="#131720" />
-        <path d="M17.5 30.5C20.5 33 27.5 33 30.5 30.5" stroke="#eef1f6" stroke-width="2.2" stroke-linecap="round" />
-        <path d="M13 35.5C16.5 38.5 31.5 38.5 35 35.5" stroke="#68d9b2" stroke-width="1.6" stroke-dasharray="2.5 2.5" stroke-linecap="round" />
+      <!-- Модель Plush Pepe (используется в иконке раздела NFT и в самом разделе NFT) -->
+      <symbol id="ic-plush-pepe" viewBox="0 0 64 64" fill="none">
+        <path d="M16 20C13.5 14 18 10 23 14C27 12.2 37 12.2 41 14C46 10 50.5 14 48 20" fill="#4fd1a5" fill-opacity="0.28" stroke="#68d9b2" stroke-width="2.2" stroke-linecap="round" />
+        <ellipse cx="32" cy="36" rx="18.5" ry="15.5" fill="#4fd1a5" fill-opacity="0.22" stroke="#68d9b2" stroke-width="2.2" />
+        <circle cx="25.5" cy="29.5" r="5.5" fill="#eef1f6" fill-opacity="0.92" />
+        <circle cx="38.5" cy="29.5" r="5.5" fill="#eef1f6" fill-opacity="0.92" />
+        <circle cx="26.2" cy="29.5" r="2.3" fill="#131720" />
+        <circle cx="37.8" cy="29.5" r="2.3" fill="#131720" />
+        <path d="M23.5 40.5C27.5 44 36.5 44 40.5 40.5" stroke="#eef1f6" stroke-width="2.5" stroke-linecap="round" />
+        <path d="M17.5 47C22 51 42 51 46.5 47" stroke="#68d9b2" stroke-width="1.8" stroke-dasharray="3 3" stroke-linecap="round" />
       </symbol>
 
-      <!-- Иконки 4 игр в разделе Ставки -->
-      <symbol id="icon-game-slots" viewBox="0 0 24 24" fill="none">
-        <rect x="3.5" y="5" width="17" height="14" rx="3.5" stroke="#7c9cff" stroke-width="1.7" />
+      <symbol id="ic-admin" viewBox="0 0 24 24" fill="none">
+        <path d="M12 3.5L19 6.5V12C19 16.4 16 20.1 12 21.5C8 20.1 5 16.4 5 12V6.5L12 3.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+        <circle cx="12" cy="12" r="2.4" stroke="currentColor" stroke-width="1.6" />
+      </symbol>
+
+      <symbol id="ic-slots" viewBox="0 0 24 24" fill="none">
+        <rect x="3.5" y="5" width="17" height="14" rx="3.2" stroke="#7c9cff" stroke-width="1.7" />
         <path d="M9 5V19M15 5V19" stroke="#7c9cff" stroke-width="1.5" />
-        <circle cx="6.2" cy="12" r="1.3" fill="#4fd1a5" />
-        <circle cx="12" cy="12" r="1.3" fill="#e6b85c" />
-        <circle cx="17.8" cy="12" r="1.3" fill="#eb788c" />
       </symbol>
 
-      <symbol id="icon-game-dice" viewBox="0 0 24 24" fill="none">
+      <symbol id="ic-dice" viewBox="0 0 24 24" fill="none">
         <rect x="4" y="4" width="16" height="16" rx="4" stroke="#4fd1a5" stroke-width="1.7" />
-        <circle cx="8.8" cy="8.8" r="1.35" fill="#4fd1a5" />
-        <circle cx="15.2" cy="8.8" r="1.35" fill="#4fd1a5" />
-        <circle cx="12" cy="12" r="1.35" fill="#eef1f6" />
-        <circle cx="8.8" cy="15.2" r="1.35" fill="#4fd1a5" />
-        <circle cx="15.2" cy="15.2" r="1.35" fill="#4fd1a5" />
+        <circle cx="9" cy="9" r="1.3" fill="#4fd1a5" />
+        <circle cx="15" cy="9" r="1.3" fill="#4fd1a5" />
+        <circle cx="12" cy="12" r="1.3" fill="#eef1f6" />
+        <circle cx="9" cy="15" r="1.3" fill="#4fd1a5" />
+        <circle cx="15" cy="15" r="1.3" fill="#4fd1a5" />
       </symbol>
 
-      <symbol id="icon-game-mines" viewBox="0 0 24 24" fill="none">
-        <circle cx="12" cy="12.5" r="5.5" stroke="#e6b85c" stroke-width="1.7" fill="#e6b85c" fill-opacity="0.14" />
-        <path d="M12 4V7M12 18V21M3.5 12.5H6.5M17.5 12.5H20.5M6 6.5L8.2 8.7M15.8 16.3L18 18.5M18 6.5L15.8 8.7M8.2 16.3L6 18.5" stroke="#e6b85c" stroke-width="1.5" stroke-linecap="round" />
+      <symbol id="ic-mines" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12.5" r="5" stroke="#e3b559" stroke-width="1.7" fill="#e3b559" fill-opacity="0.15" />
+        <path d="M12 4.5V7M12 18V20.5M4 12.5H6.5M17.5 12.5H20" stroke="#e3b559" stroke-width="1.5" stroke-linecap="round" />
       </symbol>
 
-      <symbol id="icon-game-darts" viewBox="0 0 24 24" fill="none">
-        <circle cx="11" cy="13" r="7.5" stroke="#eb788c" stroke-width="1.6" />
-        <circle cx="11" cy="13" r="4.2" stroke="#eb788c" stroke-width="1.5" />
-        <circle cx="11" cy="13" r="1.5" fill="#eb788c" />
-        <path d="M12 12L20.5 3.5M20.5 3.5V7.5M20.5 3.5H16.5" stroke="#eef1f6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+      <symbol id="ic-darts" viewBox="0 0 24 24" fill="none">
+        <circle cx="11" cy="13" r="7" stroke="#e6788c" stroke-width="1.6" />
+        <circle cx="11" cy="13" r="3.6" stroke="#e6788c" stroke-width="1.5" />
+        <circle cx="11" cy="13" r="1.4" fill="#e6788c" />
+        <path d="M12 12L20 4" stroke="#eef1f6" stroke-width="1.7" stroke-linecap="round" />
+      </symbol>
+
+      <symbol id="ic-arrow-dart" viewBox="0 0 36 36" fill="none">
+        <path d="M7 29L24 12" stroke="#eef1f6" stroke-width="2.6" stroke-linecap="round" />
+        <path d="M21 11L27 9L25 15L21 11Z" fill="#e6788c" />
+        <path d="M7 29L4 25L8 25L11 28L11 32L7 29Z" fill="#7c9cff" />
       </symbol>
     </defs>
   </svg>
 
   <main class="app-shell">
-    <!-- Верхняя панель баланса -->
     <header class="topbar">
-      <div class="balance-box">
-        <span class="balance-label" id="balanceLabel">Баланс · Демо</span>
-        <span class="balance-value" id="balanceValue">1 000</span>
+      <div>
+        <div class="bal-label" id="balLabel">Баланс · Демо</div>
+        <div class="bal-val" id="balValue">1 000</div>
       </div>
-      <button type="button" class="mode-pill" id="modeToggleBtn" data-mode="demo">
+      <button type="button" class="mode-btn" id="modeSwitch" data-mode="demo">
         <span class="mode-dot"></span>
-        <span id="modeTitle">Демо</span>
+        <span id="modeText">Демо</span>
       </button>
     </header>
 
-    <div class="views-stage">
-      <!-- 1. ПРОФИЛЬ (открывается первым делом при входе в WebApp) -->
-      <section id="view-profile" class="view-panel active" aria-label="Профиль">
-        <div class="card">
-          <div class="profile-hero">
-            <div class="avatar-frame">
-              <div class="avatar-inner" id="profileAvatarBox">
-                <svg width="32" height="32"><use href="#icon-avatar-default"></use></svg>
-              </div>
-            </div>
-            <div class="profile-meta">
-              <div class="profile-name" id="profileName">Игрок</div>
-              <div class="profile-sub">
-                <span id="profileHandle">@user</span>
-                <span class="chip-soft" id="profileUidChip">ID #0000</span>
-              </div>
+    <!-- 1. ПРОФИЛЬ (открывается первым делом) -->
+    <section id="view-profile" class="view-panel active">
+      <div class="card">
+        <div class="profile-head">
+          <div class="avatar-ring">
+            <div class="avatar-core" id="profileAvatar">
+              <svg width="26" height="26"><use href="#ic-user"></use></svg>
             </div>
           </div>
-
-          <div class="stats-grid-3">
-            <div class="stat-tile">
-              <div class="stat-tile-val" id="statRealVal">0</div>
-              <div class="stat-tile-lbl">Реал</div>
-            </div>
-            <div class="stat-tile">
-              <div class="stat-tile-val" id="statDemoVal">1 000</div>
-              <div class="stat-tile-lbl">Демо</div>
-            </div>
-            <div class="stat-tile">
-              <div class="stat-tile-val" id="statBetVal">50</div>
-              <div class="stat-tile-lbl">Ставка</div>
-            </div>
-          </div>
-
-          <div class="quick-nav-strip">
-            <button type="button" class="pill-cta primary" onclick="switchTab('bets')">
-              <svg width="18" height="18"><use href="#icon-slot-machine"></use></svg>
-              <span>К ставкам</span>
-            </button>
-            <button type="button" class="pill-cta" onclick="switchTab('nft')">
-              <svg width="18" height="18"><use href="#icon-plush-pepe"></use></svg>
-              <span>NFT</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="section-title-row">
-            <h2 class="section-heading">Активность и статус</h2>
-            <span class="section-hint" id="syncStatusText">Синхронизировано</span>
-          </div>
-          <p style="font-size:13px; color:var(--text-muted); line-height:1.5;">
-            Начни с выбора ставки и одной из четырёх мини-игр в разделе ставок или загляни в коллекцию NFT с Plush Pepe.
-          </p>
-        </div>
-      </section>
-
-      <!-- 2. СТАВКИ: выбор ставки + 4 плитки (Слоты, Кубик, Мины, Дартс) -->
-      <section id="view-bets" class="view-panel" aria-label="Ставки">
-        <div class="card">
-          <div class="section-title-row">
-            <h2 class="section-heading">Ставка</h2>
-            <span class="section-hint">Текущая: <strong id="currentBetLabel" style="color:var(--text)">50</strong></span>
-          </div>
-          <div class="bet-bar">
-            <div class="bet-presets" id="betPresets">
-              <button type="button" class="bet-chip active" data-bet="50">50</button>
-              <button type="button" class="bet-chip" data-bet="100">100</button>
-              <button type="button" class="bet-chip" data-bet="250">250</button>
-              <button type="button" class="bet-chip" data-bet="500">500</button>
+          <div style="min-width:0; flex:1;">
+            <div class="profile-name" id="profileTitle">Игрок</div>
+            <div class="profile-sub">
+              <span id="profileSub">@player</span>
+              <span class="pill-tag" id="profileIdTag">ID #0000</span>
             </div>
           </div>
         </div>
 
-        <div class="games-grid-4">
-          <button type="button" class="game-tile selected" data-game="slots" onclick="selectGame('slots')">
-            <div class="game-icon-badge">
-              <svg width="24" height="24"><use href="#icon-game-slots"></use></svg>
-            </div>
-            <div class="game-title">Слоты</div>
-            <div class="game-desc">Три барабана и быстрые множители</div>
-          </button>
-
-          <button type="button" class="game-tile" data-game="dice" onclick="selectGame('dice')">
-            <div class="game-icon-badge">
-              <svg width="24" height="24"><use href="#icon-game-dice"></use></svg>
-            </div>
-            <div class="game-title">Кубик</div>
-            <div class="game-desc">Бросок выше 4 приносит ×1.8</div>
-          </button>
-
-          <button type="button" class="game-tile" data-game="mines" onclick="selectGame('mines')">
-            <div class="game-icon-badge">
-              <svg width="24" height="24"><use href="#icon-game-mines"></use></svg>
-            </div>
-            <div class="game-title">Мины</div>
-            <div class="game-desc">Открывай безопасные клетки 5×5</div>
-          </button>
-
-          <button type="button" class="game-tile" data-game="darts" onclick="selectGame('darts')">
-            <div class="game-icon-badge">
-              <svg width="24" height="24"><use href="#icon-game-darts"></use></svg>
-            </div>
-            <div class="game-title">Дартс</div>
-            <div class="game-desc">Попади в центральную зону</div>
-          </button>
-        </div>
-
-        <div class="card">
-          <div class="section-title-row">
-            <h3 class="section-heading" id="activeGameTitle">Слоты</h3>
-            <span class="section-hint" id="activeGameHint">3 совпадения · ×3.5</span>
+        <div class="mini-stats">
+          <div class="mini-stat">
+            <div class="mini-stat-v" id="stReal">0</div>
+            <div class="mini-stat-l">Реал</div>
           </div>
-          <div class="stage-box" id="gameStage"></div>
-          <div class="outcome-banner" id="outcomeBanner">
-            <span>Готово к раунду</span>
-            <span id="lastDeltaBadge" style="font-weight:800;">—</span>
+          <div class="mini-stat">
+            <div class="mini-stat-v" id="stDemo">1 000</div>
+            <div class="mini-stat-l">Демо</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat-v" id="stBet">50</div>
+            <div class="mini-stat-l">Ставка</div>
           </div>
         </div>
-      </section>
+      </div>
 
-      <!-- 3. NFT (Plush Pepe) -->
-      <section id="view-nft" class="view-panel" aria-label="NFT">
-        <div class="card">
-          <div class="section-title-row">
-            <h2 class="section-heading">NFT · Plush Pepe</h2>
-            <span class="chip-soft">Коллекция</span>
-          </div>
-          <p style="font-size:13px; color:var(--text-muted); line-height:1.45;">
-            Мягкие коллекционные образы Plush Pepe в спокойной палитре без резких вспышек.
-          </p>
-
-          <div class="nft-grid">
-            <div class="nft-card">
-              <div class="nft-plush-wrap">
-                <svg width="46" height="46"><use href="#icon-plush-pepe"></use></svg>
-              </div>
-              <div class="nft-name">Plush Pepe #01</div>
-              <span class="nft-tag">Mint · Классика</span>
-            </div>
-
-            <div class="nft-card">
-              <div class="nft-plush-wrap" style="border-color:rgba(124,156,255,0.35);">
-                <svg width="46" height="46"><use href="#icon-plush-pepe"></use></svg>
-              </div>
-              <div class="nft-name">Plush Pepe #07</div>
-              <span class="nft-tag" style="background:var(--accent-soft); color:var(--accent);">Rare · Ночь</span>
-            </div>
-          </div>
+      <!-- Статистика игроков: кастомный ник или ID, замазанный наполовину -->
+      <div class="card">
+        <div class="sec-head">
+          <span class="sec-title">Статистика игроков</span>
+          <span class="sec-meta" id="playersCountLabel">5 игроков</span>
         </div>
-      </section>
-    </div>
+        <div class="players-list" id="playersStatsList"></div>
+      </div>
+    </section>
+
+    <!-- 2. СТАВКИ -->
+    <section id="view-bets" class="view-panel">
+      <div class="card">
+        <div class="sec-head">
+          <span class="sec-title">Ставка</span>
+          <span class="sec-meta">Мин. 50 · Выбрано: <strong id="betActiveLabel" style="color:var(--text)">50</strong></span>
+        </div>
+        <div class="bet-row">
+          <button type="button" class="bet-pill active" data-preset="50">50</button>
+          <button type="button" class="bet-pill" data-preset="100">100</button>
+          <button type="button" class="bet-pill" data-preset="250">250</button>
+          <input
+            type="number"
+            id="customBetInput"
+            class="bet-input"
+            min="50"
+            max="1000000"
+            step="10"
+            value="50"
+            aria-label="Своя ставка от 50"
+          />
+        </div>
+      </div>
+
+      <!-- 4 плитки: Слоты, Кубик, Мины, Дартс -->
+      <div class="games-4">
+        <button type="button" class="g-tile active" data-game="slots" onclick="chooseGame('slots')">
+          <span class="g-icon"><svg width="20" height="20"><use href="#ic-slots"></use></svg></span>
+          <span class="g-name">Слоты</span>
+        </button>
+        <button type="button" class="g-tile" data-game="dice" onclick="chooseGame('dice')">
+          <span class="g-icon"><svg width="20" height="20"><use href="#ic-dice"></use></svg></span>
+          <span class="g-name">Кубик</span>
+        </button>
+        <button type="button" class="g-tile" data-game="mines" onclick="chooseGame('mines')">
+          <span class="g-icon"><svg width="20" height="20"><use href="#ic-mines"></use></svg></span>
+          <span class="g-name">Мины</span>
+        </button>
+        <button type="button" class="g-tile" data-game="darts" onclick="chooseGame('darts')">
+          <span class="g-icon"><svg width="20" height="20"><use href="#ic-darts"></use></svg></span>
+          <span class="g-name">Дартс</span>
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="sec-head">
+          <span class="sec-title" id="gameTitle">Слоты</span>
+          <span class="sec-meta" id="gameMultMeta">Макс. множитель ×1.9</span>
+        </div>
+        <div class="stage" id="gameStage"></div>
+        <div class="result-line" id="resultLine">
+          <span id="resultText">Готово к раунду</span>
+          <span id="resultDelta" style="font-weight:800;">0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. NFT (чистый раздел с моделью Plush Pepe) -->
+    <section id="view-nft" class="view-panel">
+      <div class="card nft-clean-stage">
+        <div class="plush-hero-model" title="Plush Pepe">
+          <svg width="94" height="94"><use href="#ic-plush-pepe"></use></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. АДМИН-ПАНЕЛЬ (доступна только для администратора) -->
+    <section id="view-admin" class="view-panel">
+      <div class="card">
+        <div class="sec-head">
+          <span class="sec-title">Админ-панель</span>
+          <span class="sec-meta" id="adminTargetMeta">Цель: не выбрана</span>
+        </div>
+        <div class="bet-row" style="margin-bottom:8px;">
+          <input
+            type="text"
+            id="adminTargetInput"
+            class="bet-input"
+            placeholder="@username, ник или ID"
+          />
+          <button type="button" class="bet-pill active" onclick="admPickTarget()">Выбрать</button>
+        </div>
+
+        <div class="adm-grid">
+          <button type="button" class="adm-btn" onclick="admAdjustLuck(-10)">Шанс -10%</button>
+          <button type="button" class="adm-btn" onclick="admAdjustLuck(5)">Шанс +5%</button>
+          <button type="button" class="adm-btn" onclick="admResetLuck()">Сброс шанса (0%)</button>
+          <button type="button" class="adm-btn" onclick="admToggleBan()">Бан / Разбан</button>
+          <button type="button" class="adm-btn accent" onclick="admAddBal(500)">Баланс +500</button>
+          <button type="button" class="adm-btn" onclick="admAddBal(-300)">Баланс -300</button>
+          <button type="button" class="adm-btn accent" onclick="admToggleBroadcast()">Авторассылка Вкл/Выкл</button>
+          <button type="button" class="adm-btn" onclick="admCycleInterval()">Интервал (5/15/30м)</button>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <!-- Круглые кнопки перехода: Ставка (игровой автомат), Профиль (аватарка), NFT -->
-  <nav class="dock-nav" aria-label="Навигация по разделам">
-    <button
-      type="button"
-      class="round-nav-btn"
-      id="nav-bets"
-      aria-label="Ставка"
-      title="Ставка"
-      onclick="switchTab('bets')"
-    >
-      <svg width="24" height="24"><use href="#icon-slot-machine"></use></svg>
+  <!-- Круглые кнопки перехода: Ставка (игровой автомат), Профиль (аватарка), NFT (Plush Pepe), Админ -->
+  <nav class="dock" aria-label="Навигация">
+    <button type="button" class="round-btn" id="dock-bets" aria-label="Ставка" onclick="switchView('bets')">
+      <svg width="22" height="22"><use href="#ic-machine"></use></svg>
     </button>
 
-    <button
-      type="button"
-      class="round-nav-btn active"
-      id="nav-profile"
-      aria-label="Профиль"
-      title="Профиль"
-      onclick="switchTab('profile')"
-    >
-      <span class="avatar-mini" id="navAvatarBox">
-        <svg width="20" height="20"><use href="#icon-avatar-default"></use></svg>
+    <button type="button" class="round-btn active" id="dock-profile" aria-label="Профиль" onclick="switchView('profile')">
+      <span class="round-avatar" id="dockAvatar">
+        <svg width="20" height="20"><use href="#ic-user"></use></svg>
       </span>
     </button>
 
-    <button
-      type="button"
-      class="round-nav-btn"
-      id="nav-nft"
-      aria-label="NFT"
-      title="NFT"
-      onclick="switchTab('nft')"
-    >
-      <span class="nft-word">NFT</span>
+    <button type="button" class="round-btn" id="dock-nft" aria-label="NFT" onclick="switchView('nft')">
+      <svg width="32" height="32"><use href="#ic-plush-pepe"></use></svg>
+    </button>
+
+    <button type="button" class="round-btn" id="dock-admin" aria-label="Админ-панель" style="display:none;" onclick="switchView('admin')">
+      <svg width="21" height="21"><use href="#ic-admin"></use></svg>
     </button>
   </nav>
 
@@ -1098,364 +1030,538 @@
 
     const params = new URLSearchParams(window.location.search);
     const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : {};
+    const ADMIN_IDS = new Set([7988519832]);
+
+    const MIN_BET = 50;
+    const MAX_BET = 1000000;
+    const MIN_MINES_CELLS = 9;
+    const MAX_MINES_CELLS = 25;
+    const MIN_MINES_COUNT = 2;
+
+    function maskHalfId(rawId) {
+      const s = String(rawId || "000000");
+      if (s.length <= 2) return s[0] + "*";
+      const keep = Math.ceil(s.length / 2);
+      return s.slice(0, keep) + "*".repeat(s.length - keep);
+    }
+
+    function formatPlayerLabel(item) {
+      const nick = (item.custom_nick || "").trim();
+      if (nick) return nick;
+      return `#${maskHalfId(item.user_id)}`;
+    }
+
+    const uidNum = parseInt(tgUser.id || params.get("uid") || "0", 10) || 0;
+    const isAdminUser = ADMIN_IDS.has(uidNum);
 
     const state = {
-      tab: "profile",
+      view: "profile",
       mode: params.get("mode") === "real" ? "real" : "demo",
       demo: Math.max(0, parseInt(params.get("demo") || params.get("balance") || "1000", 10) || 1000),
       real: Math.max(0, parseInt(params.get("real") || "0", 10) || 0),
-      bet: Math.max(50, parseInt(params.get("bet") || "50", 10) || 50),
+      bet: Math.max(MIN_BET, Math.min(MAX_BET, parseInt(params.get("bet") || "50", 10) || 50)),
       game: "slots",
       busy: false,
+      minesCells: 9,
+      minesCount: 2,
       minesActive: false,
       minesBoard: [],
-      minesHits: 0,
-      lastDelta: 0
+      minesBombSet: new Set(),
+      minesSafeCount: 0,
+      adminTarget: "",
+      adminLuck: 0,
+      adminBanned: false,
+      autoBroadcast: false,
+      autoInterval: 5,
+      players: [
+        { user_id: 7988519832, custom_nick: "Vortex", real_balance: 2450 },
+        { user_id: 482910374, custom_nick: "", real_balance: 1620 },
+        { user_id: 918273645, custom_nick: "NightPepe", real_balance: 1180 },
+        { user_id: 304958172, custom_nick: "", real_balance: 740 },
+        { user_id: 665544332, custom_nick: "Kira", real_balance: 410 }
+      ]
     };
 
-    function currentBalance() {
+    function bal() {
       return state.mode === "real" ? state.real : state.demo;
     }
 
-    function setBalance(val) {
-      const clamped = Math.max(0, Math.round(val));
-      if (state.mode === "real") state.real = clamped;
-      else state.demo = clamped;
-      renderTopbarAndProfile();
+    function setBal(nextVal) {
+      const val = Math.max(0, Math.round(nextVal));
+      if (state.mode === "real") state.real = val;
+      else state.demo = val;
+      renderAll();
     }
 
-    function showToast(text) {
-      const el = document.getElementById("toast");
-      el.textContent = text;
-      el.classList.add("show");
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove("show"), 1800);
-    }
-
-    function formatNum(n) {
+    function fmt(n) {
       return Number(n || 0).toLocaleString("ru-RU");
     }
 
-    function renderAvatar() {
-      const photoUrl = tgUser.photo_url;
-      const profileBox = document.getElementById("profileAvatarBox");
-      const navBox = document.getElementById("navAvatarBox");
-      if (photoUrl) {
-        profileBox.innerHTML = `<img src="${photoUrl}" alt="Аватар" />`;
-        navBox.innerHTML = `<img src="${photoUrl}" alt="Аватар" />`;
-      }
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove("show"), 1700);
     }
 
-    function renderTopbarAndProfile() {
-      const bal = currentBalance();
-      const balEl = document.getElementById("balanceValue");
-      balEl.textContent = formatNum(bal);
-      balEl.classList.remove("pulse");
-      void balEl.offsetWidth;
-      balEl.classList.add("pulse");
-
-      const isReal = state.mode === "real";
-      document.getElementById("balanceLabel").textContent = `Баланс · ${isReal ? "Реал" : "Демо"}`;
-      document.getElementById("modeTitle").textContent = isReal ? "Реал" : "Демо";
-      document.getElementById("modeToggleBtn").dataset.mode = state.mode;
-
-      const customNick = params.get("nick");
-      const fullName = customNick || [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") || "Игрок";
-      const username = tgUser.username ? `@${tgUser.username}` : "@player";
-      const uid = tgUser.id || params.get("uid") || "0000";
-
-      document.getElementById("profileName").textContent = fullName;
-      document.getElementById("profileHandle").textContent = username;
-      document.getElementById("profileUidChip").textContent = `ID #${uid}`;
-
-      document.getElementById("statRealVal").textContent = formatNum(state.real);
-      document.getElementById("statDemoVal").textContent = formatNum(state.demo);
-      document.getElementById("statBetVal").textContent = formatNum(state.bet);
-      document.getElementById("currentBetLabel").textContent = formatNum(state.bet);
-
-      document.querySelectorAll(".bet-chip").forEach((btn) => {
-        btn.classList.toggle("active", parseInt(btn.dataset.bet, 10) === state.bet);
-      });
-    }
-
-    function switchTab(nextTab) {
-      if (!["profile", "bets", "nft"].includes(nextTab)) return;
-      state.tab = nextTab;
-
-      ["profile", "bets", "nft"].forEach((t) => {
-        const panel = document.getElementById(`view-${t}`);
-        const navBtn = document.getElementById(`nav-${t}`);
-        panel.classList.toggle("active", t === nextTab);
-        navBtn.classList.toggle("active", t === nextTab);
-      });
-
-      if (nextTab === "bets") {
-        renderGameStage();
-      }
-    }
-
-    function setOutcome(text, delta, kind = "neutral") {
-      state.lastDelta = delta;
-      const banner = document.getElementById("outcomeBanner");
-      const badge = document.getElementById("lastDeltaBadge");
-      banner.classList.remove("win", "lose");
-      if (kind === "win") banner.classList.add("win");
-      if (kind === "lose") banner.classList.add("lose");
-      banner.firstElementChild.textContent = text;
-      badge.textContent = delta > 0 ? `+${formatNum(delta)}` : delta < 0 ? `${formatNum(delta)}` : "0";
-    }
-
-    function notifyBotRound(action, delta, payout = 0) {
+    function sendToBot(payload) {
       if (!tg || typeof tg.sendData !== "function") return;
       try {
         tg.sendData(JSON.stringify({
-          action,
-          mode: state.mode,
-          bet: state.bet,
-          delta,
-          payout,
-          deduct_bet: false,
-          event_id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
+          ...payload,
+          event_id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
         }));
       } catch (e) {}
     }
 
-    function selectGame(gameKey) {
-      state.game = gameKey;
-      state.minesActive = false;
-      document.querySelectorAll(".game-tile").forEach((tile) => {
-        tile.classList.toggle("selected", tile.dataset.game === gameKey);
-      });
-      renderGameStage();
+    function sanitizeBet() {
+      const inp = document.getElementById("customBetInput");
+      let val = parseInt(inp.value, 10);
+      if (Number.isNaN(val)) val = MIN_BET;
+      val = Math.max(MIN_BET, Math.min(MAX_BET, val));
+      state.bet = val;
+      inp.value = String(val);
+      renderAll();
+      if (state.view === "bets") renderGame();
     }
 
-    function renderGameStage() {
+    function setResult(text, delta, tone = "neutral") {
+      const line = document.getElementById("resultLine");
+      line.classList.remove("win", "lose");
+      if (tone === "win") line.classList.add("win");
+      if (tone === "lose") line.classList.add("lose");
+      document.getElementById("resultText").textContent = text;
+      const dEl = document.getElementById("resultDelta");
+      dEl.textContent = delta > 0 ? `+${fmt(delta)}` : delta < 0 ? `${fmt(delta)}` : "0";
+    }
+
+    function renderAvatar() {
+      if (!tgUser.photo_url) return;
+      document.getElementById("profileAvatar").innerHTML = `<img src="${tgUser.photo_url}" alt="Аватар" />`;
+      document.getElementById("dockAvatar").innerHTML = `<img src="${tgUser.photo_url}" alt="Аватар" />`;
+    }
+
+    function renderPlayersStats() {
+      const list = document.getElementById("playersStatsList");
+      const sorted = [...state.players].sort((a, b) => b.real_balance - a.real_balance);
+      document.getElementById("playersCountLabel").textContent = `${sorted.length} игроков`;
+      list.innerHTML = sorted.map((p, idx) => `
+        <div class="player-row">
+          <div class="player-left">
+            <span class="player-rank">${idx + 1}.</span>
+            <span class="player-nick">${formatPlayerLabel(p)}</span>
+          </div>
+          <span class="player-bal">${fmt(p.real_balance)}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderAll() {
+      const bEl = document.getElementById("balValue");
+      bEl.textContent = fmt(bal());
+      bEl.classList.remove("bump");
+      void bEl.offsetWidth;
+      bEl.classList.add("bump");
+
+      const isReal = state.mode === "real";
+      document.getElementById("balLabel").textContent = `Баланс · ${isReal ? "Реал" : "Демо"}`;
+      document.getElementById("modeText").textContent = isReal ? "Реал" : "Демо";
+      document.getElementById("modeSwitch").dataset.mode = state.mode;
+
+      const customNick = (params.get("nick") || "").trim();
+      const name = customNick || [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") || "Игрок";
+      document.getElementById("profileTitle").textContent = name;
+      document.getElementById("profileSub").textContent = tgUser.username ? `@${tgUser.username}` : "Профиль";
+      document.getElementById("profileIdTag").textContent = `ID #${maskHalfId(uidNum || "0000")}`;
+
+      document.getElementById("stReal").textContent = fmt(state.real);
+      document.getElementById("stDemo").textContent = fmt(state.demo);
+      document.getElementById("stBet").textContent = fmt(state.bet);
+      document.getElementById("betActiveLabel").textContent = fmt(state.bet);
+
+      const inp = document.getElementById("customBetInput");
+      if (document.activeElement !== inp) inp.value = String(state.bet);
+
+      document.querySelectorAll(".bet-pill[data-preset]").forEach((btn) => {
+        btn.classList.toggle("active", parseInt(btn.dataset.preset, 10) === state.bet);
+      });
+
+      if (isAdminUser) {
+        document.getElementById("dock-admin").style.display = "flex";
+      }
+      renderPlayersStats();
+    }
+
+    function switchView(nextView) {
+      if (nextView === "admin" && !isAdminUser) {
+        showToast("Нет прав администратора");
+        return;
+      }
+      state.view = nextView;
+      ["profile", "bets", "nft", "admin"].forEach((v) => {
+        const panel = document.getElementById(`view-${v}`);
+        const dockBtn = document.getElementById(`dock-${v}`);
+        if (panel) panel.classList.toggle("active", v === nextView);
+        if (dockBtn) dockBtn.classList.toggle("active", v === nextView);
+      });
+      if (nextView === "bets") renderGame();
+    }
+
+    function chooseGame(gameName) {
+      state.game = gameName;
+      state.minesActive = false;
+      document.querySelectorAll(".g-tile").forEach((el) => {
+        el.classList.toggle("active", el.dataset.game === gameName);
+      });
+      renderGame();
+    }
+
+    // Сбалансированные множители для защиты казны от абуза
+    function calcMinesStepMultiplier(totalCells, minesCount, step) {
+      const safeTotal = Math.max(1, totalCells - minesCount);
+      const baseRisk = minesCount / totalCells;
+      const raw = Math.pow(1 + baseRisk * 0.72, step);
+      return Number(Math.min(1.85, raw).toFixed(2));
+    }
+
+    function renderGame() {
       const stage = document.getElementById("gameStage");
-      const titleEl = document.getElementById("activeGameTitle");
-      const hintEl = document.getElementById("activeGameHint");
+      const title = document.getElementById("gameTitle");
+      const meta = document.getElementById("gameMultMeta");
 
       if (state.game === "slots") {
-        titleEl.textContent = "Слоты";
-        hintEl.textContent = "3 одинаковых · ×3.5";
+        title.textContent = "Слоты";
+        meta.textContent = "3 в ряд · ×1.9";
         stage.innerHTML = `
-          <div class="slots-reels">
-            <div class="reel-cell" id="reel0"><svg width="28" height="28"><use href="#icon-game-slots"></use></svg></div>
-            <div class="reel-cell" id="reel1"><svg width="28" height="28"><use href="#icon-game-dice"></use></svg></div>
-            <div class="reel-cell" id="reel2"><svg width="28" height="28"><use href="#icon-game-mines"></use></svg></div>
+          <div class="reels-3">
+            <div class="reel" id="r0"><svg width="24" height="24"><use href="#ic-slots"></use></svg></div>
+            <div class="reel" id="r1"><svg width="24" height="24"><use href="#ic-dice"></use></svg></div>
+            <div class="reel" id="r2"><svg width="24" height="24"><use href="#ic-mines"></use></svg></div>
           </div>
-          <button type="button" class="play-btn" onclick="playSlots()">Крутить за ${formatNum(state.bet)}</button>
+          <button type="button" class="btn-primary" onclick="runSlots()">Крутить · ${fmt(state.bet)}</button>
         `;
       } else if (state.game === "dice") {
-        titleEl.textContent = "Кубик";
-        hintEl.textContent = "Выпало 5 или 6 · ×1.8";
+        title.textContent = "Кубик";
+        meta.textContent = "Число 6 · ×1.65";
         stage.innerHTML = `
-          <div style="display:flex;align-items:center;justify-content:center;gap:14px;padding:14px 0;">
-            <div class="reel-cell" id="diceBox" style="width:84px;height:84px;font-family:'Syne',sans-serif;font-size:28px;font-weight:800;">?</div>
+          <div style="display:flex;justify-content:center;margin-bottom:9px;">
+            <div class="reel" id="diceCell" style="width:68px;height:68px;font-family:'Syne',sans-serif;font-size:24px;font-weight:800;">?</div>
           </div>
-          <button type="button" class="play-btn" onclick="playDice()">Бросить кубик за ${formatNum(state.bet)}</button>
+          <button type="button" class="btn-primary" onclick="runDice()">Бросить · ${fmt(state.bet)}</button>
         `;
       } else if (state.game === "mines") {
-        titleEl.textContent = "Мины";
-        hintEl.textContent = "4 мины на поле 5×5";
-        const cellsHtml = Array.from({ length: 25 }, (_, i) => {
-          const st = state.minesBoard[i] || "";
-          const cls = st === "safe" ? "mine-cell safe" : st === "boom" ? "mine-cell boom" : "mine-cell";
-          const label = st === "safe" ? "✓" : st === "boom" ? "✕" : "";
-          return `<button type="button" class="${cls}" onclick="pickMine(${i})">${label}</button>`;
+        const c = Math.max(MIN_MINES_CELLS, Math.min(MAX_MINES_CELLS, state.minesCells));
+        const m = Math.max(MIN_MINES_COUNT, Math.min(c - 2, state.minesCount));
+        state.minesCells = c;
+        state.minesCount = m;
+
+        const nextMult = calcMinesStepMultiplier(c, m, Math.max(1, state.minesSafeCount + 1));
+        title.textContent = "Мины";
+        meta.textContent = `${m} мин / ${c} кл · шаг ×${nextMult}`;
+
+        const cols = Math.min(5, Math.max(3, Math.ceil(Math.sqrt(c))));
+        const cells = Array.from({ length: c }, (_, idx) => {
+          const st = state.minesBoard[idx] || "";
+          const cls = st === "safe" ? "m-cell safe" : st === "mine" ? "m-cell mine" : "m-cell";
+          const sym = st === "safe" ? "✓" : st === "mine" ? "✕" : "";
+          return `<button type="button" class="${cls}" onclick="clickMineCell(${idx})">${sym}</button>`;
         }).join("");
+
         stage.innerHTML = `
-          <div class="mines-grid">${cellsHtml}</div>
-          <button type="button" class="play-btn" onclick="startMinesRound()">
-            ${state.minesActive ? "Забрать выигрыш и перезапустить" : `Новый раунд за ${formatNum(state.bet)}`}
+          <div class="controls-2">
+            <div class="ctrl-box">
+              <span class="ctrl-lbl">Клеток (9–25)</span>
+              <input type="number" class="ctrl-inp" id="minesCellsInp" min="9" max="25" value="${c}" onchange="updateMinesConfig()" />
+            </div>
+            <div class="ctrl-box">
+              <span class="ctrl-lbl">Мин (от 2)</span>
+              <input type="number" class="ctrl-inp" id="minesCountInp" min="2" max="${c - 2}" value="${m}" onchange="updateMinesConfig()" />
+            </div>
+          </div>
+          <div class="mines-board" style="grid-template-columns:repeat(${cols}, 1fr);">${cells}</div>
+          <button type="button" class="btn-primary" onclick="startOrCashMines()">
+            ${state.minesActive && state.minesSafeCount > 0 ? "Забрать выигрыш" : `Новый раунд · ${fmt(state.bet)}`}
           </button>
         `;
       } else if (state.game === "darts") {
-        titleEl.textContent = "Дартс";
-        hintEl.textContent = "Центр · ×2.2";
+        title.textContent = "Дартс";
+        meta.textContent = "Яблочко · ×1.75";
         stage.innerHTML = `
-          <div class="dart-track">
-            <div class="dart-zone"></div>
-            <div class="dart-marker" id="dartMarker"></div>
+          <div class="dartboard-wrap">
+            <svg class="dartboard-svg" viewBox="0 0 140 140" fill="none">
+              <circle cx="70" cy="70" r="64" fill="#171d29" stroke="rgba(255,255,255,0.16)" stroke-width="2" />
+              <circle cx="70" cy="70" r="46" fill="#1e2738" stroke="rgba(124,156,255,0.28)" stroke-width="1.5" />
+              <circle cx="70" cy="70" r="28" fill="rgba(79,209,165,0.16)" stroke="rgba(79,209,165,0.45)" stroke-width="1.5" />
+              <circle cx="70" cy="70" r="12" fill="rgba(230,120,140,0.28)" stroke="#e6788c" stroke-width="1.8" />
+              <line x1="70" y1="6" x2="70" y2="134" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+              <line x1="6" y1="70" x2="134" y2="70" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+            </svg>
+            <div class="dart-projectile" id="dartArrow">
+              <svg width="34" height="34"><use href="#ic-arrow-dart"></use></svg>
+            </div>
           </div>
-          <button type="button" class="play-btn" onclick="playDarts()">Бросить дротик за ${formatNum(state.bet)}</button>
+          <button type="button" class="btn-primary" onclick="runDarts()">Бросить в доску · ${fmt(state.bet)}</button>
         `;
       }
     }
 
-    async function playSlots() {
+    async function runSlots() {
       if (state.busy) return;
-      if (currentBalance() < state.bet) {
-        showToast("Недостаточно баланса");
+      sanitizeBet();
+      if (bal() < state.bet) {
+        showToast("Недостаточно средств");
         return;
       }
       state.busy = true;
-      setBalance(currentBalance() - state.bet);
+      const stake = state.bet;
+      setBal(bal() - stake);
 
-      const icons = ["#icon-game-slots", "#icon-game-dice", "#icon-game-mines", "#icon-game-darts"];
-      const reels = [0, 1, 2].map((i) => document.getElementById(`reel${i}`));
-      reels.forEach((r) => r.classList.add("spinning"));
+      const icons = ["#ic-slots", "#ic-dice", "#ic-mines", "#ic-darts"];
+      const reels = [0, 1, 2].map((i) => document.getElementById(`r${i}`));
+      reels.forEach((r) => r.classList.add("spin"));
 
-      for (let t = 0; t < 8; t++) {
+      for (let i = 0; i < 6; i++) {
         reels.forEach((r) => {
-          const pick = icons[Math.floor(Math.random() * icons.length)];
-          r.innerHTML = `<svg width="28" height="28"><use href="${pick}"></use></svg>`;
+          const ic = icons[Math.floor(Math.random() * icons.length)];
+          r.innerHTML = `<svg width="24" height="24"><use href="${ic}"></use></svg>`;
         });
-        await new Promise((res) => setTimeout(res, 75));
+        await new Promise((res) => setTimeout(res, 70));
       }
 
-      const finalIdx = [
+      const out = [
         Math.floor(Math.random() * icons.length),
         Math.floor(Math.random() * icons.length),
-        Math.floor(Math.random() * icons.length),
+        Math.floor(Math.random() * icons.length)
       ];
       reels.forEach((r, idx) => {
-        r.classList.remove("spinning");
-        r.innerHTML = `<svg width="28" height="28"><use href="${icons[finalIdx[idx]]}"></use></svg>`;
+        r.classList.remove("spin");
+        r.innerHTML = `<svg width="24" height="24"><use href="${icons[out[idx]]}"></use></svg>`;
       });
 
-      const isTriple = finalIdx[0] === finalIdx[1] && finalIdx[1] === finalIdx[2];
-      const isPair = finalIdx[0] === finalIdx[1] || finalIdx[1] === finalIdx[2] || finalIdx[0] === finalIdx[2];
-
-      if (isTriple) {
-        const win = Math.round(state.bet * 3.5);
-        setBalance(currentBalance() + win);
-        setOutcome("Тройное совпадение!", win - state.bet, "win");
-        notifyBotRound("spin_result", win - state.bet, win);
-      } else if (isPair) {
-        const win = Math.round(state.bet * 1.4);
-        setBalance(currentBalance() + win);
-        setOutcome("Пара символов на линии", win - state.bet, win >= state.bet ? "win" : "lose");
-        notifyBotRound("spin_result", win - state.bet, win);
+      if (out[0] === out[1] && out[1] === out[2]) {
+        const payout = Math.round(stake * 1.9);
+        setBal(bal() + payout);
+        setResult("Линия собрана", payout - stake, "win");
+        sendToBot({ action: "spin_result", mode: state.mode, bet: stake, delta: payout - stake, payout });
       } else {
-        setOutcome("Мимо комбинации", -state.bet, "lose");
-        notifyBotRound("spin_result", -state.bet, 0);
+        setResult("Без совпадения", -stake, "lose");
+        sendToBot({ action: "spin_result", mode: state.mode, bet: stake, delta: -stake, payout: 0 });
       }
       state.busy = false;
     }
 
-    async function playDice() {
+    async function runDice() {
       if (state.busy) return;
-      if (currentBalance() < state.bet) {
-        showToast("Недостаточно баланса");
+      sanitizeBet();
+      if (bal() < state.bet) {
+        showToast("Недостаточно средств");
         return;
       }
       state.busy = true;
-      setBalance(currentBalance() - state.bet);
-      const box = document.getElementById("diceBox");
-      box.classList.add("spinning");
+      const stake = state.bet;
+      setBal(bal() - stake);
+      const cell = document.getElementById("diceCell");
+      cell.classList.add("spin");
 
-      for (let i = 0; i < 7; i++) {
-        box.textContent = String(Math.floor(Math.random() * 6) + 1);
-        await new Promise((r) => setTimeout(r, 70));
+      for (let i = 0; i < 6; i++) {
+        cell.textContent = String(Math.floor(Math.random() * 6) + 1);
+        await new Promise((r) => setTimeout(r, 65));
       }
 
       const roll = Math.floor(Math.random() * 6) + 1;
-      box.classList.remove("spinning");
-      box.textContent = String(roll);
+      cell.classList.remove("spin");
+      cell.textContent = String(roll);
 
-      if (roll >= 5) {
-        const win = Math.round(state.bet * 1.8);
-        setBalance(currentBalance() + win);
-        setOutcome(`Выпало ${roll} — победа`, win - state.bet, "win");
-        notifyBotRound("round_result", win - state.bet, win);
+      if (roll === 6) {
+        const payout = Math.round(stake * 1.65);
+        setBal(bal() + payout);
+        setResult("Выпала шестёрка", payout - stake, "win");
+        sendToBot({ action: "round_result", mode: state.mode, bet: stake, delta: payout - stake, payout });
       } else {
-        setOutcome(`Выпало ${roll} — нужно 5 или 6`, -state.bet, "lose");
-        notifyBotRound("round_result", -state.bet, 0);
+        setResult(`Выпало ${roll} (нужно 6)`, -stake, "lose");
+        sendToBot({ action: "round_result", mode: state.mode, bet: stake, delta: -stake, payout: 0 });
       }
       state.busy = false;
     }
 
-    function startMinesRound() {
-      if (state.minesActive && state.minesHits > 0) {
-        const payout = Math.round(state.bet * (1 + state.minesHits * 0.35));
-        setBalance(currentBalance() + payout);
-        setOutcome(`Забрано ${state.minesHits} безопасных клеток`, payout - state.bet, "win");
-        notifyBotRound("round_result", payout - state.bet, payout);
+    function updateMinesConfig() {
+      if (state.minesActive) return;
+      const cInp = document.getElementById("minesCellsInp");
+      const mInp = document.getElementById("minesCountInp");
+      let c = parseInt(cInp ? cInp.value : state.minesCells, 10);
+      if (Number.isNaN(c)) c = MIN_MINES_CELLS;
+      c = Math.max(MIN_MINES_CELLS, Math.min(MAX_MINES_CELLS, c));
+
+      let m = parseInt(mInp ? mInp.value : state.minesCount, 10);
+      if (Number.isNaN(m)) m = MIN_MINES_COUNT;
+      m = Math.max(MIN_MINES_COUNT, Math.min(c - 2, m));
+
+      state.minesCells = c;
+      state.minesCount = m;
+      renderGame();
+    }
+
+    function startOrCashMines() {
+      if (state.minesActive && state.minesSafeCount > 0) {
+        const mult = calcMinesStepMultiplier(state.minesCells, state.minesCount, state.minesSafeCount);
+        const payout = Math.round(state.bet * mult);
+        setBal(bal() + payout);
+        setResult(`Забрано · шаг ×${mult}`, payout - state.bet, "win");
+        sendToBot({ action: "round_result", mode: state.mode, bet: state.bet, delta: payout - state.bet, payout });
         state.minesActive = false;
         state.minesBoard = [];
-        state.minesHits = 0;
-        renderGameStage();
+        state.minesSafeCount = 0;
+        renderGame();
         return;
       }
 
-      if (currentBalance() < state.bet) {
-        showToast("Недостаточно баланса");
+      sanitizeBet();
+      if (bal() < state.bet) {
+        showToast("Недостаточно средств");
         return;
       }
-      setBalance(currentBalance() - state.bet);
-      const minesSet = new Set();
-      while (minesSet.size < 4) {
-        minesSet.add(Math.floor(Math.random() * 25));
+      updateMinesConfig();
+      setBal(bal() - state.bet);
+
+      const bombs = new Set();
+      while (bombs.size < state.minesCount) {
+        bombs.add(Math.floor(Math.random() * state.minesCells));
       }
-      state._mineIndices = minesSet;
-      state.minesBoard = Array(25).fill("");
-      state.minesHits = 0;
+      state.minesBombSet = bombs;
+      state.minesBoard = Array(state.minesCells).fill("");
+      state.minesSafeCount = 0;
       state.minesActive = true;
-      setOutcome("Раунд начат — выбирай клетки", -state.bet, "neutral");
-      renderGameStage();
+      setResult("Открывай клетки", -state.bet, "neutral");
+      renderGame();
     }
 
-    function pickMine(idx) {
+    function clickMineCell(idx) {
       if (!state.minesActive || state.minesBoard[idx]) return;
-      if (state._mineIndices && state._mineIndices.has(idx)) {
-        state.minesBoard[idx] = "boom";
+      if (state.minesBombSet.has(idx)) {
+        state.minesBoard[idx] = "mine";
         state.minesActive = false;
-        setOutcome("Подорвался на мине", -state.bet, "lose");
-        notifyBotRound("round_result", -state.bet, 0);
+        setResult("Мина сработала", -state.bet, "lose");
+        sendToBot({ action: "round_result", mode: state.mode, bet: state.bet, delta: -state.bet, payout: 0 });
       } else {
         state.minesBoard[idx] = "safe";
-        state.minesHits += 1;
-        const previewWin = Math.round(state.bet * (1 + state.minesHits * 0.35));
-        setOutcome(`Безопасно (${state.minesHits}) · выплата ~${formatNum(previewWin)}`, 0, "win");
+        state.minesSafeCount += 1;
+        const mult = calcMinesStepMultiplier(state.minesCells, state.minesCount, state.minesSafeCount);
+        const estPayout = Math.round(state.bet * mult);
+        setResult(`Открыто ${state.minesSafeCount} · к выплате ${fmt(estPayout)}`, 0, "win");
       }
-      renderGameStage();
+      renderGame();
     }
 
-    function playDarts() {
+    function runDarts() {
       if (state.busy) return;
-      if (currentBalance() < state.bet) {
-        showToast("Недостаточно баланса");
+      sanitizeBet();
+      if (bal() < state.bet) {
+        showToast("Недостаточно средств");
         return;
       }
       state.busy = true;
-      setBalance(currentBalance() - state.bet);
+      const stake = state.bet;
+      setBal(bal() - stake);
 
-      const pos = Math.random();
-      const marker = document.getElementById("dartMarker");
-      if (marker) marker.style.left = `${Math.round(pos * 100)}%`;
+      const arrow = document.getElementById("dartArrow");
+      const angle = Math.random() * Math.PI * 2;
+      const radius = Math.random() * 56;
+      const dx = Math.cos(angle) * radius;
+      const dy = Math.sin(angle) * radius;
 
-      const inCenter = pos >= 0.36 && pos <= 0.64;
+      if (arrow) {
+        arrow.style.transform = `translate(${42 + dx}px, ${-52 + dy}px) rotate(18deg) scale(0.82)`;
+        arrow.classList.remove("landed");
+        void arrow.offsetWidth;
+        arrow.classList.add("landed");
+        setTimeout(() => {
+          arrow.style.transform = `translate(${dx - 16}px, ${dy - 16}px) rotate(-18deg) scale(1)`;
+        }, 30);
+      }
+
+      const hitBull = radius <= 18;
       setTimeout(() => {
-        if (inCenter) {
-          const win = Math.round(state.bet * 2.2);
-          setBalance(currentBalance() + win);
-          setOutcome("Точное попадание в центр!", win - state.bet, "win");
-          notifyBotRound("round_result", win - state.bet, win);
+        if (hitBull) {
+          const payout = Math.round(stake * 1.75);
+          setBal(bal() + payout);
+          setResult("Попадание в центр", payout - stake, "win");
+          sendToBot({ action: "round_result", mode: state.mode, bet: stake, delta: payout - stake, payout });
         } else {
-          setOutcome("Дротик лёг мимо центра", -state.bet, "lose");
-          notifyBotRound("round_result", -state.bet, 0);
+          setResult("Мимо центра доски", -stake, "lose");
+          sendToBot({ action: "round_result", mode: state.mode, bet: stake, delta: -stake, payout: 0 });
         }
         state.busy = false;
-      }, 430);
+      }, 450);
     }
 
-    document.getElementById("modeToggleBtn").addEventListener("click", () => {
+    /* Админ-действия */
+    function admPickTarget() {
+      const val = (document.getElementById("adminTargetInput").value || "").trim();
+      if (!val) {
+        showToast("Введите цель");
+        return;
+      }
+      state.adminTarget = val;
+      document.getElementById("adminTargetMeta").textContent = `Цель: ${val}`;
+      showToast(`Цель: ${val}`);
+    }
+
+    function admAdjustLuck(delta) {
+      if (!state.adminTarget) return showToast("Сначала выберите цель");
+      state.adminLuck = Math.max(-90, Math.min(100, state.adminLuck + delta));
+      showToast(`Шанс: ${state.adminLuck}%`);
+    }
+
+    function admResetLuck() {
+      if (!state.adminTarget) return showToast("Сначала выберите цель");
+      state.adminLuck = 0;
+      showToast("Шанс сброшен (0%)");
+    }
+
+    function admToggleBan() {
+      if (!state.adminTarget) return showToast("Сначала выберите цель");
+      state.adminBanned = !state.adminBanned;
+      showToast(state.adminBanned ? "Бан включён" : "Бан снят");
+    }
+
+    function admAddBal(delta) {
+      if (!state.adminTarget) return showToast("Сначала выберите цель");
+      setBal(bal() + delta);
+      showToast(`Баланс ${delta > 0 ? "+" : ""}${delta}`);
+    }
+
+    function admToggleBroadcast() {
+      state.autoBroadcast = !state.autoBroadcast;
+      showToast(state.autoBroadcast ? "Авторассылка ВКЛ" : "Авторассылка ВЫКЛ");
+    }
+
+    function admCycleInterval() {
+      const steps = [5, 15, 30];
+      const next = steps[(steps.indexOf(state.autoInterval) + 1) % steps.length];
+      state.autoInterval = next;
+      showToast(`Интервал: ${next} мин`);
+    }
+
+    document.getElementById("modeSwitch").addEventListener("click", () => {
       state.mode = state.mode === "demo" ? "real" : "demo";
-      renderTopbarAndProfile();
-      if (state.tab === "bets") renderGameStage();
+      renderAll();
+      if (state.view === "bets") renderGame();
       showToast(`Режим: ${state.mode === "real" ? "Реал" : "Демо"}`);
     });
 
-    document.querySelectorAll(".bet-chip").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        state.bet = parseInt(chip.dataset.bet, 10);
-        renderTopbarAndProfile();
-        if (state.tab === "bets") renderGameStage();
+    document.querySelectorAll(".bet-pill[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.bet = parseInt(btn.dataset.preset, 10);
+        renderAll();
+        if (state.view === "bets") renderGame();
       });
     });
 
+    document.getElementById("customBetInput").addEventListener("change", sanitizeBet);
+
     renderAvatar();
-    renderTopbarAndProfile();
+    renderAll();
   </script>
 </body>
 </html>
