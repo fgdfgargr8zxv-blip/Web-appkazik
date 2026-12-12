@@ -9,29 +9,99 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --bg: #070507;
-      --surface: rgba(18, 12, 15, 0.86);
-      --surface-soft: rgba(255, 70, 90, 0.045);
-      --surface-hover: rgba(32, 16, 21, 0.94);
-      --border: rgba(255, 65, 85, 0.14);
-      --border-strong: rgba(255, 65, 85, 0.30);
-      --text: #f6f2f3;
-      --text-muted: #9e8a90;
-      --crimson: #ff2e4c;
-      --crimson-deep: #b31229;
-      --crimson-soft: rgba(255, 46, 76, 0.16);
-      --crimson-glow: rgba(255, 46, 76, 0.36);
-      --emerald: #38d996;
-      --emerald-soft: rgba(56, 217, 150, 0.15);
-      --amber: #f2a93b;
-      --amber-soft: rgba(242, 169, 59, 0.16);
+    /* Основная тема по прикреплённым референсам (4587.jpg — тёмно-изумрудный/неоновый зелёный, 4588.jpg — глубокий графит с фиолетовым свечением) */
+    :root,
+    [data-theme="emerald"] {
+      --bg: #050706;
+      --surface: rgba(15, 19, 16, 0.90);
+      --surface-soft: rgba(98, 229, 46, 0.05);
+      --border: rgba(98, 229, 46, 0.16);
+      --border-strong: rgba(98, 229, 46, 0.34);
+      --text: #f3f7f2;
+      --text-muted: #8b9989;
+      --accent: #62e52e;
+      --accent-deep: #2a8a12;
+      --accent-soft: rgba(98, 229, 46, 0.16);
+      --accent-glow: rgba(98, 229, 46, 0.34);
+      --orb-a: rgba(98, 229, 46, 0.20);
+      --orb-b: rgba(34, 150, 24, 0.18);
+      --grid-line: rgba(98, 229, 46, 0.03);
+      --emerald: #62e52e;
+      --emerald-soft: rgba(98, 229, 46, 0.16);
       --rose: #ff5c77;
       --rose-soft: rgba(255, 92, 119, 0.16);
-      --shadow: 0 12px 32px rgba(0, 0, 0, 0.56);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.62);
       --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
       --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
       --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="violet"] {
+      --bg: #060508;
+      --surface: rgba(18, 16, 22, 0.90);
+      --surface-soft: rgba(168, 85, 247, 0.06);
+      --border: rgba(168, 85, 247, 0.18);
+      --border-strong: rgba(168, 85, 247, 0.38);
+      --text: #f5f2fa;
+      --text-muted: #958ca6;
+      --accent: #a855f7;
+      --accent-deep: #6b21a8;
+      --accent-soft: rgba(168, 85, 247, 0.18);
+      --accent-glow: rgba(168, 85, 247, 0.38);
+      --orb-a: rgba(168, 85, 247, 0.22);
+      --orb-b: rgba(107, 33, 168, 0.20);
+      --grid-line: rgba(168, 85, 247, 0.035);
+    }
+
+    [data-theme="crimson"] {
+      --bg: #070507;
+      --surface: rgba(20, 12, 15, 0.90);
+      --surface-soft: rgba(255, 46, 76, 0.05);
+      --border: rgba(255, 46, 76, 0.16);
+      --border-strong: rgba(255, 46, 76, 0.34);
+      --text: #f6f2f3;
+      --text-muted: #9e8a90;
+      --accent: #ff2e4c;
+      --accent-deep: #b31229;
+      --accent-soft: rgba(255, 46, 76, 0.16);
+      --accent-glow: rgba(255, 46, 76, 0.36);
+      --orb-a: rgba(255, 46, 76, 0.22);
+      --orb-b: rgba(179, 18, 41, 0.20);
+      --grid-line: rgba(255, 46, 76, 0.03);
+    }
+
+    [data-theme="cyan"] {
+      --bg: #040708;
+      --surface: rgba(12, 19, 22, 0.90);
+      --surface-soft: rgba(34, 211, 238, 0.05);
+      --border: rgba(34, 211, 238, 0.16);
+      --border-strong: rgba(34, 211, 238, 0.34);
+      --text: #f1f8fa;
+      --text-muted: #869ba3;
+      --accent: #22d3ee;
+      --accent-deep: #0e7490;
+      --accent-soft: rgba(34, 211, 238, 0.16);
+      --accent-glow: rgba(34, 211, 238, 0.34);
+      --orb-a: rgba(34, 211, 238, 0.20);
+      --orb-b: rgba(14, 116, 144, 0.18);
+      --grid-line: rgba(34, 211, 238, 0.03);
+    }
+
+    [data-theme="amber"] {
+      --bg: #080604;
+      --surface: rgba(21, 16, 11, 0.90);
+      --surface-soft: rgba(245, 158, 11, 0.05);
+      --border: rgba(245, 158, 11, 0.16);
+      --border-strong: rgba(245, 158, 11, 0.34);
+      --text: #faf6f0;
+      --text-muted: #a39582;
+      --accent: #f59e0b;
+      --accent-deep: #b45309;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --accent-glow: rgba(245, 158, 11, 0.34);
+      --orb-a: rgba(245, 158, 11, 0.20);
+      --orb-b: rgba(180, 83, 9, 0.18);
+      --grid-line: rgba(245, 158, 11, 0.03);
     }
 
     * {
@@ -48,28 +118,30 @@
       font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
       overflow-x: hidden;
       user-select: none;
+      transition: background 0.35s var(--ease-smooth), color 0.25s var(--ease-smooth);
     }
 
-    /* Чёрно-красный читаемый градиентный фон */
+    /* Читаемый градиентный фон, не мешающий чтению текста */
     .ambient-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
       background:
-        radial-gradient(circle at 15% 8%, rgba(210, 22, 50, 0.22) 0%, rgba(120, 10, 26, 0.08) 34%, transparent 62%),
-        radial-gradient(circle at 88% 78%, rgba(175, 16, 40, 0.20) 0%, rgba(90, 8, 20, 0.06) 38%, transparent 66%),
-        linear-gradient(155deg, #060405 0%, #11070a 48%, #070406 100%);
+        radial-gradient(circle at 16% 10%, var(--orb-a) 0%, transparent 48%),
+        radial-gradient(circle at 86% 80%, var(--orb-b) 0%, transparent 52%),
+        linear-gradient(160deg, var(--bg) 0%, rgba(12, 14, 13, 0.98) 52%, var(--bg) 100%);
+      transition: background 0.45s var(--ease-smooth);
     }
 
     .ambient-grid {
       position: absolute;
       inset: 0;
       background-image:
-        linear-gradient(rgba(255, 46, 76, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 46, 76, 0.03) 1px, transparent 1px);
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
       background-size: 32px 32px;
-      mask-image: radial-gradient(circle at 50% 45%, black 35%, transparent 85%);
+      mask-image: radial-gradient(circle at 50% 45%, black 32%, transparent 84%);
     }
 
     .ambient-orb {
@@ -77,25 +149,25 @@
       width: 240px;
       height: 240px;
       border-radius: 50%;
-      filter: blur(66px);
+      filter: blur(70px);
       opacity: 0.55;
-      animation: crimsonPulse 11s var(--ease-smooth) infinite alternate;
+      animation: ambientFloat 11s var(--ease-smooth) infinite alternate;
     }
 
     .ambient-orb.a {
       top: -65px;
       left: -45px;
-      background: rgba(255, 34, 66, 0.24);
+      background: var(--orb-a);
     }
 
     .ambient-orb.b {
       bottom: 65px;
       right: -55px;
-      background: rgba(185, 16, 42, 0.22);
+      background: var(--orb-b);
       animation-delay: -5.5s;
     }
 
-    @keyframes crimsonPulse {
+    @keyframes ambientFloat {
       0% { transform: translate3d(0, 0, 0) scale(0.96); opacity: 0.42; }
       100% { transform: translate3d(18px, -16px, 0) scale(1.1); opacity: 0.65; }
     }
@@ -121,7 +193,7 @@
       background: var(--surface);
       border: 1px solid var(--border-strong);
       backdrop-filter: blur(18px);
-      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 90, 110, 0.12);
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.05);
       animation: slideDown 0.42s var(--ease-spring);
     }
 
@@ -148,8 +220,8 @@
 
     .bal-val.bump {
       transform: scale(1.07);
-      color: var(--crimson);
-      text-shadow: 0 0 16px var(--crimson-glow);
+      color: var(--accent);
+      text-shadow: 0 0 16px var(--accent-glow);
     }
 
     .mode-btn {
@@ -159,7 +231,7 @@
       padding: 7px 12px;
       border-radius: 999px;
       border: 1px solid var(--border-strong);
-      background: linear-gradient(135deg, rgba(255, 46, 76, 0.14), rgba(20, 10, 14, 0.85));
+      background: linear-gradient(135deg, var(--accent-soft), rgba(16, 18, 17, 0.88));
       color: var(--text);
       font-family: 'Manrope', sans-serif;
       font-size: 11px;
@@ -169,8 +241,8 @@
     }
 
     .mode-btn:hover {
-      border-color: var(--crimson);
-      box-shadow: 0 0 14px rgba(255, 46, 76, 0.22);
+      border-color: var(--accent);
+      box-shadow: 0 0 14px var(--accent-glow);
     }
 
     .mode-btn:active {
@@ -186,8 +258,8 @@
     }
 
     .mode-btn[data-mode="real"] .mode-dot {
-      background: var(--crimson);
-      box-shadow: 0 0 10px var(--crimson);
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
     }
 
     .view-panel {
@@ -224,12 +296,12 @@
       border-radius: 20px;
       padding: 13px;
       backdrop-filter: blur(18px);
-      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 90, 110, 0.08);
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.04);
       transition: border-color 0.24s var(--ease-smooth), transform 0.28s var(--ease-spring);
     }
 
     .card:hover {
-      border-color: rgba(255, 65, 85, 0.24);
+      border-color: var(--border-strong);
     }
 
     .profile-head {
@@ -243,8 +315,8 @@
       height: 54px;
       border-radius: 50%;
       padding: 2px;
-      background: linear-gradient(135deg, #ff2e4c, #690b19 65%, #ff6b81);
-      box-shadow: 0 0 18px rgba(255, 46, 76, 0.28);
+      background: linear-gradient(135deg, var(--accent), var(--accent-deep) 70%, var(--text));
+      box-shadow: 0 0 18px var(--accent-soft);
       flex-shrink: 0;
     }
 
@@ -252,7 +324,7 @@
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      background: #120b0e;
+      background: #101311;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -290,9 +362,109 @@
       border-radius: 999px;
       font-size: 10px;
       font-weight: 700;
-      background: var(--crimson-soft);
-      border: 1px solid rgba(255, 46, 76, 0.28);
-      color: #ff8295;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
+    }
+
+    .settings-icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.28s var(--ease-bounce), background 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .settings-icon-btn:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 14px var(--accent-glow);
+      transform: rotate(24deg);
+    }
+
+    .settings-icon-btn:active {
+      transform: scale(0.9) rotate(45deg);
+    }
+
+    .settings-icon-btn.open {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .settings-drawer {
+      display: none;
+      margin-top: 11px;
+      padding-top: 11px;
+      border-top: 1px solid var(--border);
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.24s var(--ease-smooth), transform 0.28s var(--ease-spring);
+    }
+
+    .settings-drawer.open {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .settings-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .theme-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: 'Manrope', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.22s var(--ease-bounce), border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+
+    .theme-chip:active {
+      transform: scale(0.95);
+    }
+
+    .theme-chip.active {
+      border-color: var(--accent);
+      background: linear-gradient(135deg, var(--accent-soft), rgba(14, 16, 15, 0.9));
+      box-shadow: 0 0 14px var(--accent-soft);
+    }
+
+    .theme-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.28);
     }
 
     .mini-stats {
@@ -314,7 +486,7 @@
     .mini-stat:hover {
       transform: translateY(-2px);
       border-color: var(--border-strong);
-      background: rgba(255, 46, 76, 0.08);
+      background: var(--accent-soft);
     }
 
     .mini-stat-v {
@@ -354,7 +526,7 @@
       padding: 6px 12px;
       border-radius: 999px;
       border: 1px solid var(--border-strong);
-      background: var(--crimson-soft);
+      background: var(--accent-soft);
       color: var(--text);
       font-family: 'Manrope', sans-serif;
       font-size: 11px;
@@ -364,8 +536,7 @@
     }
 
     .toggle-stats-btn:hover {
-      background: rgba(255, 46, 76, 0.26);
-      box-shadow: 0 0 12px rgba(255, 46, 76, 0.22);
+      box-shadow: 0 0 12px var(--accent-soft);
     }
 
     .toggle-stats-btn:active {
@@ -411,7 +582,7 @@
     .player-rank {
       width: 18px;
       font-weight: 800;
-      color: var(--crimson);
+      color: var(--accent);
       font-size: 11px;
     }
 
@@ -455,9 +626,9 @@
 
     .bet-pill.active {
       color: var(--text);
-      background: linear-gradient(135deg, rgba(255, 46, 76, 0.28), rgba(179, 18, 41, 0.24));
-      border-color: var(--crimson);
-      box-shadow: 0 0 14px rgba(255, 46, 76, 0.22);
+      background: linear-gradient(135deg, var(--accent-soft), rgba(20, 24, 22, 0.85));
+      border-color: var(--accent);
+      box-shadow: 0 0 14px var(--accent-soft);
     }
 
     .bet-input {
@@ -466,7 +637,7 @@
       padding: 6px 11px;
       border-radius: 999px;
       border: 1px solid var(--border-strong);
-      background: rgba(8, 5, 7, 0.85);
+      background: rgba(8, 10, 9, 0.88);
       color: var(--text);
       font-family: 'Manrope', sans-serif;
       font-size: 12px;
@@ -476,26 +647,8 @@
     }
 
     .bet-input:focus {
-      border-color: var(--crimson);
-      box-shadow: 0 0 12px rgba(255, 46, 76, 0.24);
-    }
-
-    .bet-scale-note {
-      margin-top: 8px;
-      padding: 7px 10px;
-      border-radius: 11px;
-      background: rgba(255, 46, 76, 0.06);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .bet-scale-note strong {
-      color: #ff7c90;
-      font-weight: 800;
+      border-color: var(--accent);
+      box-shadow: 0 0 12px var(--accent-soft);
     }
 
     .games-4 {
@@ -523,18 +676,18 @@
     }
 
     .g-tile.active {
-      border-color: var(--crimson);
-      background: linear-gradient(160deg, rgba(255, 46, 76, 0.22), rgba(20, 11, 14, 0.94));
+      border-color: var(--accent);
+      background: linear-gradient(160deg, var(--accent-soft), rgba(16, 20, 18, 0.94));
       transform: translateY(-3px);
-      box-shadow: 0 8px 20px rgba(255, 46, 76, 0.20);
+      box-shadow: 0 8px 20px var(--accent-soft);
     }
 
     .g-icon {
       width: 34px;
       height: 34px;
       border-radius: 11px;
-      background: rgba(255, 46, 76, 0.08);
-      border: 1px solid rgba(255, 46, 76, 0.14);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -543,7 +696,7 @@
 
     .g-tile.active .g-icon {
       transform: scale(1.08);
-      background: rgba(255, 46, 76, 0.18);
+      background: var(--accent-soft);
     }
 
     .g-name {
@@ -555,7 +708,7 @@
     .stage {
       padding: 12px;
       border-radius: 16px;
-      background: rgba(9, 6, 8, 0.82);
+      background: rgba(8, 10, 9, 0.84);
       border: 1px solid var(--border);
     }
 
@@ -603,7 +756,7 @@
     .coef-chip {
       padding: 3px 8px;
       border-radius: 8px;
-      background: rgba(255, 46, 76, 0.06);
+      background: var(--surface-soft);
       border: 1px solid var(--border);
       font-size: 10px;
       font-weight: 700;
@@ -611,7 +764,7 @@
     }
 
     .coef-chip strong {
-      color: #ff7c90;
+      color: var(--accent);
     }
 
     /* Слоты */
@@ -625,7 +778,7 @@
     .reel {
       height: 64px;
       border-radius: 14px;
-      background: linear-gradient(180deg, rgba(255, 46, 76, 0.08), rgba(14, 9, 11, 0.9));
+      background: linear-gradient(180deg, var(--accent-soft), rgba(12, 15, 13, 0.92));
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
@@ -644,13 +797,13 @@
 
     .reel.spin {
       animation: reelSpinPulse 0.14s ease-in-out infinite alternate;
-      border-color: var(--crimson);
-      box-shadow: 0 0 14px rgba(255, 46, 76, 0.25);
+      border-color: var(--accent);
+      box-shadow: 0 0 14px var(--accent-soft);
     }
 
     .reel.landed {
       animation: reelPop 0.32s var(--ease-bounce);
-      border-color: rgba(255, 92, 119, 0.55);
+      border-color: var(--border-strong);
     }
 
     @keyframes reelSpinPulse {
@@ -697,9 +850,9 @@
       position: absolute;
       inset: 0;
       border-radius: 14px;
-      background: linear-gradient(145deg, #241218, #11080c);
-      border: 1px solid rgba(255, 46, 76, 0.45);
-      box-shadow: inset 0 0 16px rgba(255, 46, 76, 0.12);
+      background: linear-gradient(145deg, #1a201c, #0d100e);
+      border: 1px solid var(--border-strong);
+      box-shadow: inset 0 0 16px var(--accent-soft);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(3, 1fr);
@@ -717,8 +870,8 @@
     }
 
     .pip.accent {
-      background: var(--crimson);
-      box-shadow: 0 0 8px var(--crimson);
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
     }
 
     .face-1 { transform: translateZ(31px); }
@@ -769,7 +922,7 @@
     }
 
     .m-front {
-      background: linear-gradient(145deg, rgba(255, 46, 76, 0.08), rgba(16, 10, 13, 0.92));
+      background: linear-gradient(145deg, var(--surface-soft), rgba(14, 17, 15, 0.92));
       color: var(--text-muted);
     }
 
@@ -779,25 +932,25 @@
 
     .m-back.safe {
       background: var(--emerald-soft);
-      border-color: rgba(56, 217, 150, 0.5);
+      border-color: rgba(98, 229, 46, 0.5);
       color: var(--emerald);
-      box-shadow: inset 0 0 12px rgba(56, 217, 150, 0.16);
+      box-shadow: inset 0 0 12px rgba(98, 229, 46, 0.16);
     }
 
     .m-back.mine {
-      background: var(--crimson-soft);
-      border-color: var(--crimson);
-      color: var(--crimson);
-      box-shadow: inset 0 0 14px rgba(255, 46, 76, 0.25);
+      background: var(--rose-soft);
+      border-color: var(--rose);
+      color: var(--rose);
+      box-shadow: inset 0 0 14px rgba(255, 92, 119, 0.25);
     }
 
     .m-back.free {
-      background: rgba(255, 46, 76, 0.08);
-      border-color: rgba(255, 46, 76, 0.26);
-      color: #ff8295;
+      background: var(--surface-soft);
+      border-color: var(--border);
+      color: var(--text-muted);
     }
 
-    /* Дартс (переработанная траектория броска) */
+    /* Дартс */
     .dartboard-wrap {
       position: relative;
       width: 164px;
@@ -832,7 +985,7 @@
       width: 24px;
       height: 24px;
       border-radius: 50%;
-      border: 2px solid var(--crimson);
+      border: 2px solid var(--accent);
       pointer-events: none;
       opacity: 0;
       transform: translate(-50%, -50%) scale(0.2);
@@ -878,21 +1031,21 @@
       width: 100%;
       padding: 11px 13px;
       border-radius: 14px;
-      border: 1px solid rgba(255, 70, 92, 0.55);
-      background: linear-gradient(135deg, #d91c38 0%, #8f0e22 100%);
-      color: #fff;
+      border: 1px solid var(--border-strong);
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-deep) 100%);
+      color: #070907;
       font-family: 'Syne', 'Manrope', sans-serif;
       font-size: 12px;
       font-weight: 800;
       letter-spacing: 0.01em;
       cursor: pointer;
-      box-shadow: 0 6px 20px rgba(217, 28, 56, 0.32);
+      box-shadow: 0 6px 20px var(--accent-soft);
       transition: transform 0.22s var(--ease-bounce), box-shadow 0.22s, filter 0.2s;
     }
 
     .btn-primary:hover {
-      filter: brightness(1.08);
-      box-shadow: 0 8px 24px rgba(255, 46, 76, 0.44);
+      filter: brightness(1.06);
+      box-shadow: 0 8px 24px var(--accent-glow);
     }
 
     .btn-primary:active {
@@ -918,7 +1071,7 @@
     .result-line.win {
       color: var(--emerald);
       background: var(--emerald-soft);
-      border-color: rgba(56, 217, 150, 0.4);
+      border-color: var(--border-strong);
       animation: resultPop 0.32s var(--ease-bounce);
     }
 
@@ -946,9 +1099,9 @@
       width: 140px;
       height: 140px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 28%, rgba(255, 46, 76, 0.24), rgba(16, 9, 12, 0.94));
-      border: 1px solid rgba(255, 46, 76, 0.38);
-      box-shadow: 0 0 28px rgba(255, 46, 76, 0.2);
+      background: radial-gradient(circle at 35% 28%, var(--accent-soft), rgba(14, 17, 15, 0.94));
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 0 28px var(--accent-soft);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -985,8 +1138,8 @@
     }
 
     .adm-btn.accent {
-      background: var(--crimson-soft);
-      border-color: rgba(255, 46, 76, 0.42);
+      background: var(--accent-soft);
+      border-color: var(--border-strong);
     }
 
     .dock {
@@ -1000,10 +1153,10 @@
       gap: 14px;
       padding: 8px 16px;
       border-radius: 999px;
-      background: rgba(14, 9, 11, 0.92);
+      background: rgba(12, 15, 13, 0.94);
       border: 1px solid var(--border-strong);
       backdrop-filter: blur(22px);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 24px rgba(255, 46, 76, 0.14);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.68), 0 0 24px var(--accent-soft);
     }
 
     .round-btn {
@@ -1026,9 +1179,9 @@
 
     .round-btn.active {
       color: var(--text);
-      background: linear-gradient(145deg, rgba(255, 46, 76, 0.34), rgba(140, 14, 34, 0.28));
-      border-color: var(--crimson);
-      box-shadow: 0 6px 18px rgba(255, 46, 76, 0.32);
+      background: linear-gradient(145deg, var(--accent-soft), rgba(14, 17, 15, 0.92));
+      border-color: var(--accent);
+      box-shadow: 0 6px 18px var(--accent-soft);
       transform: translateY(-4px) scale(1.06);
     }
 
@@ -1056,9 +1209,9 @@
       z-index: 40;
       padding: 8px 15px;
       border-radius: 999px;
-      background: rgba(22, 11, 15, 0.96);
-      border: 1px solid var(--crimson);
-      box-shadow: 0 8px 22px rgba(255, 46, 76, 0.26);
+      background: rgba(16, 20, 18, 0.96);
+      border: 1px solid var(--accent);
+      box-shadow: 0 8px 22px var(--accent-soft);
       color: var(--text);
       font-size: 11px;
       font-weight: 700;
@@ -1074,7 +1227,7 @@
     }
   </style>
 </head>
-<body>
+<body data-theme="emerald">
   <div class="ambient-bg" aria-hidden="true">
     <div class="ambient-grid"></div>
     <div class="ambient-orb a"></div>
@@ -1098,15 +1251,20 @@
         <path d="M5.2 19.2C6.4 16.2 9 14.5 12 14.5C15 14.5 17.6 16.2 18.8 19.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
       </symbol>
 
+      <symbol id="ic-gear" viewBox="0 0 24 24" fill="none">
+        <path d="M12 15.2A3.2 3.2 0 1 0 12 8.8A3.2 3.2 0 1 0 12 15.2Z" stroke="currentColor" stroke-width="1.7" />
+        <path d="M19.4 13.5V10.5L17.2 9.9A5.4 5.4 0 0 0 16.6 8.4L17.9 6.5L15.8 4.4L13.9 5.7A5.4 5.4 0 0 0 12.4 5.1L11.8 2.9H8.8L8.2 5.1A5.4 5.4 0 0 0 6.7 5.7L4.8 4.4L2.7 6.5L4 8.4A5.4 5.4 0 0 0 3.4 9.9L1.2 10.5V13.5L3.4 14.1A5.4 5.4 0 0 0 4 15.6L2.7 17.5L4.8 19.6L6.7 18.3A5.4 5.4 0 0 0 8.2 18.9L8.8 21.1H11.8L12.4 18.9A5.4 5.4 0 0 0 13.9 18.3L15.8 19.6L17.9 17.5L16.6 15.6A5.4 5.4 0 0 0 17.2 14.1L19.4 13.5Z" transform="translate(1.7 0)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+      </symbol>
+
       <symbol id="ic-plush-pepe" viewBox="0 0 64 64" fill="none">
-        <path d="M16 20C13.5 14 18 10 23 14C27 12.2 37 12.2 41 14C46 10 50.5 14 48 20" fill="#ff2e4c" fill-opacity="0.28" stroke="#ff6b81" stroke-width="2.2" stroke-linecap="round" />
-        <ellipse cx="32" cy="36" rx="18.5" ry="15.5" fill="#ff2e4c" fill-opacity="0.22" stroke="#ff6b81" stroke-width="2.2" />
-        <circle cx="25.5" cy="29.5" r="5.5" fill="#f6f2f3" fill-opacity="0.94" />
-        <circle cx="38.5" cy="29.5" r="5.5" fill="#f6f2f3" fill-opacity="0.94" />
-        <circle cx="26.2" cy="29.5" r="2.3" fill="#12080b" />
-        <circle cx="37.8" cy="29.5" r="2.3" fill="#12080b" />
-        <path d="M23.5 40.5C27.5 44 36.5 44 40.5 40.5" stroke="#f6f2f3" stroke-width="2.5" stroke-linecap="round" />
-        <path d="M17.5 47C22 51 42 51 46.5 47" stroke="#ff6b81" stroke-width="1.8" stroke-dasharray="3 3" stroke-linecap="round" />
+        <path d="M16 20C13.5 14 18 10 23 14C27 12.2 37 12.2 41 14C46 10 50.5 14 48 20" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+        <ellipse cx="32" cy="36" rx="18.5" ry="15.5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2.2" />
+        <circle cx="25.5" cy="29.5" r="5.5" fill="#f6f7f5" fill-opacity="0.95" />
+        <circle cx="38.5" cy="29.5" r="5.5" fill="#f6f7f5" fill-opacity="0.95" />
+        <circle cx="26.2" cy="29.5" r="2.3" fill="#0b0e0c" />
+        <circle cx="37.8" cy="29.5" r="2.3" fill="#0b0e0c" />
+        <path d="M23.5 40.5C27.5 44 36.5 44 40.5 40.5" stroke="#f6f7f5" stroke-width="2.5" stroke-linecap="round" />
+        <path d="M17.5 47C22 51 42 51 46.5 47" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 3" stroke-linecap="round" />
       </symbol>
 
       <symbol id="ic-admin" viewBox="0 0 24 24" fill="none">
@@ -1115,37 +1273,37 @@
       </symbol>
 
       <symbol id="ic-slots" viewBox="0 0 24 24" fill="none">
-        <rect x="3.5" y="5" width="17" height="14" rx="3.2" stroke="#ff4763" stroke-width="1.7" />
-        <path d="M9 5V19M15 5V19" stroke="#ff4763" stroke-width="1.5" />
+        <rect x="3.5" y="5" width="17" height="14" rx="3.2" stroke="currentColor" stroke-width="1.7" />
+        <path d="M9 5V19M15 5V19" stroke="currentColor" stroke-width="1.5" />
       </symbol>
 
       <symbol id="ic-dice" viewBox="0 0 24 24" fill="none">
-        <rect x="4" y="4" width="16" height="16" rx="4" stroke="#38d996" stroke-width="1.7" />
-        <circle cx="9" cy="9" r="1.3" fill="#38d996" />
-        <circle cx="15" cy="9" r="1.3" fill="#38d996" />
-        <circle cx="12" cy="12" r="1.3" fill="#f6f2f3" />
-        <circle cx="9" cy="15" r="1.3" fill="#38d996" />
-        <circle cx="15" cy="15" r="1.3" fill="#38d996" />
+        <rect x="4" y="4" width="16" height="16" rx="4" stroke="currentColor" stroke-width="1.7" />
+        <circle cx="9" cy="9" r="1.3" fill="currentColor" />
+        <circle cx="15" cy="9" r="1.3" fill="currentColor" />
+        <circle cx="12" cy="12" r="1.3" fill="currentColor" />
+        <circle cx="9" cy="15" r="1.3" fill="currentColor" />
+        <circle cx="15" cy="15" r="1.3" fill="currentColor" />
       </symbol>
 
       <symbol id="ic-mines" viewBox="0 0 24 24" fill="none">
-        <circle cx="12" cy="12.5" r="5" stroke="#f2a93b" stroke-width="1.7" fill="#f2a93b" fill-opacity="0.16" />
-        <path d="M12 4.5V7M12 18V20.5M4 12.5H6.5M17.5 12.5H20" stroke="#f2a93b" stroke-width="1.5" stroke-linecap="round" />
+        <circle cx="12" cy="12.5" r="5" stroke="currentColor" stroke-width="1.7" fill="currentColor" fill-opacity="0.16" />
+        <path d="M12 4.5V7M12 18V20.5M4 12.5H6.5M17.5 12.5H20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
       </symbol>
 
       <symbol id="ic-darts" viewBox="0 0 24 24" fill="none">
-        <circle cx="11" cy="13" r="7" stroke="#ff2e4c" stroke-width="1.6" />
-        <circle cx="11" cy="13" r="3.6" stroke="#ff2e4c" stroke-width="1.5" />
-        <circle cx="11" cy="13" r="1.4" fill="#ff2e4c" />
-        <path d="M12 12L20 4" stroke="#f6f2f3" stroke-width="1.7" stroke-linecap="round" />
+        <circle cx="11" cy="13" r="7" stroke="currentColor" stroke-width="1.6" />
+        <circle cx="11" cy="13" r="3.6" stroke="currentColor" stroke-width="1.5" />
+        <circle cx="11" cy="13" r="1.4" fill="currentColor" />
+        <path d="M12 12L20 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
       </symbol>
 
-      <!-- Остриё стрелы строго в точке (19, 6) для точного совпадения с координатой попадания -->
+      <!-- Остриё стрелы строго в точке (19, 6) -->
       <symbol id="ic-dart-arrow" viewBox="0 0 38 38" fill="none">
-        <line x1="19" y1="34" x2="19" y2="9" stroke="#f6f2f3" stroke-width="2.4" stroke-linecap="round" />
-        <path d="M15.2 12.5L19 4.5L22.8 12.5H15.2Z" fill="#ff2e4c" />
-        <path d="M13.5 34.5L19 28.5L24.5 34.5" stroke="#ff7c90" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="M15 30.5L19 26L23 30.5" stroke="#ff2e4c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+        <line x1="19" y1="34" x2="19" y2="9" stroke="#f6f7f5" stroke-width="2.4" stroke-linecap="round" />
+        <path d="M15.2 12.5L19 4.5L22.8 12.5H15.2Z" fill="currentColor" />
+        <path d="M13.5 34.5L19 28.5L24.5 34.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M15 30.5L19 26L23 30.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
       </symbol>
     </defs>
   </svg>
@@ -1177,6 +1335,44 @@
               <span id="profileSub">@player</span>
               <span class="pill-tag" id="profileIdTag">ID #0000</span>
             </div>
+          </div>
+          <button
+            type="button"
+            class="settings-icon-btn"
+            id="profileSettingsBtn"
+            aria-label="Настройки темы"
+            onclick="toggleSettingsDrawer()"
+          >
+            <svg width="18" height="18"><use href="#ic-gear"></use></svg>
+          </button>
+        </div>
+
+        <div class="settings-drawer" id="settingsDrawer">
+          <div class="settings-title">
+            <span>Тема интерфейса</span>
+            <span id="activeThemeName" style="color:var(--accent);text-transform:none;letter-spacing:0;">Зелёный неон</span>
+          </div>
+          <div class="theme-grid">
+            <button type="button" class="theme-chip active" data-theme-choice="emerald" onclick="applyTheme('emerald')">
+              <span class="theme-swatch" style="background:#62e52e;"></span>
+              <span>Зелёный неон</span>
+            </button>
+            <button type="button" class="theme-chip" data-theme-choice="violet" onclick="applyTheme('violet')">
+              <span class="theme-swatch" style="background:#a855f7;"></span>
+              <span>Графит и фиолет</span>
+            </button>
+            <button type="button" class="theme-chip" data-theme-choice="crimson" onclick="applyTheme('crimson')">
+              <span class="theme-swatch" style="background:#ff2e4c;"></span>
+              <span>Тёмный кармин</span>
+            </button>
+            <button type="button" class="theme-chip" data-theme-choice="cyan" onclick="applyTheme('cyan')">
+              <span class="theme-swatch" style="background:#22d3ee;"></span>
+              <span>Кибер-бирюза</span>
+            </button>
+            <button type="button" class="theme-chip" data-theme-choice="amber" style="grid-column: span 2;" onclick="applyTheme('amber')">
+              <span class="theme-swatch" style="background:#f59e0b;"></span>
+              <span>Золотой янтарь</span>
+            </button>
           </div>
         </div>
 
@@ -1247,27 +1443,23 @@
             aria-label="Своя ставка от 50"
           />
         </div>
-        <div class="bet-scale-note">
-          <span>Мощность кэфа от ставки</span>
-          <strong id="betScaleBadge">100% надбавки · лимит +85 000</strong>
-        </div>
       </div>
 
       <div class="games-4">
         <button type="button" class="g-tile active" data-game="slots" onclick="chooseGame('slots')">
-          <span class="g-icon"><svg width="20" height="20"><use href="#ic-slots"></use></svg></span>
+          <span class="g-icon" style="color:#62e52e;"><svg width="20" height="20"><use href="#ic-slots"></use></svg></span>
           <span class="g-name">Слоты</span>
         </button>
         <button type="button" class="g-tile" data-game="dice" onclick="chooseGame('dice')">
-          <span class="g-icon"><svg width="20" height="20"><use href="#ic-dice"></use></svg></span>
+          <span class="g-icon" style="color:#38d996;"><svg width="20" height="20"><use href="#ic-dice"></use></svg></span>
           <span class="g-name">Кубик</span>
         </button>
         <button type="button" class="g-tile" data-game="mines" onclick="chooseGame('mines')">
-          <span class="g-icon"><svg width="20" height="20"><use href="#ic-mines"></use></svg></span>
+          <span class="g-icon" style="color:#f59e0b;"><svg width="20" height="20"><use href="#ic-mines"></use></svg></span>
           <span class="g-name">Мины</span>
         </button>
         <button type="button" class="g-tile" data-game="darts" onclick="chooseGame('darts')">
-          <span class="g-icon"><svg width="20" height="20"><use href="#ic-darts"></use></svg></span>
+          <span class="g-icon" style="color:var(--accent);"><svg width="20" height="20"><use href="#ic-darts"></use></svg></span>
           <span class="g-name">Дартс</span>
         </button>
       </div>
@@ -1288,7 +1480,7 @@
     <!-- 3. NFT -->
     <section id="view-nft" class="view-panel">
       <div class="card nft-clean-stage">
-        <div class="plush-hero-model" title="Plush Pepe">
+        <div class="plush-hero-model" title="Plush Pepe" style="color:var(--accent);">
           <svg width="94" height="94"><use href="#ic-plush-pepe"></use></svg>
         </div>
       </div>
@@ -1336,7 +1528,7 @@
       </span>
     </button>
 
-    <button type="button" class="round-btn" id="dock-nft" aria-label="NFT" onclick="switchView('nft')">
+    <button type="button" class="round-btn" id="dock-nft" aria-label="NFT" style="color:var(--accent);" onclick="switchView('nft')">
       <svg width="32" height="32"><use href="#ic-plush-pepe"></use></svg>
     </button>
 
@@ -1363,6 +1555,14 @@
     const MIN_MINES_COUNT = 2;
     const SESSION_START = Date.now();
 
+    const THEMES = {
+      emerald: "Зелёный неон",
+      violet: "Графит и фиолет",
+      crimson: "Тёмный кармин",
+      cyan: "Кибер-бирюза",
+      amber: "Золотой янтарь"
+    };
+
     // Повышенные базовые коэффициенты для ставки 50
     const SLOT_SYMBOLS = [
       { id: "slots", label: "Слот", icon: "#ic-slots", basePair: 1.45, baseTriple: 2.65 },
@@ -1378,7 +1578,6 @@
       6: 3.10
     };
 
-    // Безопасный криптографический генератор случайных чисел
     function secureRandom() {
       if (window.crypto && typeof window.crypto.getRandomValues === "function") {
         const arr = new Uint32Array(1);
@@ -1392,7 +1591,6 @@
       return Math.floor(secureRandom() * maxExclusive);
     }
 
-    // Экранирование HTML для защиты от XSS
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, "&amp;")
@@ -1402,7 +1600,6 @@
         .replace(/'/g, "&#39;");
     }
 
-    // Проверка безопасности URL аватарки (защита от javascript: / data: XSS)
     function sanitizeAvatarUrl(rawUrl) {
       if (typeof rawUrl !== "string" || !rawUrl.trim()) return "";
       try {
@@ -1414,13 +1611,20 @@
       return "";
     }
 
-    /**
-     * Обновлённый математический расчёт коэффициента (выше, но без разгона до миллионов):
-     * - При ставке 50 действует 100% повышенной надбавки (например, до ×4.30 в слотах и ×3.85 в дартсе)
-     * - При увеличении ставки бонусная надбавка плавно сжимается по формуле 1 / (1 + 0.30 * ln(bet / 50))
-     *   с нижним порогом 0.34 (минимум 34% от повышенного бонуса сохраняется даже на крупных ставках)
-     * - Потолок чистой прибыли за раунд: MAX_PROFIT_CAP = 85 000
-     */
+    function getSavedTheme() {
+      try {
+        const saved = localStorage.getItem("webapp_theme");
+        if (saved && THEMES[saved]) return saved;
+      } catch (e) {}
+      return "emerald";
+    }
+
+    function saveTheme(themeKey) {
+      try {
+        localStorage.setItem("webapp_theme", themeKey);
+      } catch (e) {}
+    }
+
     function getBetDampingFactor(betAmount) {
       const safeBet = Math.max(MIN_BET, Number(betAmount) || MIN_BET);
       const ratio = safeBet / MIN_BET;
@@ -1474,6 +1678,8 @@
 
     const state = {
       view: "profile",
+      theme: getSavedTheme(),
+      settingsOpen: false,
       mode: params.get("mode") === "real" ? "real" : "demo",
       demo: Math.max(0, Math.min(10000000, parseInt(params.get("demo") || params.get("balance") || "1000", 10) || 1000)),
       real: Math.max(0, Math.min(10000000, parseInt(params.get("real") || "0", 10) || 0)),
@@ -1559,6 +1765,28 @@
       } catch (e) {}
     }
 
+    function toggleSettingsDrawer() {
+      state.settingsOpen = !state.settingsOpen;
+      const drawer = document.getElementById("settingsDrawer");
+      const btn = document.getElementById("profileSettingsBtn");
+      drawer.classList.toggle("open", state.settingsOpen);
+      btn.classList.toggle("open", state.settingsOpen);
+    }
+
+    function applyTheme(themeKey) {
+      if (!THEMES[themeKey]) return;
+      state.theme = themeKey;
+      document.body.dataset.theme = themeKey;
+      saveTheme(themeKey);
+      document.querySelectorAll(".theme-chip[data-theme-choice]").forEach((chip) => {
+        chip.classList.toggle("active", chip.dataset.themeChoice === themeKey);
+      });
+      const labelEl = document.getElementById("activeThemeName");
+      if (labelEl) labelEl.textContent = THEMES[themeKey];
+      showToast(`Тема: ${THEMES[themeKey]}`);
+      if (state.view === "bets") renderGame();
+    }
+
     function sanitizeBet() {
       const inp = document.getElementById("customBetInput");
       let val = parseInt(inp.value, 10);
@@ -1633,6 +1861,13 @@
     }
 
     function renderAll() {
+      document.body.dataset.theme = state.theme;
+      document.querySelectorAll(".theme-chip[data-theme-choice]").forEach((chip) => {
+        chip.classList.toggle("active", chip.dataset.themeChoice === state.theme);
+      });
+      const labelEl = document.getElementById("activeThemeName");
+      if (labelEl) labelEl.textContent = THEMES[state.theme] || THEMES.emerald;
+
       const bEl = document.getElementById("balValue");
       bEl.textContent = fmt(bal());
       bEl.classList.remove("bump");
@@ -1657,9 +1892,6 @@
       document.getElementById("stMaxWithdraw").textContent = fmt(state.maxWithdraw);
       document.getElementById("stHours").textContent = `${currentPlayedHours()} ч`;
       document.getElementById("betActiveLabel").textContent = fmt(state.bet);
-
-      const dampingPct = Math.round(getBetDampingFactor(state.bet) * 100);
-      document.getElementById("betScaleBadge").textContent = `${dampingPct}% надбавки · лимит +${fmt(MAX_PROFIT_CAP)}`;
 
       const inp = document.getElementById("customBetInput");
       if (document.activeElement !== inp) inp.value = String(state.bet);
@@ -1733,7 +1965,6 @@
       return effectiveMult(rawBase, betAmount);
     }
 
-    // Повышенные базовые коэффициенты в дартсе и честные радиусы мишени
     function evaluateDartsRing(dist, betAmount = state.bet) {
       if (dist <= 13) {
         return { hit: true, mult: effectiveMult(3.85, betAmount), ringName: "Яблочко" };
@@ -1790,9 +2021,9 @@
         stage.innerHTML = `
           <div class="coef-strip">${chips}</div>
           <div class="reels-3">
-            <div class="reel" id="r0"><svg width="22" height="22"><use href="#ic-slots"></use></svg><span class="reel-tag">Слот</span></div>
-            <div class="reel" id="r1"><svg width="22" height="22"><use href="#ic-dice"></use></svg><span class="reel-tag">Куб</span></div>
-            <div class="reel" id="r2"><svg width="22" height="22"><use href="#ic-mines"></use></svg><span class="reel-tag">Мина</span></div>
+            <div class="reel" id="r0" style="color:var(--accent);"><svg width="22" height="22"><use href="#ic-slots"></use></svg><span class="reel-tag">Слот</span></div>
+            <div class="reel" id="r1" style="color:#38d996;"><svg width="22" height="22"><use href="#ic-dice"></use></svg><span class="reel-tag">Куб</span></div>
+            <div class="reel" id="r2" style="color:#f59e0b;"><svg width="22" height="22"><use href="#ic-mines"></use></svg><span class="reel-tag">Мина</span></div>
           </div>
           <button type="button" class="btn-primary" onclick="runSlots()">Крутить · ${fmt(state.bet)}</button>
         `;
@@ -1892,13 +2123,13 @@
           </div>
           <div class="dartboard-wrap" id="dartboardWrap">
             <svg class="dartboard-svg" viewBox="0 0 164 164" fill="none">
-              <circle cx="82" cy="82" r="76" fill="#130a0d" stroke="rgba(255,46,76,0.34)" stroke-width="2" />
-              <circle cx="82" cy="82" r="51" fill="rgba(255,46,76,0.10)" stroke="rgba(255,124,144,0.42)" stroke-width="1.6" />
-              <circle cx="82" cy="82" r="31" fill="rgba(56,217,150,0.15)" stroke="#38d996" stroke-width="1.8" />
-              <circle cx="82" cy="82" r="13" fill="rgba(255,46,76,0.34)" stroke="#ff2e4c" stroke-width="2" />
+              <circle cx="82" cy="82" r="76" fill="#0f1311" stroke="var(--border-strong)" stroke-width="2" />
+              <circle cx="82" cy="82" r="51" fill="var(--surface-soft)" stroke="var(--border-strong)" stroke-width="1.6" />
+              <circle cx="82" cy="82" r="31" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8" />
+              <circle cx="82" cy="82" r="13" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
             </svg>
             <div class="dart-impact-ring" id="dartImpactRing"></div>
-            <div class="dart-projectile" id="dartArrow">
+            <div class="dart-projectile" id="dartArrow" style="color:var(--accent);">
               <svg width="38" height="38"><use href="#ic-dart-arrow"></use></svg>
             </div>
           </div>
@@ -2074,13 +2305,6 @@
       renderGame();
     }
 
-    /**
-     * Переработанный бросок в дартс:
-     * 1. Равномерная полярная генерация точки попадания внутри радиуса мишени (R_max = 72px, центр = (82, 82)),
-     *    вместо квадратного разброса со смещёнными координатами.
-     * 2. Точная привязка кончика стрелы (19, 6) в SVG к точке попадания (hitX, hitY).
-     * 3. Плавная баллистическая траектория полёта снизу с перспективой и лёгкой вибрацией оперения при ударе.
-     */
     function runDarts() {
       if (state.busy) return;
       sanitizeBet();
@@ -2100,7 +2324,6 @@
       const hitX = boardCenter + Math.cos(angle) * dist;
       const hitY = boardCenter + Math.sin(angle) * dist;
 
-      // Смещение контейнера 38x38 так, чтобы остриё стрелы (19, 6) попало ровно в (hitX, hitY)
       const tipOffsetX = 19;
       const tipOffsetY = 6;
       const finalLeft = hitX - tipOffsetX;
@@ -2115,7 +2338,6 @@
         arrow.classList.remove("stuck");
         arrow.style.transition = "none";
         arrow.style.opacity = "0";
-        // Старт броска снизу из-за предела мишени с увеличенным масштабом (эффект приближения)
         arrow.style.transform = `translate(${finalLeft + 26}px, ${finalTop + 96}px) rotate(-18deg) scale(1.65)`;
         void arrow.offsetWidth;
 
@@ -2229,4 +2451,4 @@
     renderAll();
   </script>
 </body>
-            </html>
+        </html>
