@@ -1614,19 +1614,30 @@
         <div class="topup-methods" role="group" aria-label="Способ пополнения">
           <button type="button" class="topup-method-btn active" data-topup-method="stars">⭐ Звёзды</button>
           <button type="button" class="topup-method-btn" data-topup-method="sbp">🏦 СБП</button>
-          <button type="button" class="topup-method-btn" data-topup-method="crypto">🪙 Криптовалюта</button>
+          <button type="button" class="topup-method-btn" data-topup-method="crypto">🪙 xRocket</button>
         </div>
-        <div class="topup-amounts" role="group" aria-label="Пакет звёзд">
-          <button type="button" class="topup-amt-btn active" data-topup-stars="25" data-topup-amount="250">25 ⭐ → 250<br><span style="font-size:10px;opacity:0.75;">курс 1:10</span></button>
-          <button type="button" class="topup-amt-btn" data-topup-stars="100" data-topup-amount="1200">100 ⭐ → 1 200<br><span style="font-size:10px;opacity:0.75;">курс 1:12</span></button>
-          <button type="button" class="topup-amt-btn" data-topup-stars="250" data-topup-amount="3500">250 ⭐ → 3 500<br><span style="font-size:10px;opacity:0.75;">курс 1:14</span></button>
-          <button type="button" class="topup-amt-btn" data-topup-stars="500" data-topup-amount="8000">500 ⭐ → 8 000<br><span style="font-size:10px;opacity:0.75;">курс 1:16</span></button>
+        <div id="topupPacksBox">
+          <div class="topup-amounts" id="topupPresetsGrid" role="group" aria-label="Пакет пополнения">
+            <button type="button" class="topup-amt-btn active" data-topup-stars="25" data-topup-amount="250">25 ⭐ → 250<br><span style="font-size:10px;opacity:0.75;">курс 1:10</span></button>
+            <button type="button" class="topup-amt-btn" data-topup-stars="100" data-topup-amount="1200">100 ⭐ → 1 200<br><span style="font-size:10px;opacity:0.75;">курс 1:12</span></button>
+            <button type="button" class="topup-amt-btn" data-topup-stars="250" data-topup-amount="3500">250 ⭐ → 3 500<br><span style="font-size:10px;opacity:0.75;">курс 1:14</span></button>
+            <button type="button" class="topup-amt-btn" data-topup-stars="500" data-topup-amount="8000">500 ⭐ → 8 000<br><span style="font-size:10px;opacity:0.75;">курс 1:16</span></button>
+          </div>
+          <div id="topupCryptoCoinsRow" style="display:none;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+            <button type="button" class="bet-pill active" data-crypto-asset="USDT">USDT</button>
+            <button type="button" class="bet-pill" data-crypto-asset="TON">TON</button>
+            <button type="button" class="bet-pill" data-crypto-asset="BTC">BTC</button>
+            <button type="button" class="bet-pill" data-crypto-asset="LTC">LTC</button>
+          </div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
-          <input id="topupCustomInput" type="number" min="1" max="50000" value="25" aria-label="Количество звёзд" style="flex:1;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:rgba(0,0,0,0.25);color:inherit;" />
-          <button id="topupSubmitBtn" type="button" class="btn btn-primary" style="white-space:nowrap;">Оплатить звёздами</button>
+          <input id="topupCustomInput" type="number" min="1" max="50000" value="25" aria-label="Сумма или количество" style="flex:1;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:rgba(0,0,0,0.25);color:inherit;" />
+          <button id="topupSubmitBtn" type="button" class="btn btn-primary" style="white-space:nowrap;">Открыть счёт ⭐</button>
         </div>
-        <div id="topupStatusText" style="margin-top:8px;font-size:12px;opacity:0.85;">Пакет: 25 ⭐ → 250 баланса (курс 1:10)</div>
+        <div id="topupExternalLinkBox" style="display:none;margin-top:8px;">
+          <a id="topupExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary" style="display:block;text-align:center;text-decoration:none;padding:9px 12px;">Перейти к оплате</a>
+        </div>
+        <div id="topupStatusText" style="margin-top:8px;font-size:12px;opacity:0.85;">Способ: Звёзды · Пакет: 25 ⭐ → +250 баланса (курс 1:10)</div>
       </div>
 
     </section>
@@ -3035,10 +3046,10 @@
   });
 
   let selectedMethod = "stars";
-  let selectedStars = 25;
-  const methodLabels = { stars: "Звёзды (XTR)", sbp: "СБП", crypto: "Криптовалюта" };
+  let selectedValue = 25;
+  let selectedAsset = "USDT";
 
-  function calcCreditsForStars(starsCount) {
+  function calcStarsPack(starsCount) {
     const s = Math.max(1, Math.min(50000, parseInt(starsCount || 0, 10) || 0));
     let rate = 10;
     if (s >= 500) rate = 16;
@@ -3049,16 +3060,108 @@
     return { stars: s, rate, credits: s * rate };
   }
 
-  const methodBtns = document.querySelectorAll("[data-topup-method]");
-  const amtBtns = document.querySelectorAll("[data-topup-amount]");
+  function calcSbpPack(rubAmount) {
+    const r = Math.max(100, Math.min(500000, parseInt(rubAmount || 0, 10) || 0));
+    let rate = 2;
+    if (r >= 5000) rate = 3.0;
+    else if (r >= 2000) rate = 2.6;
+    else if (r >= 500) rate = 2.3;
+    else rate = 2.0;
+    return { amount: r, rate, credits: Math.round(r * rate) };
+  }
+
+  function calcCryptoPack(amount, asset) {
+    const amt = Math.max(1, Math.min(50000, parseFloat(amount || 0) || 0));
+    const ratesByAsset = { USDT: 10, TON: 35, BTC: 650000, LTC: 750 };
+    const baseRate = ratesByAsset[asset] || 10;
+    const bulkBonus = amt >= 100 ? 1.2 : amt >= 25 ? 1.1 : 1.0;
+    const finalRate = Number((baseRate * bulkBonus).toFixed(2));
+    return { amount: amt, asset, rate: finalRate, credits: Math.round(amt * finalRate) };
+  }
+
+  const methodBtns = Array.from(document.querySelectorAll("[data-topup-method]"));
+  const presetsGrid = document.getElementById("topupPresetsGrid");
+  const cryptoCoinsRow = document.getElementById("topupCryptoCoinsRow");
   const customInput = document.getElementById("topupCustomInput");
   const submitBtn = document.getElementById("topupSubmitBtn");
   const statusText = document.getElementById("topupStatusText");
+  const extLinkBox = document.getElementById("topupExternalLinkBox");
+  const extLink = document.getElementById("topupExternalLink");
+
+  function renderPresetsForMethod() {
+    if (!presetsGrid) return;
+    if (cryptoCoinsRow) {
+      cryptoCoinsRow.style.display = selectedMethod === "crypto" ? "flex" : "none";
+    }
+    if (selectedMethod === "stars") {
+      presetsGrid.innerHTML = [
+        [25, 10, 250],
+        [100, 12, 1200],
+        [250, 14, 3500],
+        [500, 16, 8000]
+      ].map(function (item, idx) {
+        const activeCls = idx === 0 ? " active" : "";
+        return '<button type="button" class="topup-amt-btn' + activeCls + '" data-topup-val="' + item[0] + '">' +
+          item[0] + ' ⭐ → ' + item[2].toLocaleString("ru-RU") + '<br><span style="font-size:10px;opacity:0.75;">курс 1:' + item[1] + '</span></button>';
+      }).join("");
+      selectedValue = 25;
+      if (customInput) { customInput.min = "1"; customInput.value = "25"; }
+      if (submitBtn) submitBtn.textContent = "Открыть счёт ⭐";
+    } else if (selectedMethod === "sbp") {
+      presetsGrid.innerHTML = [
+        [250, 2.0, 500],
+        [500, 2.3, 1150],
+        [2000, 2.6, 5200],
+        [5000, 3.0, 15000]
+      ].map(function (item, idx) {
+        const activeCls = idx === 0 ? " active" : "";
+        return '<button type="button" class="topup-amt-btn' + activeCls + '" data-topup-val="' + item[0] + '">' +
+          item[0] + ' ₽ → ' + item[2].toLocaleString("ru-RU") + '<br><span style="font-size:10px;opacity:0.75;">курс 1:' + item[1] + '</span></button>';
+      }).join("");
+      selectedValue = 250;
+      if (customInput) { customInput.min = "100"; customInput.value = "250"; }
+      if (submitBtn) submitBtn.textContent = "Форма СБП 🏦";
+    } else {
+      const sampleRates = { USDT: 10, TON: 35, BTC: 650000, LTC: 750 };
+      const r0 = sampleRates[selectedAsset] || 10;
+      presetsGrid.innerHTML = [
+        [5, r0, Math.round(5 * r0)],
+        [25, Number((r0 * 1.1).toFixed(1)), Math.round(25 * r0 * 1.1)],
+        [100, Number((r0 * 1.2).toFixed(1)), Math.round(100 * r0 * 1.2)],
+        [250, Number((r0 * 1.2).toFixed(1)), Math.round(250 * r0 * 1.2)]
+      ].map(function (item, idx) {
+        const activeCls = idx === 0 ? " active" : "";
+        return '<button type="button" class="topup-amt-btn' + activeCls + '" data-topup-val="' + item[0] + '">' +
+          item[0] + ' ' + selectedAsset + ' → ' + item[2].toLocaleString("ru-RU") + '<br><span style="font-size:10px;opacity:0.75;">курс 1:' + item[1] + '</span></button>';
+      }).join("");
+      selectedValue = 5;
+      if (customInput) { customInput.min = "1"; customInput.value = "5"; }
+      if (submitBtn) submitBtn.textContent = "Донат xRocket";
+    }
+
+    presetsGrid.querySelectorAll(".topup-amt-btn").forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (typeof hapticPulse === "function") hapticPulse("selection");
+        presetsGrid.querySelectorAll(".topup-amt-btn").forEach(function (x) { x.classList.remove("active"); });
+        b.classList.add("active");
+        selectedValue = parseFloat(b.getAttribute("data-topup-val") || "25") || 25;
+        if (customInput) customInput.value = String(selectedValue);
+        refreshTopupStatus();
+      });
+    });
+  }
 
   function refreshTopupStatus() {
-    const calc = calcCreditsForStars(selectedStars);
-    if (statusText) {
-      statusText.textContent = "Пакет: " + calc.stars + " ⭐ → +" + calc.credits.toLocaleString("ru-RU") + " баланса (курс 1:" + calc.rate + ")";
+    if (!statusText) return;
+    if (selectedMethod === "stars") {
+      const c = calcStarsPack(selectedValue);
+      statusText.textContent = "Способ: Звёзды · " + c.stars + " ⭐ → +" + c.credits.toLocaleString("ru-RU") + " баланса (курс 1:" + c.rate + ")";
+    } else if (selectedMethod === "sbp") {
+      const c = calcSbpPack(selectedValue);
+      statusText.textContent = "Способ: СБП · " + c.amount.toLocaleString("ru-RU") + " ₽ → +" + c.credits.toLocaleString("ru-RU") + " баланса (курс 1:" + c.rate + ")";
+    } else {
+      const c = calcCryptoPack(selectedValue, selectedAsset);
+      statusText.textContent = "Способ: xRocket (" + c.asset + ") · " + c.amount + " → +" + c.credits.toLocaleString("ru-RU") + " баланса (курс 1:" + c.rate + ")";
     }
   }
 
@@ -3068,26 +3171,30 @@
       methodBtns.forEach(function (b) { b.classList.remove("active"); });
       btn.classList.add("active");
       selectedMethod = btn.getAttribute("data-topup-method") || "stars";
+      if (extLinkBox) extLinkBox.style.display = "none";
+      renderPresetsForMethod();
       refreshTopupStatus();
     });
   });
 
-  amtBtns.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      if (typeof hapticPulse === "function") hapticPulse("selection");
-      amtBtns.forEach(function (b) { b.classList.remove("active"); });
-      btn.classList.add("active");
-      selectedStars = parseInt(btn.getAttribute("data-topup-stars") || btn.getAttribute("data-topup-amount") || "25", 10) || 25;
-      if (customInput) customInput.value = String(selectedStars);
-      refreshTopupStatus();
+  if (cryptoCoinsRow) {
+    cryptoCoinsRow.querySelectorAll("[data-crypto-asset]").forEach(function (cBtn) {
+      cBtn.addEventListener("click", function () {
+        if (typeof hapticPulse === "function") hapticPulse("selection");
+        cryptoCoinsRow.querySelectorAll("[data-crypto-asset]").forEach(function (x) { x.classList.remove("active"); });
+        cBtn.classList.add("active");
+        selectedAsset = cBtn.getAttribute("data-crypto-asset") || "USDT";
+        renderPresetsForMethod();
+        refreshTopupStatus();
+      });
     });
-  });
+  }
 
   if (customInput) {
     customInput.addEventListener("input", function () {
-      const val = parseInt(customInput.value || "0", 10);
+      const val = parseFloat(customInput.value || "0");
       if (!Number.isNaN(val) && val > 0) {
-        selectedStars = val;
+        selectedValue = val;
         refreshTopupStatus();
       }
     });
@@ -3100,29 +3207,77 @@
         return;
       }
       if (typeof hapticPulse === "function") hapticPulse("medium");
-      const rawAmt = customInput ? parseInt(customInput.value || "0", 10) : selectedStars;
-      if (Number.isNaN(rawAmt) || rawAmt <= 0) return;
+      const rawVal = customInput ? parseFloat(customInput.value || "0") : selectedValue;
+      if (Number.isNaN(rawVal) || rawVal <= 0) return;
 
-      const calc = calcCreditsForStars(rawAmt);
-      if (statusText) {
-        statusText.textContent = "Запрос инвойса на " + calc.stars + " ⭐ (+" + calc.credits.toLocaleString("ru-RU") + ", курс 1:" + calc.rate + ")...";
+      const modeKey = (window.state && window.state.mode === "demo") ? "demo" : "real";
+      let payload = {
+        action: "topup_request",
+        method: selectedMethod,
+        mode: modeKey,
+        event_id: "topup_" + Date.now()
+      };
+
+      if (selectedMethod === "stars") {
+        const c = calcStarsPack(rawVal);
+        payload = Object.assign(payload, {
+          action: "create_stars_invoice",
+          stars: c.stars,
+          rate: c.rate,
+          credits: c.credits
+        });
+        if (statusText) {
+          statusText.textContent = "Переход в бота для выставления счёта на " + c.stars + " ⭐ (+" + c.credits.toLocaleString("ru-RU") + ")...";
+        }
+      } else if (selectedMethod === "sbp") {
+        const c = calcSbpPack(rawVal);
+        payload = Object.assign(payload, {
+          action: "open_sbp_form",
+          rub_amount: c.amount,
+          rate: c.rate,
+          credits: c.credits
+        });
+        if (statusText) {
+          statusText.textContent = "Открытие формы СБП на " + c.amount.toLocaleString("ru-RU") + " ₽ (+" + c.credits.toLocaleString("ru-RU") + ")...";
+        }
+      } else {
+        const c = calcCryptoPack(rawVal, selectedAsset);
+        payload = Object.assign(payload, {
+          action: "open_xrocket_donate",
+          asset: c.asset,
+          crypto_amount: c.amount,
+          rate: c.rate,
+          credits: c.credits
+        });
+        if (statusText) {
+          statusText.textContent = "Открытие доната в xRocket (" + c.amount + " " + c.asset + ", +" + c.credits.toLocaleString("ru-RU") + ")...";
+        }
       }
 
-      if (window.Telegram && window.Telegram.WebApp) {
+      if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.sendData === "function") {
         try {
-          window.Telegram.WebApp.sendData(JSON.stringify({
-            action: "create_stars_invoice",
-            stars: calc.stars,
-            rate: calc.rate,
-            credits: calc.credits,
-            method: selectedMethod,
-            mode: (window.state && window.state.mode === "demo") ? "demo" : "real",
-            event_id: "inv_" + Date.now()
-          }));
+          window.Telegram.WebApp.sendData(JSON.stringify(payload));
+          return;
         } catch (_) {}
+      }
+
+      // Фоллбек для запуска вне Telegram WebApp: показываем прямую ссылку перехода в бота/xRocket
+      const botUsername = (urlParams.get("bot_user") || "Kazinohuesosov_bot").replace(/^@/, "");
+      const fallbackUrl = selectedMethod === "crypto"
+        ? "https://t.me/xrocket"
+        : "https://t.me/" + botUsername + "?start=topup_" + selectedMethod;
+      if (extLink && extLinkBox) {
+        extLink.href = fallbackUrl;
+        extLink.textContent = selectedMethod === "crypto"
+          ? "Открыть бота xRocket"
+          : (selectedMethod === "sbp" ? "Открыть бота и форму СБП" : "Открыть бота для счёта ⭐");
+        extLinkBox.style.display = "block";
       }
     });
   }
+
+  renderPresetsForMethod();
+  refreshTopupStatus();
 
   syncSubscriptionGate();
   if (typeof window.renderAll === "function") {
