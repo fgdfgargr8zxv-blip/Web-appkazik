@@ -10,24 +10,27 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b0d12;
-      --surface: rgba(21, 26, 36, 0.84);
-      --surface-soft: rgba(255, 255, 255, 0.032);
-      --surface-hover: rgba(31, 38, 52, 0.94);
-      --border: rgba(255, 255, 255, 0.075);
-      --border-strong: rgba(255, 255, 255, 0.14);
-      --text: #eef1f6;
-      --text-muted: #8b94a8;
-      --accent: #7c9cff;
-      --accent-soft: rgba(124, 156, 255, 0.15);
-      --emerald: #4fd1a5;
-      --emerald-soft: rgba(79, 209, 165, 0.14);
-      --amber: #e3b559;
-      --amber-soft: rgba(227, 181, 89, 0.14);
-      --rose: #e6788c;
-      --rose-soft: rgba(230, 120, 140, 0.14);
-      --shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
+      --bg: #070507;
+      --surface: rgba(18, 12, 15, 0.86);
+      --surface-soft: rgba(255, 70, 90, 0.045);
+      --surface-hover: rgba(32, 16, 21, 0.94);
+      --border: rgba(255, 65, 85, 0.14);
+      --border-strong: rgba(255, 65, 85, 0.30);
+      --text: #f6f2f3;
+      --text-muted: #9e8a90;
+      --crimson: #ff2e4c;
+      --crimson-deep: #b31229;
+      --crimson-soft: rgba(255, 46, 76, 0.16);
+      --crimson-glow: rgba(255, 46, 76, 0.36);
+      --emerald: #38d996;
+      --emerald-soft: rgba(56, 217, 150, 0.15);
+      --amber: #f2a93b;
+      --amber-soft: rgba(242, 169, 59, 0.16);
+      --rose: #ff5c77;
+      --rose-soft: rgba(255, 92, 119, 0.16);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.56);
       --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
       --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
     }
 
@@ -47,43 +50,54 @@
       user-select: none;
     }
 
+    /* Чёрно-красный читаемый градиентный фон */
     .ambient-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
       background:
-        radial-gradient(circle at 16% 10%, rgba(124, 156, 255, 0.09), transparent 42%),
-        radial-gradient(circle at 86% 22%, rgba(79, 209, 165, 0.07), transparent 45%),
-        var(--bg);
+        radial-gradient(circle at 15% 8%, rgba(210, 22, 50, 0.22) 0%, rgba(120, 10, 26, 0.08) 34%, transparent 62%),
+        radial-gradient(circle at 88% 78%, rgba(175, 16, 40, 0.20) 0%, rgba(90, 8, 20, 0.06) 38%, transparent 66%),
+        linear-gradient(155deg, #060405 0%, #11070a 48%, #070406 100%);
+    }
+
+    .ambient-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 46, 76, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 46, 76, 0.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: radial-gradient(circle at 50% 45%, black 35%, transparent 85%);
     }
 
     .ambient-orb {
       position: absolute;
-      width: 200px;
-      height: 200px;
+      width: 240px;
+      height: 240px;
       border-radius: 50%;
-      filter: blur(54px);
-      opacity: 0.45;
-      animation: drift 16s var(--ease-smooth) infinite alternate;
+      filter: blur(66px);
+      opacity: 0.55;
+      animation: crimsonPulse 11s var(--ease-smooth) infinite alternate;
     }
 
     .ambient-orb.a {
-      top: -50px;
-      left: -40px;
-      background: rgba(124, 156, 255, 0.14);
+      top: -65px;
+      left: -45px;
+      background: rgba(255, 34, 66, 0.24);
     }
 
     .ambient-orb.b {
-      bottom: 80px;
-      right: -50px;
-      background: rgba(79, 209, 165, 0.11);
-      animation-delay: -6s;
+      bottom: 65px;
+      right: -55px;
+      background: rgba(185, 16, 42, 0.22);
+      animation-delay: -5.5s;
     }
 
-    @keyframes drift {
-      0% { transform: translate3d(0, 0, 0) scale(1); }
-      100% { transform: translate3d(14px, -12px, 0) scale(1.06); }
+    @keyframes crimsonPulse {
+      0% { transform: translate3d(0, 0, 0) scale(0.96); opacity: 0.42; }
+      100% { transform: translate3d(18px, -16px, 0) scale(1.1); opacity: 0.65; }
     }
 
     .app-shell {
@@ -91,10 +105,10 @@
       z-index: 1;
       max-width: 440px;
       margin: 0 auto;
-      padding: 12px 14px calc(86px + env(safe-area-inset-bottom, 0px));
+      padding: 12px 14px calc(92px + env(safe-area-inset-bottom, 0px));
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 11px;
     }
 
     .topbar {
@@ -102,53 +116,65 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 9px 12px;
+      padding: 10px 13px;
       border-radius: 18px;
       background: var(--surface);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(16px);
-      box-shadow: var(--shadow);
+      border: 1px solid var(--border-strong);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 90, 110, 0.12);
+      animation: slideDown 0.42s var(--ease-spring);
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-12px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .bal-label {
       font-size: 10px;
       font-weight: 700;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--text-muted);
     }
 
     .bal-val {
       font-family: 'Syne', 'Manrope', sans-serif;
-      font-size: 17px;
+      font-size: 18px;
       font-weight: 800;
       letter-spacing: -0.02em;
-      transition: transform 0.25s var(--ease-spring), color 0.22s var(--ease-smooth);
+      transition: transform 0.28s var(--ease-bounce), color 0.22s var(--ease-smooth), text-shadow 0.25s;
     }
 
     .bal-val.bump {
-      transform: scale(1.04);
-      color: var(--emerald);
+      transform: scale(1.07);
+      color: var(--crimson);
+      text-shadow: 0 0 16px var(--crimson-glow);
     }
 
     .mode-btn {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 11px;
+      gap: 7px;
+      padding: 7px 12px;
       border-radius: 999px;
       border: 1px solid var(--border-strong);
-      background: var(--surface-soft);
+      background: linear-gradient(135deg, rgba(255, 46, 76, 0.14), rgba(20, 10, 14, 0.85));
       color: var(--text);
       font-family: 'Manrope', sans-serif;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.2s var(--ease-spring), background 0.2s;
+      transition: transform 0.22s var(--ease-bounce), border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .mode-btn:hover {
+      border-color: var(--crimson);
+      box-shadow: 0 0 14px rgba(255, 46, 76, 0.22);
     }
 
     .mode-btn:active {
-      transform: scale(0.95);
+      transform: scale(0.93);
     }
 
     .mode-dot {
@@ -156,31 +182,33 @@
       height: 7px;
       border-radius: 50%;
       background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
     }
 
     .mode-btn[data-mode="real"] .mode-dot {
-      background: var(--amber);
+      background: var(--crimson);
+      box-shadow: 0 0 10px var(--crimson);
     }
 
     .view-panel {
       display: none;
       flex-direction: column;
-      gap: 10px;
+      gap: 11px;
       opacity: 0;
-      transform: translateY(10px) scale(0.99);
-      filter: blur(3px);
+      transform: translateY(14px) scale(0.985);
+      filter: blur(4px);
     }
 
     .view-panel.active {
       display: flex;
-      animation: panelIn 0.34s var(--ease-spring) forwards;
+      animation: panelIn 0.38s var(--ease-spring) forwards;
     }
 
     @keyframes panelIn {
       0% {
         opacity: 0;
-        transform: translateY(10px) scale(0.99);
-        filter: blur(3px);
+        transform: translateY(14px) scale(0.985);
+        filter: blur(4px);
       }
       100% {
         opacity: 1;
@@ -190,26 +218,33 @@
     }
 
     .card {
+      position: relative;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 13px;
-      backdrop-filter: blur(16px);
-      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 90, 110, 0.08);
+      transition: border-color 0.24s var(--ease-smooth), transform 0.28s var(--ease-spring);
+    }
+
+    .card:hover {
+      border-color: rgba(255, 65, 85, 0.24);
     }
 
     .profile-head {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 12px;
     }
 
     .avatar-ring {
-      width: 52px;
-      height: 52px;
+      width: 54px;
+      height: 54px;
       border-radius: 50%;
       padding: 2px;
-      background: linear-gradient(135deg, rgba(124, 156, 255, 0.65), rgba(79, 209, 165, 0.55));
+      background: linear-gradient(135deg, #ff2e4c, #690b19 65%, #ff6b81);
+      box-shadow: 0 0 18px rgba(255, 46, 76, 0.28);
       flex-shrink: 0;
     }
 
@@ -217,7 +252,7 @@
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      background: #141923;
+      background: #120b0e;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -255,8 +290,9 @@
       border-radius: 999px;
       font-size: 10px;
       font-weight: 700;
-      background: var(--accent-soft);
-      color: var(--accent);
+      background: var(--crimson-soft);
+      border: 1px solid rgba(255, 46, 76, 0.28);
+      color: #ff8295;
     }
 
     .mini-stats {
@@ -272,6 +308,13 @@
       background: var(--surface-soft);
       border: 1px solid var(--border);
       text-align: center;
+      transition: transform 0.24s var(--ease-bounce), border-color 0.2s, background 0.2s;
+    }
+
+    .mini-stat:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      background: rgba(255, 46, 76, 0.08);
     }
 
     .mini-stat-v {
@@ -284,7 +327,7 @@
       font-size: 10px;
       color: var(--text-muted);
       font-weight: 600;
-      margin-top: 1px;
+      margin-top: 2px;
     }
 
     .sec-head {
@@ -299,6 +342,7 @@
       font-family: 'Syne', 'Manrope', sans-serif;
       font-size: 14px;
       font-weight: 800;
+      letter-spacing: -0.01em;
     }
 
     .sec-meta {
@@ -310,17 +354,22 @@
       padding: 6px 12px;
       border-radius: 999px;
       border: 1px solid var(--border-strong);
-      background: var(--accent-soft);
+      background: var(--crimson-soft);
       color: var(--text);
       font-family: 'Manrope', sans-serif;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.2s var(--ease-spring), background 0.2s;
+      transition: transform 0.2s var(--ease-bounce), background 0.2s, box-shadow 0.2s;
+    }
+
+    .toggle-stats-btn:hover {
+      background: rgba(255, 46, 76, 0.26);
+      box-shadow: 0 0 12px rgba(255, 46, 76, 0.22);
     }
 
     .toggle-stats-btn:active {
-      transform: scale(0.95);
+      transform: scale(0.94);
     }
 
     .players-list {
@@ -362,7 +411,7 @@
     .player-rank {
       width: 18px;
       font-weight: 800;
-      color: var(--text-muted);
+      color: var(--crimson);
       font-size: 11px;
     }
 
@@ -388,7 +437,7 @@
     }
 
     .bet-pill {
-      padding: 6px 10px;
+      padding: 6px 11px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface-soft);
@@ -397,38 +446,45 @@
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.18s var(--ease-smooth);
+      transition: transform 0.2s var(--ease-bounce), border-color 0.18s, background 0.18s, color 0.18s;
+    }
+
+    .bet-pill:active {
+      transform: scale(0.92);
     }
 
     .bet-pill.active {
       color: var(--text);
-      background: var(--accent-soft);
-      border-color: rgba(124, 156, 255, 0.45);
+      background: linear-gradient(135deg, rgba(255, 46, 76, 0.28), rgba(179, 18, 41, 0.24));
+      border-color: var(--crimson);
+      box-shadow: 0 0 14px rgba(255, 46, 76, 0.22);
     }
 
     .bet-input {
       flex: 1;
       min-width: 84px;
-      padding: 6px 10px;
+      padding: 6px 11px;
       border-radius: 999px;
       border: 1px solid var(--border-strong);
-      background: rgba(10, 13, 19, 0.7);
+      background: rgba(8, 5, 7, 0.85);
       color: var(--text);
       font-family: 'Manrope', sans-serif;
       font-size: 12px;
       font-weight: 700;
       outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     .bet-input:focus {
-      border-color: var(--accent);
+      border-color: var(--crimson);
+      box-shadow: 0 0 12px rgba(255, 46, 76, 0.24);
     }
 
     .bet-scale-note {
-      margin-top: 7px;
-      padding: 6px 9px;
-      border-radius: 10px;
-      background: var(--surface-soft);
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 11px;
+      background: rgba(255, 46, 76, 0.06);
       border: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -438,7 +494,7 @@
     }
 
     .bet-scale-note strong {
-      color: var(--amber);
+      color: #ff7c90;
       font-weight: 800;
     }
 
@@ -459,27 +515,35 @@
       background: var(--surface);
       color: var(--text);
       cursor: pointer;
-      transition: transform 0.24s var(--ease-spring), border-color 0.2s, background 0.2s;
+      transition: transform 0.26s var(--ease-bounce), border-color 0.2s, background 0.2s, box-shadow 0.2s;
     }
 
     .g-tile:active {
-      transform: scale(0.95);
+      transform: scale(0.92);
     }
 
     .g-tile.active {
-      border-color: rgba(124, 156, 255, 0.5);
-      background: var(--surface-hover);
-      transform: translateY(-2px);
+      border-color: var(--crimson);
+      background: linear-gradient(160deg, rgba(255, 46, 76, 0.22), rgba(20, 11, 14, 0.94));
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(255, 46, 76, 0.20);
     }
 
     .g-icon {
       width: 34px;
       height: 34px;
       border-radius: 11px;
-      background: var(--surface-soft);
+      background: rgba(255, 46, 76, 0.08);
+      border: 1px solid rgba(255, 46, 76, 0.14);
       display: flex;
       align-items: center;
       justify-content: center;
+      transition: transform 0.28s var(--ease-bounce);
+    }
+
+    .g-tile.active .g-icon {
+      transform: scale(1.08);
+      background: rgba(255, 46, 76, 0.18);
     }
 
     .g-name {
@@ -491,7 +555,7 @@
     .stage {
       padding: 12px;
       border-radius: 16px;
-      background: rgba(10, 13, 19, 0.65);
+      background: rgba(9, 6, 8, 0.82);
       border: 1px solid var(--border);
     }
 
@@ -537,9 +601,9 @@
     }
 
     .coef-chip {
-      padding: 3px 7px;
+      padding: 3px 8px;
       border-radius: 8px;
-      background: var(--surface-soft);
+      background: rgba(255, 46, 76, 0.06);
       border: 1px solid var(--border);
       font-size: 10px;
       font-weight: 700;
@@ -547,7 +611,7 @@
     }
 
     .coef-chip strong {
-      color: var(--emerald);
+      color: #ff7c90;
     }
 
     /* Слоты */
@@ -555,20 +619,20 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 9px;
+      margin-bottom: 10px;
     }
 
     .reel {
-      height: 62px;
+      height: 64px;
       border-radius: 14px;
-      background: var(--surface-soft);
+      background: linear-gradient(180deg, rgba(255, 46, 76, 0.08), rgba(14, 9, 11, 0.9));
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      transition: transform 0.2s var(--ease-spring), border-color 0.2s;
+      gap: 3px;
+      transition: transform 0.24s var(--ease-bounce), border-color 0.2s, box-shadow 0.2s;
     }
 
     .reel-tag {
@@ -579,24 +643,35 @@
     }
 
     .reel.spin {
-      animation: reelBounce 0.15s linear infinite;
-      border-color: rgba(124, 156, 255, 0.45);
+      animation: reelSpinPulse 0.14s ease-in-out infinite alternate;
+      border-color: var(--crimson);
+      box-shadow: 0 0 14px rgba(255, 46, 76, 0.25);
     }
 
-    @keyframes reelBounce {
-      0% { transform: translateY(-2px); }
-      50% { transform: translateY(2px); }
-      100% { transform: translateY(-2px); }
+    .reel.landed {
+      animation: reelPop 0.32s var(--ease-bounce);
+      border-color: rgba(255, 92, 119, 0.55);
+    }
+
+    @keyframes reelSpinPulse {
+      0% { transform: translateY(-3px) scale(0.97); }
+      100% { transform: translateY(3px) scale(1.02); }
+    }
+
+    @keyframes reelPop {
+      0% { transform: scale(0.9); }
+      60% { transform: scale(1.06); }
+      100% { transform: scale(1); }
     }
 
     /* 3D-куб */
     .cube-arena {
-      height: 104px;
+      height: 106px;
       display: flex;
       align-items: center;
       justify-content: center;
-      perspective: 420px;
-      margin-bottom: 8px;
+      perspective: 440px;
+      margin-bottom: 9px;
     }
 
     .cube-3d {
@@ -605,26 +680,26 @@
       height: 62px;
       transform-style: preserve-3d;
       transform: rotateX(-20deg) rotateY(24deg);
-      transition: transform 0.68s var(--ease-spring);
+      transition: transform 0.72s var(--ease-spring);
     }
 
     .cube-3d.rolling {
-      animation: cubeSpin3D 0.62s linear infinite;
+      animation: cubeSpin3D 0.56s linear infinite;
     }
 
     @keyframes cubeSpin3D {
-      0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
-      50% { transform: rotateX(210deg) rotateY(190deg) rotateZ(90deg); }
-      100% { transform: rotateX(360deg) rotateY(360deg) rotateZ(180deg); }
+      0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1.06); }
+      50% { transform: rotateX(210deg) rotateY(190deg) rotateZ(90deg) scale(0.96); }
+      100% { transform: rotateX(360deg) rotateY(360deg) rotateZ(180deg) scale(1.06); }
     }
 
     .cube-face {
       position: absolute;
       inset: 0;
       border-radius: 14px;
-      background: linear-gradient(145deg, rgba(34, 42, 58, 0.95), rgba(18, 22, 32, 0.96));
-      border: 1px solid rgba(124, 156, 255, 0.34);
-      box-shadow: inset 0 0 14px rgba(255, 255, 255, 0.04);
+      background: linear-gradient(145deg, #241218, #11080c);
+      border: 1px solid rgba(255, 46, 76, 0.45);
+      box-shadow: inset 0 0 16px rgba(255, 46, 76, 0.12);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(3, 1fr);
@@ -642,7 +717,8 @@
     }
 
     .pip.accent {
-      background: var(--emerald);
+      background: var(--crimson);
+      box-shadow: 0 0 8px var(--crimson);
     }
 
     .face-1 { transform: translateZ(31px); }
@@ -657,7 +733,7 @@
       display: grid;
       gap: 6px;
       margin-bottom: 9px;
-      perspective: 500px;
+      perspective: 520px;
     }
 
     .m-tile {
@@ -665,10 +741,14 @@
       aspect-ratio: 1 / 1;
       min-height: 34px;
       transform-style: preserve-3d;
-      transition: transform 0.48s var(--ease-spring);
+      transition: transform 0.46s var(--ease-bounce);
       cursor: pointer;
       border: none;
       background: transparent;
+    }
+
+    .m-tile:active {
+      transform: scale(0.92);
     }
 
     .m-tile.flipped {
@@ -689,7 +769,7 @@
     }
 
     .m-front {
-      background: var(--surface-soft);
+      background: linear-gradient(145deg, rgba(255, 46, 76, 0.08), rgba(16, 10, 13, 0.92));
       color: var(--text-muted);
     }
 
@@ -699,77 +779,129 @@
 
     .m-back.safe {
       background: var(--emerald-soft);
-      border-color: rgba(79, 209, 165, 0.45);
+      border-color: rgba(56, 217, 150, 0.5);
       color: var(--emerald);
+      box-shadow: inset 0 0 12px rgba(56, 217, 150, 0.16);
     }
 
     .m-back.mine {
-      background: var(--rose-soft);
-      border-color: rgba(230, 120, 140, 0.5);
-      color: var(--rose);
+      background: var(--crimson-soft);
+      border-color: var(--crimson);
+      color: var(--crimson);
+      box-shadow: inset 0 0 14px rgba(255, 46, 76, 0.25);
     }
 
     .m-back.free {
-      background: rgba(124, 156, 255, 0.12);
-      border-color: rgba(124, 156, 255, 0.32);
-      color: var(--accent);
+      background: rgba(255, 46, 76, 0.08);
+      border-color: rgba(255, 46, 76, 0.26);
+      color: #ff8295;
     }
 
-    /* Дартс */
+    /* Дартс (переработанная траектория броска) */
     .dartboard-wrap {
       position: relative;
-      width: 152px;
-      height: 152px;
-      margin: 2px auto 9px;
+      width: 164px;
+      height: 164px;
+      margin: 2px auto 10px;
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: visible;
     }
 
     .dartboard-svg {
       width: 100%;
       height: 100%;
       display: block;
+      filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.55));
     }
 
-    .dart-straight {
+    .dartboard-wrap.shake {
+      animation: boardImpact 0.28s var(--ease-bounce);
+    }
+
+    @keyframes boardImpact {
+      0% { transform: scale(1); }
+      35% { transform: scale(0.96); }
+      70% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+
+    .dart-impact-ring {
       position: absolute;
-      width: 34px;
-      height: 34px;
-      left: 50%;
-      top: 50%;
-      transform: translate(0px, -68px) scale(0.78);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--crimson);
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.2);
+    }
+
+    .dart-impact-ring.pulse {
+      animation: impactWave 0.45s var(--ease-spring) forwards;
+    }
+
+    @keyframes impactWave {
+      0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.25); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.85); }
+    }
+
+    .dart-projectile {
+      position: absolute;
+      width: 38px;
+      height: 38px;
+      left: 0;
+      top: 0;
       opacity: 0;
       pointer-events: none;
-      transition: transform 0.38s var(--ease-spring), opacity 0.16s var(--ease-smooth);
-      filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.55));
+      transform-origin: 19px 6px;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.65));
+      will-change: transform, opacity;
     }
 
-    .dart-straight.hit {
+    .dart-projectile.stuck {
       opacity: 1;
+      animation: dartWobble 0.34s var(--ease-bounce);
+    }
+
+    @keyframes dartWobble {
+      0% { transform: translate(var(--dx), var(--dy)) rotate(var(--ang)) scale(1.08); }
+      45% { transform: translate(var(--dx), var(--dy)) rotate(calc(var(--ang) - 6deg)) scale(0.98); }
+      75% { transform: translate(var(--dx), var(--dy)) rotate(calc(var(--ang) + 3deg)) scale(1); }
+      100% { transform: translate(var(--dx), var(--dy)) rotate(var(--ang)) scale(1); }
     }
 
     .btn-primary {
+      position: relative;
+      overflow: hidden;
       width: 100%;
-      padding: 10px 12px;
+      padding: 11px 13px;
       border-radius: 14px;
-      border: 1px solid rgba(124, 156, 255, 0.4);
-      background: linear-gradient(135deg, rgba(124, 156, 255, 0.24), rgba(79, 209, 165, 0.16));
-      color: var(--text);
+      border: 1px solid rgba(255, 70, 92, 0.55);
+      background: linear-gradient(135deg, #d91c38 0%, #8f0e22 100%);
+      color: #fff;
       font-family: 'Syne', 'Manrope', sans-serif;
       font-size: 12px;
       font-weight: 800;
+      letter-spacing: 0.01em;
       cursor: pointer;
-      transition: transform 0.2s var(--ease-spring);
+      box-shadow: 0 6px 20px rgba(217, 28, 56, 0.32);
+      transition: transform 0.22s var(--ease-bounce), box-shadow 0.22s, filter 0.2s;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 8px 24px rgba(255, 46, 76, 0.44);
     }
 
     .btn-primary:active {
-      transform: scale(0.97);
+      transform: scale(0.96);
     }
 
     .result-line {
-      margin-top: 8px;
-      padding: 8px 10px;
+      margin-top: 9px;
+      padding: 8px 11px;
       border-radius: 12px;
       background: var(--surface-soft);
       border: 1px solid var(--border);
@@ -780,18 +912,27 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      transition: transform 0.24s var(--ease-bounce), background 0.2s, border-color 0.2s;
     }
 
     .result-line.win {
       color: var(--emerald);
       background: var(--emerald-soft);
-      border-color: rgba(79, 209, 165, 0.34);
+      border-color: rgba(56, 217, 150, 0.4);
+      animation: resultPop 0.32s var(--ease-bounce);
     }
 
     .result-line.lose {
       color: var(--rose);
       background: var(--rose-soft);
-      border-color: rgba(230, 120, 140, 0.34);
+      border-color: rgba(255, 92, 119, 0.42);
+      animation: resultPop 0.32s var(--ease-bounce);
+    }
+
+    @keyframes resultPop {
+      0% { transform: scale(0.96); }
+      60% { transform: scale(1.02); }
+      100% { transform: scale(1); }
     }
 
     .nft-clean-stage {
@@ -802,20 +943,21 @@
     }
 
     .plush-hero-model {
-      width: 138px;
-      height: 138px;
+      width: 140px;
+      height: 140px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 28%, rgba(79, 209, 165, 0.18), rgba(20, 25, 35, 0.9));
-      border: 1px solid rgba(79, 209, 165, 0.24);
+      background: radial-gradient(circle at 35% 28%, rgba(255, 46, 76, 0.24), rgba(16, 9, 12, 0.94));
+      border: 1px solid rgba(255, 46, 76, 0.38);
+      box-shadow: 0 0 28px rgba(255, 46, 76, 0.2);
       display: flex;
       align-items: center;
       justify-content: center;
-      animation: gentlePepe 3.8s var(--ease-smooth) infinite alternate;
+      animation: gentlePepe 3.4s var(--ease-smooth) infinite alternate;
     }
 
     @keyframes gentlePepe {
-      0% { transform: translateY(0) rotate(-2deg); }
-      100% { transform: translateY(-5px) rotate(2deg); }
+      0% { transform: translateY(0) rotate(-3deg) scale(0.98); }
+      100% { transform: translateY(-6px) rotate(3deg) scale(1.03); }
     }
 
     .adm-grid {
@@ -835,16 +977,16 @@
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.18s var(--ease-spring), background 0.18s;
+      transition: transform 0.2s var(--ease-bounce), background 0.18s, border-color 0.18s;
     }
 
     .adm-btn:active {
-      transform: scale(0.96);
+      transform: scale(0.95);
     }
 
     .adm-btn.accent {
-      background: var(--accent-soft);
-      border-color: rgba(124, 156, 255, 0.4);
+      background: var(--crimson-soft);
+      border-color: rgba(255, 46, 76, 0.42);
     }
 
     .dock {
@@ -858,10 +1000,10 @@
       gap: 14px;
       padding: 8px 16px;
       border-radius: 999px;
-      background: rgba(16, 20, 29, 0.88);
+      background: rgba(14, 9, 11, 0.92);
       border: 1px solid var(--border-strong);
-      backdrop-filter: blur(20px);
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(22px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 24px rgba(255, 46, 76, 0.14);
     }
 
     .round-btn {
@@ -875,18 +1017,19 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: transform 0.28s var(--ease-spring), background 0.22s, color 0.22s, border-color 0.22s;
+      transition: transform 0.28s var(--ease-bounce), background 0.22s, color 0.22s, border-color 0.22s, box-shadow 0.22s;
     }
 
     .round-btn:active {
-      transform: scale(0.92);
+      transform: scale(0.9);
     }
 
     .round-btn.active {
       color: var(--text);
-      background: linear-gradient(145deg, rgba(124, 156, 255, 0.26), rgba(79, 209, 165, 0.18));
-      border-color: rgba(124, 156, 255, 0.52);
-      transform: translateY(-3px) scale(1.05);
+      background: linear-gradient(145deg, rgba(255, 46, 76, 0.34), rgba(140, 14, 34, 0.28));
+      border-color: var(--crimson);
+      box-shadow: 0 6px 18px rgba(255, 46, 76, 0.32);
+      transform: translateY(-4px) scale(1.06);
     }
 
     .round-avatar {
@@ -911,16 +1054,17 @@
       left: 50%;
       transform: translateX(-50%) translateY(-16px);
       z-index: 40;
-      padding: 8px 14px;
+      padding: 8px 15px;
       border-radius: 999px;
-      background: rgba(20, 25, 36, 0.95);
-      border: 1px solid var(--border-strong);
+      background: rgba(22, 11, 15, 0.96);
+      border: 1px solid var(--crimson);
+      box-shadow: 0 8px 22px rgba(255, 46, 76, 0.26);
       color: var(--text);
       font-size: 11px;
       font-weight: 700;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s, transform 0.26s var(--ease-spring);
+      transition: opacity 0.2s, transform 0.28s var(--ease-bounce);
       white-space: nowrap;
     }
 
@@ -932,6 +1076,7 @@
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-grid"></div>
     <div class="ambient-orb a"></div>
     <div class="ambient-orb b"></div>
   </div>
@@ -954,14 +1099,14 @@
       </symbol>
 
       <symbol id="ic-plush-pepe" viewBox="0 0 64 64" fill="none">
-        <path d="M16 20C13.5 14 18 10 23 14C27 12.2 37 12.2 41 14C46 10 50.5 14 48 20" fill="#4fd1a5" fill-opacity="0.28" stroke="#68d9b2" stroke-width="2.2" stroke-linecap="round" />
-        <ellipse cx="32" cy="36" rx="18.5" ry="15.5" fill="#4fd1a5" fill-opacity="0.22" stroke="#68d9b2" stroke-width="2.2" />
-        <circle cx="25.5" cy="29.5" r="5.5" fill="#eef1f6" fill-opacity="0.92" />
-        <circle cx="38.5" cy="29.5" r="5.5" fill="#eef1f6" fill-opacity="0.92" />
-        <circle cx="26.2" cy="29.5" r="2.3" fill="#131720" />
-        <circle cx="37.8" cy="29.5" r="2.3" fill="#131720" />
-        <path d="M23.5 40.5C27.5 44 36.5 44 40.5 40.5" stroke="#eef1f6" stroke-width="2.5" stroke-linecap="round" />
-        <path d="M17.5 47C22 51 42 51 46.5 47" stroke="#68d9b2" stroke-width="1.8" stroke-dasharray="3 3" stroke-linecap="round" />
+        <path d="M16 20C13.5 14 18 10 23 14C27 12.2 37 12.2 41 14C46 10 50.5 14 48 20" fill="#ff2e4c" fill-opacity="0.28" stroke="#ff6b81" stroke-width="2.2" stroke-linecap="round" />
+        <ellipse cx="32" cy="36" rx="18.5" ry="15.5" fill="#ff2e4c" fill-opacity="0.22" stroke="#ff6b81" stroke-width="2.2" />
+        <circle cx="25.5" cy="29.5" r="5.5" fill="#f6f2f3" fill-opacity="0.94" />
+        <circle cx="38.5" cy="29.5" r="5.5" fill="#f6f2f3" fill-opacity="0.94" />
+        <circle cx="26.2" cy="29.5" r="2.3" fill="#12080b" />
+        <circle cx="37.8" cy="29.5" r="2.3" fill="#12080b" />
+        <path d="M23.5 40.5C27.5 44 36.5 44 40.5 40.5" stroke="#f6f2f3" stroke-width="2.5" stroke-linecap="round" />
+        <path d="M17.5 47C22 51 42 51 46.5 47" stroke="#ff6b81" stroke-width="1.8" stroke-dasharray="3 3" stroke-linecap="round" />
       </symbol>
 
       <symbol id="ic-admin" viewBox="0 0 24 24" fill="none">
@@ -970,35 +1115,37 @@
       </symbol>
 
       <symbol id="ic-slots" viewBox="0 0 24 24" fill="none">
-        <rect x="3.5" y="5" width="17" height="14" rx="3.2" stroke="#7c9cff" stroke-width="1.7" />
-        <path d="M9 5V19M15 5V19" stroke="#7c9cff" stroke-width="1.5" />
+        <rect x="3.5" y="5" width="17" height="14" rx="3.2" stroke="#ff4763" stroke-width="1.7" />
+        <path d="M9 5V19M15 5V19" stroke="#ff4763" stroke-width="1.5" />
       </symbol>
 
       <symbol id="ic-dice" viewBox="0 0 24 24" fill="none">
-        <rect x="4" y="4" width="16" height="16" rx="4" stroke="#4fd1a5" stroke-width="1.7" />
-        <circle cx="9" cy="9" r="1.3" fill="#4fd1a5" />
-        <circle cx="15" cy="9" r="1.3" fill="#4fd1a5" />
-        <circle cx="12" cy="12" r="1.3" fill="#eef1f6" />
-        <circle cx="9" cy="15" r="1.3" fill="#4fd1a5" />
-        <circle cx="15" cy="15" r="1.3" fill="#4fd1a5" />
+        <rect x="4" y="4" width="16" height="16" rx="4" stroke="#38d996" stroke-width="1.7" />
+        <circle cx="9" cy="9" r="1.3" fill="#38d996" />
+        <circle cx="15" cy="9" r="1.3" fill="#38d996" />
+        <circle cx="12" cy="12" r="1.3" fill="#f6f2f3" />
+        <circle cx="9" cy="15" r="1.3" fill="#38d996" />
+        <circle cx="15" cy="15" r="1.3" fill="#38d996" />
       </symbol>
 
       <symbol id="ic-mines" viewBox="0 0 24 24" fill="none">
-        <circle cx="12" cy="12.5" r="5" stroke="#e3b559" stroke-width="1.7" fill="#e3b559" fill-opacity="0.15" />
-        <path d="M12 4.5V7M12 18V20.5M4 12.5H6.5M17.5 12.5H20" stroke="#e3b559" stroke-width="1.5" stroke-linecap="round" />
+        <circle cx="12" cy="12.5" r="5" stroke="#f2a93b" stroke-width="1.7" fill="#f2a93b" fill-opacity="0.16" />
+        <path d="M12 4.5V7M12 18V20.5M4 12.5H6.5M17.5 12.5H20" stroke="#f2a93b" stroke-width="1.5" stroke-linecap="round" />
       </symbol>
 
       <symbol id="ic-darts" viewBox="0 0 24 24" fill="none">
-        <circle cx="11" cy="13" r="7" stroke="#e6788c" stroke-width="1.6" />
-        <circle cx="11" cy="13" r="3.6" stroke="#e6788c" stroke-width="1.5" />
-        <circle cx="11" cy="13" r="1.4" fill="#e6788c" />
-        <path d="M12 12L20 4" stroke="#eef1f6" stroke-width="1.7" stroke-linecap="round" />
+        <circle cx="11" cy="13" r="7" stroke="#ff2e4c" stroke-width="1.6" />
+        <circle cx="11" cy="13" r="3.6" stroke="#ff2e4c" stroke-width="1.5" />
+        <circle cx="11" cy="13" r="1.4" fill="#ff2e4c" />
+        <path d="M12 12L20 4" stroke="#f6f2f3" stroke-width="1.7" stroke-linecap="round" />
       </symbol>
 
-      <symbol id="ic-straight-arrow" viewBox="0 0 36 36" fill="none">
-        <line x1="18" y1="32" x2="18" y2="8" stroke="#eef1f6" stroke-width="2.4" stroke-linecap="round" />
-        <path d="M14 12L18 4L22 12H14Z" fill="#e6788c" />
-        <path d="M13 32L18 27L23 32" stroke="#7c9cff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <!-- Остриё стрелы строго в точке (19, 6) для точного совпадения с координатой попадания -->
+      <symbol id="ic-dart-arrow" viewBox="0 0 38 38" fill="none">
+        <line x1="19" y1="34" x2="19" y2="9" stroke="#f6f2f3" stroke-width="2.4" stroke-linecap="round" />
+        <path d="M15.2 12.5L19 4.5L22.8 12.5H15.2Z" fill="#ff2e4c" />
+        <path d="M13.5 34.5L19 28.5L24.5 34.5" stroke="#ff7c90" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M15 30.5L19 26L23 30.5" stroke="#ff2e4c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
       </symbol>
     </defs>
   </svg>
@@ -1101,8 +1248,8 @@
           />
         </div>
         <div class="bet-scale-note">
-          <span>Множитель ставки (анти-джекпот)</span>
-          <strong id="betScaleBadge">100% от кэфа</strong>
+          <span>Мощность кэфа от ставки</span>
+          <strong id="betScaleBadge">100% надбавки · лимит +85 000</strong>
         </div>
       </div>
 
@@ -1211,40 +1358,74 @@
 
     const MIN_BET = 50;
     const MAX_BET = 1000000;
-    const MAX_PROFIT_CAP = 25000;
+    const MAX_PROFIT_CAP = 85000;
     const SQUARE_SIZES = [9, 16, 25];
     const MIN_MINES_COUNT = 2;
     const SESSION_START = Date.now();
 
-    // Базовые коэффициенты для минимальной ставки 50 (при росте ставки надбавка сжимается логарифмически)
+    // Повышенные базовые коэффициенты для ставки 50
     const SLOT_SYMBOLS = [
-      { id: "slots", label: "Слот", icon: "#ic-slots", basePair: 1.12, baseTriple: 1.70 },
-      { id: "dice", label: "Куб", icon: "#ic-dice", basePair: 1.22, baseTriple: 1.90 },
-      { id: "mines", label: "Мина", icon: "#ic-mines", basePair: 1.35, baseTriple: 2.15 },
-      { id: "darts", label: "Дартс", icon: "#ic-darts", basePair: 1.48, baseTriple: 2.45 }
+      { id: "slots", label: "Слот", icon: "#ic-slots", basePair: 1.45, baseTriple: 2.65 },
+      { id: "dice", label: "Куб", icon: "#ic-dice", basePair: 1.65, baseTriple: 3.10 },
+      { id: "mines", label: "Мина", icon: "#ic-mines", basePair: 1.90, baseTriple: 3.65 },
+      { id: "darts", label: "Дартс", icon: "#ic-darts", basePair: 2.20, baseTriple: 4.30 }
     ];
 
     const BASE_DICE_PIPS_MULT = {
-      3: 1.18,
-      4: 1.34,
-      5: 1.54,
-      6: 1.80
+      3: 1.48,
+      4: 1.85,
+      5: 2.35,
+      6: 3.10
     };
 
+    // Безопасный криптографический генератор случайных чисел
+    function secureRandom() {
+      if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+        const arr = new Uint32Array(1);
+        window.crypto.getRandomValues(arr);
+        return arr[0] / 4294967296;
+      }
+      return Math.random();
+    }
+
+    function secureRandInt(maxExclusive) {
+      return Math.floor(secureRandom() * maxExclusive);
+    }
+
+    // Экранирование HTML для защиты от XSS
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // Проверка безопасности URL аватарки (защита от javascript: / data: XSS)
+    function sanitizeAvatarUrl(rawUrl) {
+      if (typeof rawUrl !== "string" || !rawUrl.trim()) return "";
+      try {
+        const parsed = new URL(rawUrl, window.location.origin);
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+          return parsed.href;
+        }
+      } catch (e) {}
+      return "";
+    }
+
     /**
-     * Математический расчёт коэффициента от размера ставки (анти-миллионер):
-     * 1. Логарифмическое затухание бонусной надбавки (baseMult - 1):
-     *    при ставке 50 -> scale = 1.00 (100% от бонуса)
-     *    при росте ставки бонусная часть плавно сжимается по формуле 1 / (1 + 0.42 * ln(bet / 50))
-     *    с нижним порогом 0.22 (22% от бонуса), чтобы крупная ставка оставалась в плюсе,
-     *    но не раздувала баланс до миллионов.
-     * 2. Жёсткий потолок чистой прибыли за раунд (MAX_PROFIT_CAP = 25 000).
+     * Обновлённый математический расчёт коэффициента (выше, но без разгона до миллионов):
+     * - При ставке 50 действует 100% повышенной надбавки (например, до ×4.30 в слотах и ×3.85 в дартсе)
+     * - При увеличении ставки бонусная надбавка плавно сжимается по формуле 1 / (1 + 0.30 * ln(bet / 50))
+     *   с нижним порогом 0.34 (минимум 34% от повышенного бонуса сохраняется даже на крупных ставках)
+     * - Потолок чистой прибыли за раунд: MAX_PROFIT_CAP = 85 000
      */
     function getBetDampingFactor(betAmount) {
       const safeBet = Math.max(MIN_BET, Number(betAmount) || MIN_BET);
       const ratio = safeBet / MIN_BET;
-      const factor = 1 / (1 + 0.42 * Math.log(ratio));
-      return Math.max(0.22, Math.min(1, factor));
+      const factor = 1 / (1 + 0.30 * Math.log(ratio));
+      return Math.max(0.34, Math.min(1, factor));
     }
 
     function effectiveMult(baseMult, betAmount = state.bet) {
@@ -1256,7 +1437,7 @@
 
       const maxAllowedMult = 1 + MAX_PROFIT_CAP / safeBet;
       finalMult = Math.min(finalMult, maxAllowedMult);
-      return Number(Math.max(1.03, finalMult).toFixed(2));
+      return Number(Math.max(1.08, finalMult).toFixed(2));
     }
 
     function calcCappedPayout(stake, mult) {
@@ -1274,14 +1455,14 @@
 
     function parsePlayersFromQuery() {
       const raw = params.get("players");
-      if (!raw) return [];
+      if (!raw || raw.length > 16384) return [];
       try {
         const parsed = JSON.parse(raw);
         if (!Array.isArray(parsed)) return [];
-        return parsed.map((p) => ({
-          user_id: p.user_id || p.id || "",
-          custom_nick: typeof p.custom_nick === "string" ? p.custom_nick.trim() : "",
-          real_balance: Number(p.real_balance ?? p.balance ?? 0) || 0
+        return parsed.slice(0, 100).map((p) => ({
+          user_id: String(p.user_id || p.id || "").slice(0, 32),
+          custom_nick: typeof p.custom_nick === "string" ? p.custom_nick.trim().slice(0, 48) : "",
+          real_balance: Math.max(0, Math.min(100000000, Number(p.real_balance ?? p.balance ?? 0) || 0))
         }));
       } catch (e) {
         return [];
@@ -1294,8 +1475,8 @@
     const state = {
       view: "profile",
       mode: params.get("mode") === "real" ? "real" : "demo",
-      demo: Math.max(0, parseInt(params.get("demo") || params.get("balance") || "1000", 10) || 1000),
-      real: Math.max(0, parseInt(params.get("real") || "0", 10) || 0),
+      demo: Math.max(0, Math.min(10000000, parseInt(params.get("demo") || params.get("balance") || "1000", 10) || 1000)),
+      real: Math.max(0, Math.min(10000000, parseInt(params.get("real") || "0", 10) || 0)),
       bet: Math.max(MIN_BET, Math.min(MAX_BET, parseInt(params.get("bet") || "50", 10) || 50)),
       bestWin: Math.max(0, parseInt(params.get("best_win") || "0", 10) || 0),
       maxWithdraw: Math.max(0, parseInt(params.get("max_withdraw") || "0", 10) || 0),
@@ -1343,12 +1524,12 @@
     }
 
     function syncCurrentPlayerInList() {
-      const nick = (params.get("nick") || "").trim();
+      const nick = (params.get("nick") || "").trim().slice(0, 48);
       const idVal = uidNum || params.get("uid") || "";
       if (!idVal && !nick) return;
       const idx = state.players.findIndex((p) => String(p.user_id) === String(idVal));
       const entry = {
-        user_id: idVal,
+        user_id: String(idVal).slice(0, 32),
         custom_nick: nick,
         real_balance: state.real
       };
@@ -1373,7 +1554,7 @@
       try {
         tg.sendData(JSON.stringify({
           ...payload,
-          event_id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
+          event_id: `${Date.now()}_${Math.floor(secureRandom() * 100000)}`
         }));
       } catch (e) {}
     }
@@ -1400,9 +1581,21 @@
     }
 
     function renderAvatar() {
-      if (!tgUser.photo_url) return;
-      document.getElementById("profileAvatar").innerHTML = `<img src="${tgUser.photo_url}" alt="Аватар" />`;
-      document.getElementById("dockAvatar").innerHTML = `<img src="${tgUser.photo_url}" alt="Аватар" />`;
+      const safeUrl = sanitizeAvatarUrl(tgUser.photo_url);
+      if (!safeUrl) return;
+      const img1 = document.createElement("img");
+      img1.src = safeUrl;
+      img1.alt = "Аватар";
+      const pAvatar = document.getElementById("profileAvatar");
+      pAvatar.innerHTML = "";
+      pAvatar.appendChild(img1);
+
+      const img2 = document.createElement("img");
+      img2.src = safeUrl;
+      img2.alt = "Аватар";
+      const dAvatar = document.getElementById("dockAvatar");
+      dAvatar.innerHTML = "";
+      dAvatar.appendChild(img2);
     }
 
     function togglePlayersStats() {
@@ -1426,12 +1619,12 @@
       const sorted = [...state.players].sort((a, b) => b.real_balance - a.real_balance);
       meta.textContent = `Записей: ${sorted.length}`;
       list.innerHTML = sorted.map((p, idx) => {
-        const displayName = p.custom_nick ? p.custom_nick : `#${maskHalfId(p.user_id)}`;
+        const rawDisplay = p.custom_nick ? p.custom_nick : `#${maskHalfId(p.user_id)}`;
         return `
           <div class="player-row">
             <div class="player-left">
               <span class="player-rank">${idx + 1}.</span>
-              <span class="player-nick">${displayName}</span>
+              <span class="player-nick">${escapeHtml(rawDisplay)}</span>
             </div>
             <span class="player-bal">${fmt(p.real_balance)}</span>
           </div>
@@ -1451,7 +1644,7 @@
       document.getElementById("modeText").textContent = isReal ? "Реал" : "Демо";
       document.getElementById("modeSwitch").dataset.mode = state.mode;
 
-      const customNick = (params.get("nick") || "").trim();
+      const customNick = (params.get("nick") || "").trim().slice(0, 48);
       const name = customNick || [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") || "Игрок";
       document.getElementById("profileTitle").textContent = name;
       document.getElementById("profileSub").textContent = tgUser.username ? `@${tgUser.username}` : "Профиль";
@@ -1497,6 +1690,7 @@
     }
 
     function chooseGame(gameName) {
+      if (state.busy) return;
       state.game = gameName;
       state.minesActive = false;
       state.minesRevealed = false;
@@ -1534,22 +1728,23 @@
     function calcMinesMult(totalCells, minesCount, safeSteps, betAmount = state.bet) {
       if (safeSteps <= 0) return 1.0;
       const density = minesCount / totalCells;
-      const stepFactor = 1.08 + density * 0.65;
+      const stepFactor = 1.15 + density * 0.85;
       const rawBase = Math.pow(stepFactor, safeSteps);
       return effectiveMult(rawBase, betAmount);
     }
 
+    // Повышенные базовые коэффициенты в дартсе и честные радиусы мишени
     function evaluateDartsRing(dist, betAmount = state.bet) {
-      if (dist <= 12) {
-        return { hit: true, mult: effectiveMult(2.25, betAmount), ringName: "Центр" };
+      if (dist <= 13) {
+        return { hit: true, mult: effectiveMult(3.85, betAmount), ringName: "Яблочко" };
       }
-      if (dist <= 28) {
-        return { hit: true, mult: effectiveMult(1.62, betAmount), ringName: "Внутреннее кольцо" };
+      if (dist <= 31) {
+        return { hit: true, mult: effectiveMult(2.35, betAmount), ringName: "Внутреннее кольцо" };
       }
-      if (dist <= 46) {
-        return { hit: true, mult: effectiveMult(1.22, betAmount), ringName: "Среднее кольцо" };
+      if (dist <= 51) {
+        return { hit: true, mult: effectiveMult(1.55, betAmount), ringName: "Внешнее кольцо" };
       }
-      return { hit: false, mult: 0, ringName: "Мимо колец" };
+      return { hit: false, mult: 0, ringName: "Молоко (мимо)" };
     }
 
     function evaluateSlotsOutcome(indices, betAmount = state.bet) {
@@ -1563,7 +1758,7 @@
           return {
             type: "triple",
             sym: SLOT_SYMBOLS[i],
-            mult: Math.max(tripleM, Number((pairM + 0.05).toFixed(2)))
+            mult: Math.max(tripleM, Number((pairM + 0.15).toFixed(2)))
           };
         }
       }
@@ -1586,10 +1781,10 @@
 
       if (state.game === "slots") {
         title.textContent = "Слоты";
-        meta.textContent = `Ставка ${fmt(state.bet)} · расчёт кэфа`;
+        meta.textContent = `Ставка ${fmt(state.bet)}`;
         const chips = SLOT_SYMBOLS.map((s) => {
           const pM = effectiveMult(s.basePair, state.bet);
-          const tM = Math.max(effectiveMult(s.baseTriple, state.bet), Number((pM + 0.05).toFixed(2)));
+          const tM = Math.max(effectiveMult(s.baseTriple, state.bet), Number((pM + 0.15).toFixed(2)));
           return `<span class="coef-chip">${s.label}: 2×<strong>${pM.toFixed(2)}</strong> / 3×<strong>${tM.toFixed(2)}</strong></span>`;
         }).join("");
         stage.innerHTML = `
@@ -1684,26 +1879,27 @@
           </button>
         `;
       } else if (state.game === "darts") {
-        const dMid = effectiveMult(1.22, state.bet);
-        const dIn = effectiveMult(1.62, state.bet);
-        const dBull = effectiveMult(2.25, state.bet);
+        const dMid = effectiveMult(1.55, state.bet);
+        const dIn = effectiveMult(2.35, state.bet);
+        const dBull = effectiveMult(3.85, state.bet);
         title.textContent = "Дартс";
         meta.textContent = `Кольца: ×${dMid.toFixed(2)} · ×${dIn.toFixed(2)} · ×${dBull.toFixed(2)}`;
         stage.innerHTML = `
           <div class="coef-strip">
-            <span class="coef-chip">Среднее: <strong>×${dMid.toFixed(2)}</strong></span>
+            <span class="coef-chip">Внешнее: <strong>×${dMid.toFixed(2)}</strong></span>
             <span class="coef-chip">Внутреннее: <strong>×${dIn.toFixed(2)}</strong></span>
-            <span class="coef-chip">Центр: <strong>×${dBull.toFixed(2)}</strong></span>
+            <span class="coef-chip">Яблочко: <strong>×${dBull.toFixed(2)}</strong></span>
           </div>
-          <div class="dartboard-wrap">
-            <svg class="dartboard-svg" viewBox="0 0 140 140" fill="none">
-              <circle cx="70" cy="70" r="64" fill="#171d29" stroke="rgba(255,255,255,0.16)" stroke-width="2" />
-              <circle cx="70" cy="70" r="46" fill="rgba(124,156,255,0.14)" stroke="rgba(124,156,255,0.38)" stroke-width="1.6" />
-              <circle cx="70" cy="70" r="28" fill="rgba(79,209,165,0.18)" stroke="#4fd1a5" stroke-width="1.8" />
-              <circle cx="70" cy="70" r="12" fill="rgba(230,120,140,0.28)" stroke="#e6788c" stroke-width="1.6" />
+          <div class="dartboard-wrap" id="dartboardWrap">
+            <svg class="dartboard-svg" viewBox="0 0 164 164" fill="none">
+              <circle cx="82" cy="82" r="76" fill="#130a0d" stroke="rgba(255,46,76,0.34)" stroke-width="2" />
+              <circle cx="82" cy="82" r="51" fill="rgba(255,46,76,0.10)" stroke="rgba(255,124,144,0.42)" stroke-width="1.6" />
+              <circle cx="82" cy="82" r="31" fill="rgba(56,217,150,0.15)" stroke="#38d996" stroke-width="1.8" />
+              <circle cx="82" cy="82" r="13" fill="rgba(255,46,76,0.34)" stroke="#ff2e4c" stroke-width="2" />
             </svg>
-            <div class="dart-straight" id="dartArrow">
-              <svg width="34" height="34"><use href="#ic-straight-arrow"></use></svg>
+            <div class="dart-impact-ring" id="dartImpactRing"></div>
+            <div class="dart-projectile" id="dartArrow">
+              <svg width="38" height="38"><use href="#ic-dart-arrow"></use></svg>
             </div>
           </div>
           <button type="button" class="btn-primary" onclick="runDarts()">Бросить стрелу · ${fmt(state.bet)}</button>
@@ -1723,24 +1919,28 @@
       setBal(bal() - stake);
 
       const reels = [0, 1, 2].map((i) => document.getElementById(`r${i}`));
-      reels.forEach((r) => r.classList.add("spin"));
+      reels.forEach((r) => {
+        r.classList.remove("landed");
+        r.classList.add("spin");
+      });
 
       for (let i = 0; i < 6; i++) {
         reels.forEach((r) => {
-          const sym = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
+          const sym = SLOT_SYMBOLS[secureRandInt(SLOT_SYMBOLS.length)];
           r.innerHTML = `<svg width="22" height="22"><use href="${sym.icon}"></use></svg><span class="reel-tag">${sym.label}</span>`;
         });
-        await new Promise((res) => setTimeout(res, 70));
+        await new Promise((res) => setTimeout(res, 65));
       }
 
       const out = [
-        Math.floor(Math.random() * SLOT_SYMBOLS.length),
-        Math.floor(Math.random() * SLOT_SYMBOLS.length),
-        Math.floor(Math.random() * SLOT_SYMBOLS.length)
+        secureRandInt(SLOT_SYMBOLS.length),
+        secureRandInt(SLOT_SYMBOLS.length),
+        secureRandInt(SLOT_SYMBOLS.length)
       ];
       reels.forEach((r, idx) => {
         const sym = SLOT_SYMBOLS[out[idx]];
         r.classList.remove("spin");
+        r.classList.add("landed");
         r.innerHTML = `<svg width="22" height="22"><use href="${sym.icon}"></use></svg><span class="reel-tag">${sym.label}</span>`;
       });
 
@@ -1778,7 +1978,7 @@
       setBal(bal() - stake);
 
       const cube = document.getElementById("cube3d");
-      const roll = Math.floor(Math.random() * 6) + 1;
+      const roll = secureRandInt(6) + 1;
       if (cube) {
         cube.classList.add("rolling");
       }
@@ -1802,7 +2002,7 @@
           sendToBot({ action: "round_result", mode: state.mode, bet: stake, delta: -stake, payout: 0 });
         }
         state.busy = false;
-      }, 640);
+      }, 600);
     }
 
     function updateMinesConfig() {
@@ -1845,7 +2045,7 @@
 
       const bombs = new Set();
       while (bombs.size < state.minesCount) {
-        bombs.add(Math.floor(Math.random() * state.minesCells));
+        bombs.add(secureRandInt(state.minesCells));
       }
       state.minesBombSet = bombs;
       state.minesBoard = Array(state.minesCells).fill("");
@@ -1874,6 +2074,13 @@
       renderGame();
     }
 
+    /**
+     * Переработанный бросок в дартс:
+     * 1. Равномерная полярная генерация точки попадания внутри радиуса мишени (R_max = 72px, центр = (82, 82)),
+     *    вместо квадратного разброса со смещёнными координатами.
+     * 2. Точная привязка кончика стрелы (19, 6) в SVG к точке попадания (hitX, hitY).
+     * 3. Плавная баллистическая траектория полёта снизу с перспективой и лёгкой вибрацией оперения при ударе.
+     */
     function runDarts() {
       if (state.busy) return;
       sanitizeBet();
@@ -1885,23 +2092,60 @@
       const stake = state.bet;
       setBal(bal() - stake);
 
+      const boardCenter = 82;
+      const maxThrowRadius = 70;
+      const angle = secureRandom() * Math.PI * 2;
+      const dist = Math.sqrt(secureRandom()) * maxThrowRadius;
+
+      const hitX = boardCenter + Math.cos(angle) * dist;
+      const hitY = boardCenter + Math.sin(angle) * dist;
+
+      // Смещение контейнера 38x38 так, чтобы остриё стрелы (19, 6) попало ровно в (hitX, hitY)
+      const tipOffsetX = 19;
+      const tipOffsetY = 6;
+      const finalLeft = hitX - tipOffsetX;
+      const finalTop = hitY - tipOffsetY;
+      const stickAngleDeg = ((hitX - boardCenter) / maxThrowRadius) * 14;
+
       const arrow = document.getElementById("dartArrow");
-      const targetX = (Math.random() - 0.5) * 86;
-      const targetY = (Math.random() - 0.5) * 86;
-      const dist = Math.hypot(targetX, targetY);
+      const ring = document.getElementById("dartImpactRing");
+      const wrap = document.getElementById("dartboardWrap");
 
       if (arrow) {
-        arrow.style.transform = `translate(${targetX - 17}px, ${targetY - 78}px) scale(0.8)`;
-        arrow.classList.remove("hit");
+        arrow.classList.remove("stuck");
+        arrow.style.transition = "none";
+        arrow.style.opacity = "0";
+        // Старт броска снизу из-за предела мишени с увеличенным масштабом (эффект приближения)
+        arrow.style.transform = `translate(${finalLeft + 26}px, ${finalTop + 96}px) rotate(-18deg) scale(1.65)`;
         void arrow.offsetWidth;
-        arrow.classList.add("hit");
-        setTimeout(() => {
-          arrow.style.transform = `translate(${targetX - 17}px, ${targetY - 17}px) scale(1)`;
-        }, 25);
+
+        arrow.style.transition = "transform 0.34s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.12s ease-out";
+        arrow.style.opacity = "1";
+        arrow.style.transform = `translate(${finalLeft}px, ${finalTop}px) rotate(${stickAngleDeg.toFixed(1)}deg) scale(1)`;
       }
 
       const ringResult = evaluateDartsRing(dist, stake);
+
       setTimeout(() => {
+        if (arrow) {
+          arrow.style.setProperty("--dx", `${finalLeft}px`);
+          arrow.style.setProperty("--dy", `${finalTop}px`);
+          arrow.style.setProperty("--ang", `${stickAngleDeg.toFixed(1)}deg`);
+          arrow.classList.add("stuck");
+        }
+        if (ring) {
+          ring.style.left = `${hitX}px`;
+          ring.style.top = `${hitY}px`;
+          ring.classList.remove("pulse");
+          void ring.offsetWidth;
+          ring.classList.add("pulse");
+        }
+        if (wrap) {
+          wrap.classList.remove("shake");
+          void wrap.offsetWidth;
+          wrap.classList.add("shake");
+        }
+
         if (ringResult.hit) {
           const payout = calcCappedPayout(stake, ringResult.mult);
           const profit = payout - stake;
@@ -1914,11 +2158,11 @@
           sendToBot({ action: "round_result", mode: state.mode, bet: stake, delta: -stake, payout: 0 });
         }
         state.busy = false;
-      }, 400);
+      }, 345);
     }
 
     function admPickTarget() {
-      const val = (document.getElementById("adminTargetInput").value || "").trim();
+      const val = (document.getElementById("adminTargetInput").value || "").trim().slice(0, 48);
       if (!val) return showToast("Введите цель");
       state.adminTarget = val;
       document.getElementById("adminTargetMeta").textContent = `Цель: ${val}`;
@@ -1962,6 +2206,7 @@
     }
 
     document.getElementById("modeSwitch").addEventListener("click", () => {
+      if (state.busy) return;
       state.mode = state.mode === "demo" ? "real" : "demo";
       renderAll();
       if (state.view === "bets") renderGame();
@@ -1970,6 +2215,7 @@
 
     document.querySelectorAll(".bet-pill[data-preset]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        if (state.busy) return;
         state.bet = parseInt(btn.dataset.preset, 10);
         renderAll();
         if (state.view === "bets") renderGame();
@@ -1983,4 +2229,4 @@
     renderAll();
   </script>
 </body>
-        </html>
+            </html>
