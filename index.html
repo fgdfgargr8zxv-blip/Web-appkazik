@@ -9,7 +9,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
   <style>
-    /* Основная тема по прикреплённым референсам (4587.jpg — тёмно-изумрудный/неоновый зелёный, 4588.jpg — глубокий графит с фиолетовым свечением) */
     :root,
     [data-theme="emerald"] {
       --bg: #050706;
@@ -121,7 +120,6 @@
       transition: background 0.35s var(--ease-smooth), color 0.25s var(--ease-smooth);
     }
 
-    /* Читаемый градиентный фон, не мешающий чтению текста */
     .ambient-bg {
       position: fixed;
       inset: 0;
@@ -767,7 +765,6 @@
       color: var(--accent);
     }
 
-    /* Слоты */
     .reels-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -817,7 +814,6 @@
       100% { transform: scale(1); }
     }
 
-    /* 3D-куб */
     .cube-arena {
       height: 106px;
       display: flex;
@@ -881,7 +877,6 @@
     .face-3 { transform: rotateX(90deg) translateZ(31px); }
     .face-4 { transform: rotateX(-90deg) translateZ(31px); }
 
-    /* Мины */
     .mines-square-grid {
       display: grid;
       gap: 6px;
@@ -898,6 +893,7 @@
       cursor: pointer;
       border: none;
       background: transparent;
+      padding: 0;
     }
 
     .m-tile:active {
@@ -906,6 +902,10 @@
 
     .m-tile.flipped {
       transform: rotateY(180deg);
+    }
+
+    .m-tile.flipped:active {
+      transform: rotateY(180deg) scale(0.96);
     }
 
     .m-face {
@@ -950,7 +950,6 @@
       color: var(--text-muted);
     }
 
-    /* Дартс */
     .dartboard-wrap {
       position: relative;
       width: 164px;
@@ -1298,7 +1297,6 @@
         <path d="M12 12L20 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
       </symbol>
 
-      <!-- Остриё стрелы строго в точке (19, 6) -->
       <symbol id="ic-dart-arrow" viewBox="0 0 38 38" fill="none">
         <line x1="19" y1="34" x2="19" y2="9" stroke="#f6f7f5" stroke-width="2.4" stroke-linecap="round" />
         <path d="M15.2 12.5L19 4.5L22.8 12.5H15.2Z" fill="currentColor" />
@@ -1320,7 +1318,6 @@
       </button>
     </header>
 
-    <!-- 1. ПРОФИЛЬ -->
     <section id="view-profile" class="view-panel active">
       <div class="card">
         <div class="profile-head">
@@ -1421,7 +1418,6 @@
       </div>
     </section>
 
-    <!-- 2. СТАВКИ -->
     <section id="view-bets" class="view-panel">
       <div class="card">
         <div class="sec-head">
@@ -1477,7 +1473,6 @@
       </div>
     </section>
 
-    <!-- 3. NFT -->
     <section id="view-nft" class="view-panel">
       <div class="card nft-clean-stage">
         <div class="plush-hero-model" title="Plush Pepe" style="color:var(--accent);">
@@ -1486,7 +1481,6 @@
       </div>
     </section>
 
-    <!-- 4. АДМИН-ПАНЕЛЬ -->
     <section id="view-admin" class="view-panel">
       <div class="card">
         <div class="sec-head">
@@ -1563,7 +1557,6 @@
       amber: "Золотой янтарь"
     };
 
-    // Повышенные базовые коэффициенты для ставки 50
     const SLOT_SYMBOLS = [
       { id: "slots", label: "Слот", icon: "#ic-slots", basePair: 1.45, baseTriple: 2.65 },
       { id: "dice", label: "Куб", icon: "#ic-dice", basePair: 1.65, baseTriple: 3.10 },
@@ -1611,7 +1604,11 @@
       return "";
     }
 
-    function getSavedTheme() {
+    function getInitialTheme() {
+      const urlTheme = (params.get("theme") || "").trim();
+      if (urlTheme && THEMES[urlTheme]) {
+        return urlTheme;
+      }
       try {
         const saved = localStorage.getItem("webapp_theme");
         if (saved && THEMES[saved]) return saved;
@@ -1678,7 +1675,7 @@
 
     const state = {
       view: "profile",
-      theme: getSavedTheme(),
+      theme: getInitialTheme(),
       settingsOpen: false,
       mode: params.get("mode") === "real" ? "real" : "demo",
       demo: Math.max(0, Math.min(10000000, parseInt(params.get("demo") || params.get("balance") || "1000", 10) || 1000)),
@@ -1705,6 +1702,8 @@
       autoBroadcast: false,
       autoInterval: 5
     };
+
+    saveTheme(state.theme);
 
     function currentPlayedHours() {
       const elapsedHours = (Date.now() - SESSION_START) / 3600000;
@@ -1760,6 +1759,9 @@
       try {
         tg.sendData(JSON.stringify({
           ...payload,
+          demo: state.demo,
+          real: state.real,
+          theme: state.theme,
           event_id: `${Date.now()}_${Math.floor(secureRandom() * 100000)}`
         }));
       } catch (e) {}
@@ -1773,7 +1775,7 @@
       btn.classList.toggle("open", state.settingsOpen);
     }
 
-    function applyTheme(themeKey) {
+    function applyTheme(themeKey, notify = true) {
       if (!THEMES[themeKey]) return;
       state.theme = themeKey;
       document.body.dataset.theme = themeKey;
@@ -1783,7 +1785,10 @@
       });
       const labelEl = document.getElementById("activeThemeName");
       if (labelEl) labelEl.textContent = THEMES[themeKey];
-      showToast(`Тема: ${THEMES[themeKey]}`);
+      if (notify) {
+        showToast(`Тема: ${THEMES[themeKey]}`);
+        sendToBot({ action: "set_theme", mode: state.mode, bet: state.bet, delta: 0, theme: themeKey });
+      }
       if (state.view === "bets") renderGame();
     }
 
@@ -2005,6 +2010,50 @@
       return { type: "none", sym: null, mult: 0 };
     }
 
+    function getMineBackVisual(idx, revealAll = false) {
+      const picked = state.minesBoard[idx];
+      const isBomb = state.minesBombSet.has(idx);
+      const flipped = revealAll || state.minesRevealed || picked === "safe" || picked === "mine";
+      let backClass = "m-back free";
+      let backText = "·";
+      if (isBomb) {
+        backClass = "m-back mine";
+        backText = "✕";
+      } else if (picked === "safe") {
+        backClass = "m-back safe";
+        backText = "✓";
+      }
+      return { flipped, backClass, backText };
+    }
+
+    function syncMinesMetaAndButton() {
+      const meta = document.getElementById("gameMultMeta");
+      const btn = document.getElementById("minesActionBtn");
+      const refBet = state.minesActive ? state.minesLockedBet : state.bet;
+      const curMult = calcMinesMult(state.minesCells, state.minesCount, state.minesSafeCount, refBet);
+      const nextMult = calcMinesMult(state.minesCells, state.minesCount, state.minesSafeCount + 1, refBet);
+      if (meta) {
+        meta.textContent = `Плиток: ${state.minesSafeCount} · сейчас ×${curMult.toFixed(2)} · след. ×${nextMult.toFixed(2)}`;
+      }
+      if (btn) {
+        btn.textContent = state.minesActive && state.minesSafeCount > 0
+          ? `Забрать ×${curMult.toFixed(2)}`
+          : `Новый раунд · ${fmt(state.bet)}`;
+      }
+    }
+
+    function applyMineTileDom(idx, revealAll = false) {
+      const tile = document.querySelector(`.m-tile[data-idx="${idx}"]`);
+      if (!tile) return;
+      const vis = getMineBackVisual(idx, revealAll);
+      const back = tile.querySelector(".m-back");
+      if (back) {
+        back.className = `m-face ${vis.backClass}`;
+        back.textContent = vis.backText;
+      }
+      tile.classList.toggle("flipped", vis.flipped);
+    }
+
     function renderGame() {
       const stage = document.getElementById("gameStage");
       const title = document.getElementById("gameTitle");
@@ -2067,24 +2116,11 @@
 
         const side = Math.sqrt(c);
         const tilesHtml = Array.from({ length: c }, (_, idx) => {
-          const picked = state.minesBoard[idx];
-          const isBomb = state.minesBombSet.has(idx);
-          const flipped = state.minesRevealed || picked === "safe" || picked === "mine";
-
-          let backClass = "m-back free";
-          let backText = "·";
-          if (isBomb) {
-            backClass = "m-back mine";
-            backText = "✕";
-          } else if (picked === "safe") {
-            backClass = "m-back safe";
-            backText = "✓";
-          }
-
+          const vis = getMineBackVisual(idx);
           return `
-            <button type="button" class="m-tile ${flipped ? "flipped" : ""}" onclick="clickMineCell(${idx})">
+            <button type="button" data-idx="${idx}" class="m-tile ${vis.flipped ? "flipped" : ""}" onclick="clickMineCell(${idx})">
               <span class="m-face m-front"></span>
-              <span class="m-face ${backClass}">${backText}</span>
+              <span class="m-face ${vis.backClass}">${vis.backText}</span>
             </button>
           `;
         }).join("");
@@ -2105,7 +2141,7 @@
             </div>
           </div>
           <div class="mines-square-grid" style="grid-template-columns:repeat(${side}, 1fr);">${tilesHtml}</div>
-          <button type="button" class="btn-primary" onclick="startOrCashMines()">
+          <button type="button" class="btn-primary" id="minesActionBtn" onclick="startOrCashMines()">
             ${state.minesActive && state.minesSafeCount > 0 ? `Забрать ×${curMult.toFixed(2)}` : `Новый раунд · ${fmt(state.bet)}`}
           </button>
         `;
@@ -2261,7 +2297,10 @@
         sendToBot({ action: "round_result", mode: state.mode, bet: stake, delta: profit, payout, mult });
         state.minesActive = false;
         state.minesRevealed = true;
-        renderGame();
+        for (let i = 0; i < state.minesCells; i++) {
+          applyMineTileDom(i, true);
+        }
+        syncMinesMetaAndButton();
         return;
       }
 
@@ -2293,16 +2332,21 @@
         state.minesBoard[idx] = "mine";
         state.minesActive = false;
         state.minesRevealed = true;
+        for (let i = 0; i < state.minesCells; i++) {
+          applyMineTileDom(i, true);
+        }
+        syncMinesMetaAndButton();
         setResult("Подорвался на мине", -state.minesLockedBet, "lose");
         sendToBot({ action: "round_result", mode: state.mode, bet: state.minesLockedBet, delta: -state.minesLockedBet, payout: 0 });
       } else {
         state.minesBoard[idx] = "safe";
         state.minesSafeCount += 1;
+        applyMineTileDom(idx, false);
+        syncMinesMetaAndButton();
         const mult = calcMinesMult(state.minesCells, state.minesCount, state.minesSafeCount, state.minesLockedBet);
         const est = calcCappedPayout(state.minesLockedBet, mult);
         setResult(`Плиток: ${state.minesSafeCount} (×${mult.toFixed(2)}) · ${fmt(est)}`, 0, "win");
       }
-      renderGame();
     }
 
     function runDarts() {
@@ -2451,4 +2495,4 @@
     renderAll();
   </script>
 </body>
-        </html>
+</html>
