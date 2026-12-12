@@ -380,7 +380,6 @@
       font-size: 12px;
     }
 
-    /* Ставки и кастомная ставка */
     .bet-row {
       display: flex;
       align-items: center;
@@ -423,6 +422,24 @@
 
     .bet-input:focus {
       border-color: var(--accent);
+    }
+
+    .bet-scale-note {
+      margin-top: 7px;
+      padding: 6px 9px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .bet-scale-note strong {
+      color: var(--amber);
+      font-weight: 800;
     }
 
     .games-4 {
@@ -512,6 +529,27 @@
       outline: none;
     }
 
+    .coef-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 9px;
+    }
+
+    .coef-chip {
+      padding: 3px 7px;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .coef-chip strong {
+      color: var(--emerald);
+    }
+
     /* Слоты */
     .reels-3 {
       display: grid;
@@ -521,14 +559,23 @@
     }
 
     .reel {
-      height: 58px;
+      height: 62px;
       border-radius: 14px;
       background: var(--surface-soft);
       border: 1px solid var(--border);
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 2px;
       transition: transform 0.2s var(--ease-spring), border-color 0.2s;
+    }
+
+    .reel-tag {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
     }
 
     .reel.spin {
@@ -542,7 +589,7 @@
       100% { transform: translateY(-2px); }
     }
 
-    /* Реальный 3D-куб, который крутится и вращается */
+    /* 3D-куб */
     .cube-arena {
       height: 104px;
       display: flex;
@@ -605,7 +652,7 @@
     .face-3 { transform: rotateX(90deg) translateZ(31px); }
     .face-4 { transform: rotateX(-90deg) translateZ(31px); }
 
-    /* Мины: только полный квадрат и плавный переворот плит после исхода */
+    /* Мины */
     .mines-square-grid {
       display: grid;
       gap: 6px;
@@ -668,7 +715,7 @@
       color: var(--accent);
     }
 
-    /* Дартс: стрела летит ровно и засчитывает от попадания во внутреннее кольцо */
+    /* Дартс */
     .dartboard-wrap {
       position: relative;
       width: 152px;
@@ -948,7 +995,6 @@
         <path d="M12 12L20 4" stroke="#eef1f6" stroke-width="1.7" stroke-linecap="round" />
       </symbol>
 
-      <!-- Ровная стрела для дартса -->
       <symbol id="ic-straight-arrow" viewBox="0 0 36 36" fill="none">
         <line x1="18" y1="32" x2="18" y2="8" stroke="#eef1f6" stroke-width="2.4" stroke-linecap="round" />
         <path d="M14 12L18 4L22 12H14Z" fill="#e6788c" />
@@ -969,7 +1015,7 @@
       </button>
     </header>
 
-    <!-- 1. ПРОФИЛЬ (открывается первым делом) -->
+    <!-- 1. ПРОФИЛЬ -->
     <section id="view-profile" class="view-panel active">
       <div class="card">
         <div class="profile-head">
@@ -1002,7 +1048,6 @@
           </div>
         </div>
 
-        <!-- Статистика игрока: лучший выигрыш, максимальный вывод, кол-во наигранных часов -->
         <div class="mini-stats" style="margin-top:8px;">
           <div class="mini-stat">
             <div class="mini-stat-v" id="stBestWin">0</div>
@@ -1019,7 +1064,6 @@
         </div>
       </div>
 
-      <!-- Статистика по игрокам: открывается кнопкой, без выдуманных ников -->
       <div class="card">
         <div class="sec-head" style="margin-bottom:0;">
           <div>
@@ -1056,6 +1100,10 @@
             aria-label="Своя ставка от 50"
           />
         </div>
+        <div class="bet-scale-note">
+          <span>Множитель ставки (анти-джекпот)</span>
+          <strong id="betScaleBadge">100% от кэфа</strong>
+        </div>
       </div>
 
       <div class="games-4">
@@ -1080,7 +1128,7 @@
       <div class="card">
         <div class="sec-head">
           <span class="sec-title" id="gameTitle">Слоты</span>
-          <span class="sec-meta" id="gameMultMeta">Дубль ×1.25 · Три ×1.85</span>
+          <span class="sec-meta" id="gameMultMeta"></span>
         </div>
         <div class="stage" id="gameStage"></div>
         <div class="result-line" id="resultLine">
@@ -1163,9 +1211,59 @@
 
     const MIN_BET = 50;
     const MAX_BET = 1000000;
+    const MAX_PROFIT_CAP = 25000;
     const SQUARE_SIZES = [9, 16, 25];
     const MIN_MINES_COUNT = 2;
     const SESSION_START = Date.now();
+
+    // Базовые коэффициенты для минимальной ставки 50 (при росте ставки надбавка сжимается логарифмически)
+    const SLOT_SYMBOLS = [
+      { id: "slots", label: "Слот", icon: "#ic-slots", basePair: 1.12, baseTriple: 1.70 },
+      { id: "dice", label: "Куб", icon: "#ic-dice", basePair: 1.22, baseTriple: 1.90 },
+      { id: "mines", label: "Мина", icon: "#ic-mines", basePair: 1.35, baseTriple: 2.15 },
+      { id: "darts", label: "Дартс", icon: "#ic-darts", basePair: 1.48, baseTriple: 2.45 }
+    ];
+
+    const BASE_DICE_PIPS_MULT = {
+      3: 1.18,
+      4: 1.34,
+      5: 1.54,
+      6: 1.80
+    };
+
+    /**
+     * Математический расчёт коэффициента от размера ставки (анти-миллионер):
+     * 1. Логарифмическое затухание бонусной надбавки (baseMult - 1):
+     *    при ставке 50 -> scale = 1.00 (100% от бонуса)
+     *    при росте ставки бонусная часть плавно сжимается по формуле 1 / (1 + 0.42 * ln(bet / 50))
+     *    с нижним порогом 0.22 (22% от бонуса), чтобы крупная ставка оставалась в плюсе,
+     *    но не раздувала баланс до миллионов.
+     * 2. Жёсткий потолок чистой прибыли за раунд (MAX_PROFIT_CAP = 25 000).
+     */
+    function getBetDampingFactor(betAmount) {
+      const safeBet = Math.max(MIN_BET, Number(betAmount) || MIN_BET);
+      const ratio = safeBet / MIN_BET;
+      const factor = 1 / (1 + 0.42 * Math.log(ratio));
+      return Math.max(0.22, Math.min(1, factor));
+    }
+
+    function effectiveMult(baseMult, betAmount = state.bet) {
+      if (baseMult <= 1) return 1.0;
+      const safeBet = Math.max(MIN_BET, Number(betAmount) || MIN_BET);
+      const damping = getBetDampingFactor(safeBet);
+      const bonus = (baseMult - 1) * damping;
+      let finalMult = 1 + bonus;
+
+      const maxAllowedMult = 1 + MAX_PROFIT_CAP / safeBet;
+      finalMult = Math.min(finalMult, maxAllowedMult);
+      return Number(Math.max(1.03, finalMult).toFixed(2));
+    }
+
+    function calcCappedPayout(stake, mult) {
+      const rawPayout = Math.round(stake * mult);
+      const maxTotalPayout = stake + MAX_PROFIT_CAP;
+      return Math.min(rawPayout, maxTotalPayout);
+    }
 
     function maskHalfId(rawId) {
       const s = String(rawId || "000000");
@@ -1213,6 +1311,7 @@
       minesBoard: [],
       minesBombSet: new Set(),
       minesSafeCount: 0,
+      minesLockedBet: 50,
       adminTarget: "",
       adminLuck: 0,
       adminBanned: false,
@@ -1366,6 +1465,9 @@
       document.getElementById("stHours").textContent = `${currentPlayedHours()} ч`;
       document.getElementById("betActiveLabel").textContent = fmt(state.bet);
 
+      const dampingPct = Math.round(getBetDampingFactor(state.bet) * 100);
+      document.getElementById("betScaleBadge").textContent = `${dampingPct}% надбавки · лимит +${fmt(MAX_PROFIT_CAP)}`;
+
       const inp = document.getElementById("customBetInput");
       if (document.activeElement !== inp) inp.value = String(state.bet);
 
@@ -1404,7 +1506,6 @@
       renderGame();
     }
 
-    // Кубик: выигрыш считается от 3 (3, 4, 5, 6) с аккуратным множителем ×1.35
     function cubePoseForRoll(roll) {
       const poses = {
         1: "rotateX(0deg) rotateY(0deg)",
@@ -1417,7 +1518,6 @@
       return poses[roll] || poses[1];
     }
 
-    // Мины: только полный квадрат (9, 16, 25) и мягкий множитель
     function normalizeSquareSize(val) {
       let best = SQUARE_SIZES[0];
       let minDiff = Infinity;
@@ -1431,9 +1531,52 @@
       return best;
     }
 
-    function calcMinesMult(totalCells, minesCount, steps) {
-      const risk = minesCount / totalCells;
-      return Number(Math.min(1.75, Math.pow(1 + risk * 0.55, steps)).toFixed(2));
+    function calcMinesMult(totalCells, minesCount, safeSteps, betAmount = state.bet) {
+      if (safeSteps <= 0) return 1.0;
+      const density = minesCount / totalCells;
+      const stepFactor = 1.08 + density * 0.65;
+      const rawBase = Math.pow(stepFactor, safeSteps);
+      return effectiveMult(rawBase, betAmount);
+    }
+
+    function evaluateDartsRing(dist, betAmount = state.bet) {
+      if (dist <= 12) {
+        return { hit: true, mult: effectiveMult(2.25, betAmount), ringName: "Центр" };
+      }
+      if (dist <= 28) {
+        return { hit: true, mult: effectiveMult(1.62, betAmount), ringName: "Внутреннее кольцо" };
+      }
+      if (dist <= 46) {
+        return { hit: true, mult: effectiveMult(1.22, betAmount), ringName: "Среднее кольцо" };
+      }
+      return { hit: false, mult: 0, ringName: "Мимо колец" };
+    }
+
+    function evaluateSlotsOutcome(indices, betAmount = state.bet) {
+      const counts = [0, 0, 0, 0];
+      for (const idx of indices) counts[idx] += 1;
+
+      for (let i = 0; i < SLOT_SYMBOLS.length; i++) {
+        if (counts[i] === 3) {
+          const tripleM = effectiveMult(SLOT_SYMBOLS[i].baseTriple, betAmount);
+          const pairM = effectiveMult(SLOT_SYMBOLS[i].basePair, betAmount);
+          return {
+            type: "triple",
+            sym: SLOT_SYMBOLS[i],
+            mult: Math.max(tripleM, Number((pairM + 0.05).toFixed(2)))
+          };
+        }
+      }
+      for (let i = 0; i < SLOT_SYMBOLS.length; i++) {
+        if (counts[i] === 2) {
+          return {
+            type: "pair",
+            sym: SLOT_SYMBOLS[i],
+            mult: effectiveMult(SLOT_SYMBOLS[i].basePair, betAmount)
+          };
+        }
+      }
+      return { type: "none", sym: null, mult: 0 };
     }
 
     function renderGame() {
@@ -1443,19 +1586,35 @@
 
       if (state.game === "slots") {
         title.textContent = "Слоты";
-        meta.textContent = "Дубль ×1.2 · Три ×1.8";
+        meta.textContent = `Ставка ${fmt(state.bet)} · расчёт кэфа`;
+        const chips = SLOT_SYMBOLS.map((s) => {
+          const pM = effectiveMult(s.basePair, state.bet);
+          const tM = Math.max(effectiveMult(s.baseTriple, state.bet), Number((pM + 0.05).toFixed(2)));
+          return `<span class="coef-chip">${s.label}: 2×<strong>${pM.toFixed(2)}</strong> / 3×<strong>${tM.toFixed(2)}</strong></span>`;
+        }).join("");
         stage.innerHTML = `
+          <div class="coef-strip">${chips}</div>
           <div class="reels-3">
-            <div class="reel" id="r0"><svg width="24" height="24"><use href="#ic-slots"></use></svg></div>
-            <div class="reel" id="r1"><svg width="24" height="24"><use href="#ic-dice"></use></svg></div>
-            <div class="reel" id="r2"><svg width="24" height="24"><use href="#ic-mines"></use></svg></div>
+            <div class="reel" id="r0"><svg width="22" height="22"><use href="#ic-slots"></use></svg><span class="reel-tag">Слот</span></div>
+            <div class="reel" id="r1"><svg width="22" height="22"><use href="#ic-dice"></use></svg><span class="reel-tag">Куб</span></div>
+            <div class="reel" id="r2"><svg width="22" height="22"><use href="#ic-mines"></use></svg><span class="reel-tag">Мина</span></div>
           </div>
           <button type="button" class="btn-primary" onclick="runSlots()">Крутить · ${fmt(state.bet)}</button>
         `;
       } else if (state.game === "dice") {
+        const m3 = effectiveMult(BASE_DICE_PIPS_MULT[3], state.bet);
+        const m4 = effectiveMult(BASE_DICE_PIPS_MULT[4], state.bet);
+        const m5 = effectiveMult(BASE_DICE_PIPS_MULT[5], state.bet);
+        const m6 = effectiveMult(BASE_DICE_PIPS_MULT[6], state.bet);
         title.textContent = "Кубик";
-        meta.textContent = "От 3 до 6 · ×1.35";
+        meta.textContent = `3→×${m3.toFixed(2)} · 6→×${m6.toFixed(2)}`;
         stage.innerHTML = `
+          <div class="coef-strip">
+            <span class="coef-chip">3 точки: <strong>×${m3.toFixed(2)}</strong></span>
+            <span class="coef-chip">4 точки: <strong>×${m4.toFixed(2)}</strong></span>
+            <span class="coef-chip">5 точек: <strong>×${m5.toFixed(2)}</strong></span>
+            <span class="coef-chip">6 точек: <strong>×${m6.toFixed(2)}</strong></span>
+          </div>
           <div class="cube-arena">
             <div class="cube-3d" id="cube3d">
               <div class="cube-face face-1"><span class="pip accent" style="grid-column:2;grid-row:2;"></span></div>
@@ -1474,9 +1633,11 @@
         state.minesCells = c;
         state.minesCount = m;
 
-        const nextMult = calcMinesMult(c, m, Math.max(1, state.minesSafeCount + 1));
+        const refBet = state.minesActive ? state.minesLockedBet : state.bet;
+        const curMult = calcMinesMult(c, m, state.minesSafeCount, refBet);
+        const nextMult = calcMinesMult(c, m, state.minesSafeCount + 1, refBet);
         title.textContent = "Мины";
-        meta.textContent = `${m} мин / ${c} кл · шаг ×${nextMult}`;
+        meta.textContent = `Плиток: ${state.minesSafeCount} · сейчас ×${curMult.toFixed(2)} · след. ×${nextMult.toFixed(2)}`;
 
         const side = Math.sqrt(c);
         const tilesHtml = Array.from({ length: c }, (_, idx) => {
@@ -1519,19 +1680,27 @@
           </div>
           <div class="mines-square-grid" style="grid-template-columns:repeat(${side}, 1fr);">${tilesHtml}</div>
           <button type="button" class="btn-primary" onclick="startOrCashMines()">
-            ${state.minesActive && state.minesSafeCount > 0 ? "Забрать выигрыш" : `Новый раунд · ${fmt(state.bet)}`}
+            ${state.minesActive && state.minesSafeCount > 0 ? `Забрать ×${curMult.toFixed(2)}` : `Новый раунд · ${fmt(state.bet)}`}
           </button>
         `;
       } else if (state.game === "darts") {
+        const dMid = effectiveMult(1.22, state.bet);
+        const dIn = effectiveMult(1.62, state.bet);
+        const dBull = effectiveMult(2.25, state.bet);
         title.textContent = "Дартс";
-        meta.textContent = "Внутреннее кольцо · ×1.55";
+        meta.textContent = `Кольца: ×${dMid.toFixed(2)} · ×${dIn.toFixed(2)} · ×${dBull.toFixed(2)}`;
         stage.innerHTML = `
+          <div class="coef-strip">
+            <span class="coef-chip">Среднее: <strong>×${dMid.toFixed(2)}</strong></span>
+            <span class="coef-chip">Внутреннее: <strong>×${dIn.toFixed(2)}</strong></span>
+            <span class="coef-chip">Центр: <strong>×${dBull.toFixed(2)}</strong></span>
+          </div>
           <div class="dartboard-wrap">
             <svg class="dartboard-svg" viewBox="0 0 140 140" fill="none">
               <circle cx="70" cy="70" r="64" fill="#171d29" stroke="rgba(255,255,255,0.16)" stroke-width="2" />
-              <circle cx="70" cy="70" r="46" fill="#1e2738" stroke="rgba(124,156,255,0.28)" stroke-width="1.5" />
-              <circle cx="70" cy="70" r="24" fill="rgba(79,209,165,0.18)" stroke="#4fd1a5" stroke-width="1.8" />
-              <circle cx="70" cy="70" r="9" fill="rgba(230,120,140,0.26)" stroke="#e6788c" stroke-width="1.5" />
+              <circle cx="70" cy="70" r="46" fill="rgba(124,156,255,0.14)" stroke="rgba(124,156,255,0.38)" stroke-width="1.6" />
+              <circle cx="70" cy="70" r="28" fill="rgba(79,209,165,0.18)" stroke="#4fd1a5" stroke-width="1.8" />
+              <circle cx="70" cy="70" r="12" fill="rgba(230,120,140,0.28)" stroke="#e6788c" stroke-width="1.6" />
             </svg>
             <div class="dart-straight" id="dartArrow">
               <svg width="34" height="34"><use href="#ic-straight-arrow"></use></svg>
@@ -1553,43 +1722,43 @@
       const stake = state.bet;
       setBal(bal() - stake);
 
-      const icons = ["#ic-slots", "#ic-dice", "#ic-mines", "#ic-darts"];
       const reels = [0, 1, 2].map((i) => document.getElementById(`r${i}`));
       reels.forEach((r) => r.classList.add("spin"));
 
       for (let i = 0; i < 6; i++) {
         reels.forEach((r) => {
-          const ic = icons[Math.floor(Math.random() * icons.length)];
-          r.innerHTML = `<svg width="24" height="24"><use href="${ic}"></use></svg>`;
+          const sym = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
+          r.innerHTML = `<svg width="22" height="22"><use href="${sym.icon}"></use></svg><span class="reel-tag">${sym.label}</span>`;
         });
         await new Promise((res) => setTimeout(res, 70));
       }
 
       const out = [
-        Math.floor(Math.random() * icons.length),
-        Math.floor(Math.random() * icons.length),
-        Math.floor(Math.random() * icons.length)
+        Math.floor(Math.random() * SLOT_SYMBOLS.length),
+        Math.floor(Math.random() * SLOT_SYMBOLS.length),
+        Math.floor(Math.random() * SLOT_SYMBOLS.length)
       ];
       reels.forEach((r, idx) => {
+        const sym = SLOT_SYMBOLS[out[idx]];
         r.classList.remove("spin");
-        r.innerHTML = `<svg width="24" height="24"><use href="${icons[out[idx]]}"></use></svg>`;
+        r.innerHTML = `<svg width="22" height="22"><use href="${sym.icon}"></use></svg><span class="reel-tag">${sym.label}</span>`;
       });
 
-      const isTriple = out[0] === out[1] && out[1] === out[2];
-      const isPair = out[0] === out[1] || out[1] === out[2] || out[0] === out[2];
-
-      if (isTriple) {
-        const payout = Math.round(stake * 1.8);
+      const outcome = evaluateSlotsOutcome(out, stake);
+      if (outcome.type === "triple") {
+        const payout = calcCappedPayout(stake, outcome.mult);
+        const profit = payout - stake;
         setBal(bal() + payout);
-        recordWin(payout - stake);
-        setResult("Три одинаковых", payout - stake, "win");
-        sendToBot({ action: "spin_result", mode: state.mode, bet: stake, delta: payout - stake, payout });
-      } else if (isPair) {
-        const payout = Math.round(stake * 1.2);
+        recordWin(profit);
+        setResult(`3× «${outcome.sym.label}» · ×${outcome.mult.toFixed(2)}`, profit, "win");
+        sendToBot({ action: "spin_result", mode: state.mode, bet: stake, delta: profit, payout, mult: outcome.mult });
+      } else if (outcome.type === "pair") {
+        const payout = calcCappedPayout(stake, outcome.mult);
+        const profit = payout - stake;
         setBal(bal() + payout);
-        recordWin(payout - stake);
-        setResult("Дубль на линии", payout - stake, "win");
-        sendToBot({ action: "spin_result", mode: state.mode, bet: stake, delta: payout - stake, payout });
+        recordWin(profit);
+        setResult(`Дубль «${outcome.sym.label}» · ×${outcome.mult.toFixed(2)}`, profit, "win");
+        sendToBot({ action: "spin_result", mode: state.mode, bet: stake, delta: profit, payout, mult: outcome.mult });
       } else {
         setResult("Без совпадения", -stake, "lose");
         sendToBot({ action: "spin_result", mode: state.mode, bet: stake, delta: -stake, payout: 0 });
@@ -1619,14 +1788,17 @@
           cube.classList.remove("rolling");
           cube.style.transform = cubePoseForRoll(roll);
         }
-        if (roll >= 3) {
-          const payout = Math.round(stake * 1.35);
+        const baseM = BASE_DICE_PIPS_MULT[roll];
+        if (baseM) {
+          const mult = effectiveMult(baseM, stake);
+          const payout = calcCappedPayout(stake, mult);
+          const profit = payout - stake;
           setBal(bal() + payout);
-          recordWin(payout - stake);
-          setResult(`Выпало ${roll} · победа`, payout - stake, "win");
-          sendToBot({ action: "round_result", mode: state.mode, bet: stake, delta: payout - stake, payout });
+          recordWin(profit);
+          setResult(`${roll} точек · ×${mult.toFixed(2)}`, profit, "win");
+          sendToBot({ action: "round_result", mode: state.mode, bet: stake, delta: profit, payout, mult });
         } else {
-          setResult(`Выпало ${roll} (нужно от 3)`, -stake, "lose");
+          setResult(`${roll} точек (нужно от 3)`, -stake, "lose");
           sendToBot({ action: "round_result", mode: state.mode, bet: stake, delta: -stake, payout: 0 });
         }
         state.busy = false;
@@ -1648,12 +1820,14 @@
 
     function startOrCashMines() {
       if (state.minesActive && state.minesSafeCount > 0) {
-        const mult = calcMinesMult(state.minesCells, state.minesCount, state.minesSafeCount);
-        const payout = Math.round(state.bet * mult);
+        const stake = state.minesLockedBet;
+        const mult = calcMinesMult(state.minesCells, state.minesCount, state.minesSafeCount, stake);
+        const payout = calcCappedPayout(stake, mult);
+        const profit = payout - stake;
         setBal(bal() + payout);
-        recordWin(payout - state.bet);
-        setResult(`Забрано · ×${mult}`, payout - state.bet, "win");
-        sendToBot({ action: "round_result", mode: state.mode, bet: state.bet, delta: payout - state.bet, payout });
+        recordWin(profit);
+        setResult(`Плиток: ${state.minesSafeCount} · ×${mult.toFixed(2)}`, profit, "win");
+        sendToBot({ action: "round_result", mode: state.mode, bet: stake, delta: profit, payout, mult });
         state.minesActive = false;
         state.minesRevealed = true;
         renderGame();
@@ -1666,7 +1840,8 @@
         return;
       }
       updateMinesConfig();
-      setBal(bal() - state.bet);
+      state.minesLockedBet = state.bet;
+      setBal(bal() - state.minesLockedBet);
 
       const bombs = new Set();
       while (bombs.size < state.minesCount) {
@@ -1677,7 +1852,7 @@
       state.minesSafeCount = 0;
       state.minesActive = true;
       state.minesRevealed = false;
-      setResult("Выбирай клетки", -state.bet, "neutral");
+      setResult("Выбирай плитки", -state.minesLockedBet, "neutral");
       renderGame();
     }
 
@@ -1687,14 +1862,14 @@
         state.minesBoard[idx] = "mine";
         state.minesActive = false;
         state.minesRevealed = true;
-        setResult("Подорвался на мине", -state.bet, "lose");
-        sendToBot({ action: "round_result", mode: state.mode, bet: state.bet, delta: -state.bet, payout: 0 });
+        setResult("Подорвался на мине", -state.minesLockedBet, "lose");
+        sendToBot({ action: "round_result", mode: state.mode, bet: state.minesLockedBet, delta: -state.minesLockedBet, payout: 0 });
       } else {
         state.minesBoard[idx] = "safe";
         state.minesSafeCount += 1;
-        const mult = calcMinesMult(state.minesCells, state.minesCount, state.minesSafeCount);
-        const est = Math.round(state.bet * mult);
-        setResult(`Открыто ${state.minesSafeCount} · выплата ${fmt(est)}`, 0, "win");
+        const mult = calcMinesMult(state.minesCells, state.minesCount, state.minesSafeCount, state.minesLockedBet);
+        const est = calcCappedPayout(state.minesLockedBet, mult);
+        setResult(`Плиток: ${state.minesSafeCount} (×${mult.toFixed(2)}) · ${fmt(est)}`, 0, "win");
       }
       renderGame();
     }
@@ -1725,17 +1900,17 @@
         }, 25);
       }
 
-      // Внутреннее кольцо соответствует радиусу до 24px на доске 140x140
-      const hitInnerRing = dist <= 24;
+      const ringResult = evaluateDartsRing(dist, stake);
       setTimeout(() => {
-        if (hitInnerRing) {
-          const payout = Math.round(stake * 1.55);
+        if (ringResult.hit) {
+          const payout = calcCappedPayout(stake, ringResult.mult);
+          const profit = payout - stake;
           setBal(bal() + payout);
-          recordWin(payout - stake);
-          setResult("Попадание во внутреннее кольцо", payout - stake, "win");
-          sendToBot({ action: "round_result", mode: state.mode, bet: stake, delta: payout - stake, payout });
+          recordWin(profit);
+          setResult(`${ringResult.ringName} · ×${ringResult.mult.toFixed(2)}`, profit, "win");
+          sendToBot({ action: "round_result", mode: state.mode, bet: stake, delta: profit, payout, mult: ringResult.mult });
         } else {
-          setResult("Нужно попасть во внутреннее кольцо", -stake, "lose");
+          setResult(`${ringResult.ringName} · проигрыш`, -stake, "lose");
           sendToBot({ action: "round_result", mode: state.mode, bet: stake, delta: -stake, payout: 0 });
         }
         state.busy = false;
@@ -1808,4 +1983,4 @@
     renderAll();
   </script>
 </body>
-  </html>
+        </html>
