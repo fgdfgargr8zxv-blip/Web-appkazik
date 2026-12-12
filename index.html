@@ -1401,6 +1401,51 @@
       animation: activeGlowPulse 2.8s var(--ease-smooth) infinite;
     }
 
+  
+    @keyframes breatheAura {
+      0%, 100% {
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.62), 0 0 14px var(--accent-soft);
+        transform: translateY(0) scale(1);
+      }
+      50% {
+        box-shadow: 0 14px 38px rgba(0, 0, 0, 0.68), 0 0 28px var(--accent-glow);
+        transform: translateY(-2px) scale(1.006);
+      }
+    }
+    @keyframes modelBreathe {
+      0%, 100% {
+        transform: translateY(0px) scale(0.985) rotate(-1.5deg);
+        filter: drop-shadow(0 6px 14px var(--accent-soft));
+      }
+      50% {
+        transform: translateY(-5px) scale(1.03) rotate(1.5deg);
+        filter: drop-shadow(0 12px 24px var(--accent-glow));
+      }
+    }
+    .topbar, .plush-hero-model, .cube-3d, .dartboard-svg {
+      animation: modelBreathe 4.2s var(--ease-smooth) infinite;
+    }
+    .card.breathe-card {
+      animation: breatheAura 5.4s var(--ease-smooth) infinite;
+    }
+    .rank-delta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--border-strong);
+    }
+    .player-row.is-me {
+      border-color: var(--accent);
+      background: linear-gradient(135deg, var(--accent-soft), rgba(16, 20, 18, 0.92));
+      box-shadow: 0 0 14px var(--accent-soft);
+    }
+
   </style>
 </head>
 <body data-theme="emerald">
@@ -2031,15 +2076,45 @@
       renderAll();
     }
 
-    function recordWin(netProfit) {
+    function recordRoundStat(betAmt, netProfit) {
+      const b = Math.max(0, Math.round(betAmt));
       const p = Math.max(0, Math.round(netProfit));
       if (p > state.bestWin) state.bestWin = p;
+      const uidKey = String(uidNum || params.get("uid") || "me");
       for (const k of ["all", "day", "hour"]) {
         const st = state.periodStats[k] || { rounds: 0, profit: 0, best_win: 0, total_bet: 0 };
+        st.rounds += 1;
+        st.total_bet += b;
         st.profit += p;
         if (p > st.best_win) st.best_win = p;
         state.periodStats[k] = st;
+
+        if (!Array.isArray(state.playersByPeriod[k])) state.playersByPeriod[k] = [];
+        const listK = state.playersByPeriod[k];
+        let row = listK.find((item) => String(item.user_id) === uidKey);
+        if (!row) {
+          row = {
+            user_id: uidKey,
+            custom_nick: state.customNick || (params.get("nick") || "Вы"),
+            real_balance: state.real,
+            rounds: 0,
+            profit: 0,
+            best_win: 0,
+            total_bet: 0
+          };
+          listK.push(row);
+        }
+        row.rounds = (Number(row.rounds) || 0) + 1;
+        row.total_bet = (Number(row.total_bet) || 0) + b;
+        row.profit = (Number(row.profit) || 0) + p;
+        if (p > (Number(row.best_win) || 0)) row.best_win = p;
+        row.real_balance = state.real;
       }
+      renderPlayersStats();
+    }
+
+    function recordWin(netProfit) {
+      recordRoundStat(state.bet, netProfit);
     }
 
     function syncCurrentPlayerInList() {
@@ -2219,17 +2294,21 @@
         return (b.profit - a.profit) || (b.rounds - a.rounds) || (b.real_balance - a.real_balance);
       });
 
-      meta.textContent = `${periodLabels[p]} · Игроков: ${sorted.length}`;
+      const myUid = String(uidNum || params.get("uid") || "me");
+      const myRankIdx = sorted.findIndex((it) => String(it.user_id) === myUid);
+      const myRankText = myRankIdx >= 0 ? ` · Ваше место: #${myRankIdx + 1}` : "";
+      meta.textContent = `${periodLabels[p]} · Игроков: ${sorted.length}${myRankText}`;
       list.innerHTML = sorted.map((item, idx) => {
+        const isMe = String(item.user_id) === myUid;
         const rawDisplay = item.custom_nick ? item.custom_nick : `#${maskHalfId(item.user_id)}`;
         const rightMetric = p === "all"
           ? `${fmt(item.real_balance)} · +${fmt(item.profit)}`
           : `+${fmt(item.profit)} · ${item.rounds} игр`;
         return `
-          <div class="player-row">
+          <div class="player-row ${isMe ? "is-me" : ""}">
             <div class="player-left">
               <span class="player-rank">${idx + 1}.</span>
-              <span class="player-nick">${escapeHtml(rawDisplay)}</span>
+              <span class="player-nick">${escapeHtml(rawDisplay)}${isMe ? " (Вы)" : ""}</span>
             </div>
             <span class="player-bal">${escapeHtml(rightMetric)}</span>
           </div>
@@ -3254,24 +3333,36 @@
         }
       }
 
-      if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.sendData === "function") {
-        try {
-          window.Telegram.WebApp.sendData(JSON.stringify(payload));
-          return;
-        } catch (_) {}
+      const botUsername = (urlParams.get("bot_user") || "Kazinohuesosov_bot").replace(/^@/, "");
+      const sbpParamUrl = (urlParams.get("sbp_url") || "").trim();
+      const rocketParamUrl = (urlParams.get("rocket_url") || "https://t.me/xrocket").trim();
+      const targetUrl = selectedMethod === "crypto"
+        ? rocketParamUrl
+        : (selectedMethod === "sbp" && sbpParamUrl
+            ? sbpParamUrl
+            : "https://t.me/" + botUsername + "?start=topup_" + selectedMethod + "_" + encodeURIComponent(String(rawVal)));
+
+      if (extLink && extLinkBox) {
+        extLink.href = targetUrl;
+        extLink.textContent = selectedMethod === "crypto"
+          ? "↗ Перейти в xRocket для оплаты"
+          : (selectedMethod === "sbp" ? "↗ Перейти к форме СБП" : "↗ Перейти в бота за счётом ⭐");
+        extLinkBox.style.display = "block";
       }
 
-      // Фоллбек для запуска вне Telegram WebApp: показываем прямую ссылку перехода в бота/xRocket
-      const botUsername = (urlParams.get("bot_user") || "Kazinohuesosov_bot").replace(/^@/, "");
-      const fallbackUrl = selectedMethod === "crypto"
-        ? "https://t.me/xrocket"
-        : "https://t.me/" + botUsername + "?start=topup_" + selectedMethod;
-      if (extLink && extLinkBox) {
-        extLink.href = fallbackUrl;
-        extLink.textContent = selectedMethod === "crypto"
-          ? "Открыть бота xRocket"
-          : (selectedMethod === "sbp" ? "Открыть бота и форму СБП" : "Открыть бота для счёта ⭐");
-        extLinkBox.style.display = "block";
+      if (window.Telegram && window.Telegram.WebApp) {
+        try {
+          if (typeof window.Telegram.WebApp.sendData === "function") {
+            window.Telegram.WebApp.sendData(JSON.stringify(payload));
+          }
+        } catch (_) {}
+        try {
+          if (targetUrl.startsWith("https://t.me/") && typeof window.Telegram.WebApp.openTelegramLink === "function") {
+            window.Telegram.WebApp.openTelegramLink(targetUrl);
+          } else if (typeof window.Telegram.WebApp.openLink === "function") {
+            window.Telegram.WebApp.openLink(targetUrl);
+          }
+        } catch (_) {}
       }
     });
   }
