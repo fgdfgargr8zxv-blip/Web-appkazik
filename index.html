@@ -11,7 +11,7 @@
   <style>
     :root {
       --bg: #0b0d12;
-      --surface: rgba(21, 26, 36, 0.82);
+      --surface: rgba(21, 26, 36, 0.84);
       --surface-soft: rgba(255, 255, 255, 0.032);
       --surface-hover: rgba(31, 38, 52, 0.94);
       --border: rgba(255, 255, 255, 0.075);
@@ -86,7 +86,6 @@
       100% { transform: translate3d(14px, -12px, 0) scale(1.06); }
     }
 
-    /* Компактный контейнер без растягивания в высоту */
     .app-shell {
       position: relative;
       z-index: 1;
@@ -163,7 +162,6 @@
       background: var(--amber);
     }
 
-    /* Плавный переход между экранами */
     .view-panel {
       display: none;
       flex-direction: column;
@@ -200,7 +198,6 @@
       box-shadow: var(--shadow);
     }
 
-    /* Профиль */
     .profile-head {
       display: flex;
       align-items: center;
@@ -309,12 +306,39 @@
       color: var(--text-muted);
     }
 
+    .toggle-stats-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--accent-soft);
+      color: var(--text);
+      font-family: 'Manrope', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease-spring), background 0.2s;
+    }
+
+    .toggle-stats-btn:active {
+      transform: scale(0.95);
+    }
+
     .players-list {
-      display: flex;
+      display: none;
       flex-direction: column;
       gap: 6px;
-      max-height: 172px;
+      max-height: 170px;
       overflow-y: auto;
+      margin-top: 8px;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.25s var(--ease-smooth), transform 0.28s var(--ease-spring);
+    }
+
+    .players-list.open {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
     }
 
     .player-row {
@@ -401,7 +425,6 @@
       border-color: var(--accent);
     }
 
-    /* 4 компактные плитки игр */
     .games-4 {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -449,9 +472,9 @@
     }
 
     .stage {
-      padding: 11px;
+      padding: 12px;
       border-radius: 16px;
-      background: rgba(10, 13, 19, 0.62);
+      background: rgba(10, 13, 19, 0.65);
       border: 1px solid var(--border);
     }
 
@@ -459,7 +482,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 9px;
     }
 
     .ctrl-box {
@@ -489,6 +512,7 @@
       outline: none;
     }
 
+    /* Слоты */
     .reels-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -497,66 +521,158 @@
     }
 
     .reel {
-      height: 54px;
+      height: 58px;
       border-radius: 14px;
       background: var(--surface-soft);
       border: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
+      transition: transform 0.2s var(--ease-spring), border-color 0.2s;
     }
 
     .reel.spin {
-      animation: spinTick 0.14s linear infinite;
+      animation: reelBounce 0.15s linear infinite;
       border-color: rgba(124, 156, 255, 0.45);
     }
 
-    @keyframes spinTick {
+    @keyframes reelBounce {
       0% { transform: translateY(-2px); }
       50% { transform: translateY(2px); }
       100% { transform: translateY(-2px); }
     }
 
-    .mines-board {
+    /* Реальный 3D-куб, который крутится и вращается */
+    .cube-arena {
+      height: 104px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 420px;
+      margin-bottom: 8px;
+    }
+
+    .cube-3d {
+      position: relative;
+      width: 62px;
+      height: 62px;
+      transform-style: preserve-3d;
+      transform: rotateX(-20deg) rotateY(24deg);
+      transition: transform 0.68s var(--ease-spring);
+    }
+
+    .cube-3d.rolling {
+      animation: cubeSpin3D 0.62s linear infinite;
+    }
+
+    @keyframes cubeSpin3D {
+      0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+      50% { transform: rotateX(210deg) rotateY(190deg) rotateZ(90deg); }
+      100% { transform: rotateX(360deg) rotateY(360deg) rotateZ(180deg); }
+    }
+
+    .cube-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(34, 42, 58, 0.95), rgba(18, 22, 32, 0.96));
+      border: 1px solid rgba(124, 156, 255, 0.34);
+      box-shadow: inset 0 0 14px rgba(255, 255, 255, 0.04);
       display: grid;
-      gap: 5px;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 8px;
+      backface-visibility: hidden;
+    }
+
+    .pip {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text);
+      align-self: center;
+      justify-self: center;
+    }
+
+    .pip.accent {
+      background: var(--emerald);
+    }
+
+    .face-1 { transform: translateZ(31px); }
+    .face-6 { transform: rotateY(180deg) translateZ(31px); }
+    .face-2 { transform: rotateY(90deg) translateZ(31px); }
+    .face-5 { transform: rotateY(-90deg) translateZ(31px); }
+    .face-3 { transform: rotateX(90deg) translateZ(31px); }
+    .face-4 { transform: rotateX(-90deg) translateZ(31px); }
+
+    /* Мины: только полный квадрат и плавный переворот плит после исхода */
+    .mines-square-grid {
+      display: grid;
+      gap: 6px;
       margin-bottom: 9px;
+      perspective: 500px;
     }
 
-    .m-cell {
+    .m-tile {
+      position: relative;
       aspect-ratio: 1 / 1;
-      min-height: 28px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
-      color: var(--text);
-      font-size: 11px;
-      font-weight: 800;
+      min-height: 34px;
+      transform-style: preserve-3d;
+      transition: transform 0.48s var(--ease-spring);
       cursor: pointer;
-      transition: transform 0.16s var(--ease-spring), background 0.18s;
+      border: none;
+      background: transparent;
     }
 
-    .m-cell:active:not(:disabled) {
-      transform: scale(0.92);
+    .m-tile.flipped {
+      transform: rotateY(180deg);
     }
 
-    .m-cell.safe {
+    .m-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      backface-visibility: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid var(--border);
+    }
+
+    .m-front {
+      background: var(--surface-soft);
+      color: var(--text-muted);
+    }
+
+    .m-back {
+      transform: rotateY(180deg);
+    }
+
+    .m-back.safe {
       background: var(--emerald-soft);
-      border-color: rgba(79, 209, 165, 0.42);
+      border-color: rgba(79, 209, 165, 0.45);
       color: var(--emerald);
     }
 
-    .m-cell.mine {
+    .m-back.mine {
       background: var(--rose-soft);
-      border-color: rgba(230, 120, 140, 0.48);
+      border-color: rgba(230, 120, 140, 0.5);
       color: var(--rose);
     }
 
-    /* Реальный дартс: доска с кольцами и прилетающий дротик */
+    .m-back.free {
+      background: rgba(124, 156, 255, 0.12);
+      border-color: rgba(124, 156, 255, 0.32);
+      color: var(--accent);
+    }
+
+    /* Дартс: стрела летит ровно и засчитывает от попадания во внутреннее кольцо */
     .dartboard-wrap {
       position: relative;
-      width: 148px;
-      height: 148px;
+      width: 152px;
+      height: 152px;
       margin: 2px auto 9px;
       display: flex;
       align-items: center;
@@ -569,22 +685,20 @@
       display: block;
     }
 
-    .dart-projectile {
+    .dart-straight {
       position: absolute;
       width: 34px;
       height: 34px;
       left: 50%;
       top: 50%;
-      transform: translate(46px, -54px) rotate(24deg) scale(0.75);
+      transform: translate(0px, -68px) scale(0.78);
       opacity: 0;
       pointer-events: none;
-      transition:
-        transform 0.44s var(--ease-spring),
-        opacity 0.18s var(--ease-smooth);
-      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+      transition: transform 0.38s var(--ease-spring), opacity 0.16s var(--ease-smooth);
+      filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.55));
     }
 
-    .dart-projectile.landed {
+    .dart-straight.hit {
       opacity: 1;
     }
 
@@ -633,7 +747,6 @@
       border-color: rgba(230, 120, 140, 0.34);
     }
 
-    /* Раздел NFT — пустой от лишних блоков, с моделью Plush Pepe */
     .nft-clean-stage {
       min-height: 220px;
       display: flex;
@@ -658,7 +771,6 @@
       100% { transform: translateY(-5px) rotate(2deg); }
     }
 
-    /* Админ-панель (только для админа) */
     .adm-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -688,7 +800,6 @@
       border-color: rgba(124, 156, 255, 0.4);
     }
 
-    /* Круглые кнопки перехода внизу */
     .dock {
       position: fixed;
       left: 50%;
@@ -779,7 +890,6 @@
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <!-- Спрайт иконок -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <symbol id="ic-machine" viewBox="0 0 24 24" fill="none">
@@ -796,7 +906,6 @@
         <path d="M5.2 19.2C6.4 16.2 9 14.5 12 14.5C15 14.5 17.6 16.2 18.8 19.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
       </symbol>
 
-      <!-- Модель Plush Pepe (используется в иконке раздела NFT и в самом разделе NFT) -->
       <symbol id="ic-plush-pepe" viewBox="0 0 64 64" fill="none">
         <path d="M16 20C13.5 14 18 10 23 14C27 12.2 37 12.2 41 14C46 10 50.5 14 48 20" fill="#4fd1a5" fill-opacity="0.28" stroke="#68d9b2" stroke-width="2.2" stroke-linecap="round" />
         <ellipse cx="32" cy="36" rx="18.5" ry="15.5" fill="#4fd1a5" fill-opacity="0.22" stroke="#68d9b2" stroke-width="2.2" />
@@ -839,10 +948,11 @@
         <path d="M12 12L20 4" stroke="#eef1f6" stroke-width="1.7" stroke-linecap="round" />
       </symbol>
 
-      <symbol id="ic-arrow-dart" viewBox="0 0 36 36" fill="none">
-        <path d="M7 29L24 12" stroke="#eef1f6" stroke-width="2.6" stroke-linecap="round" />
-        <path d="M21 11L27 9L25 15L21 11Z" fill="#e6788c" />
-        <path d="M7 29L4 25L8 25L11 28L11 32L7 29Z" fill="#7c9cff" />
+      <!-- Ровная стрела для дартса -->
+      <symbol id="ic-straight-arrow" viewBox="0 0 36 36" fill="none">
+        <line x1="18" y1="32" x2="18" y2="8" stroke="#eef1f6" stroke-width="2.4" stroke-linecap="round" />
+        <path d="M14 12L18 4L22 12H14Z" fill="#e6788c" />
+        <path d="M13 32L18 27L23 32" stroke="#7c9cff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
       </symbol>
     </defs>
   </svg>
@@ -891,13 +1001,34 @@
             <div class="mini-stat-l">Ставка</div>
           </div>
         </div>
+
+        <!-- Статистика игрока: лучший выигрыш, максимальный вывод, кол-во наигранных часов -->
+        <div class="mini-stats" style="margin-top:8px;">
+          <div class="mini-stat">
+            <div class="mini-stat-v" id="stBestWin">0</div>
+            <div class="mini-stat-l">Лучший выигрыш</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat-v" id="stMaxWithdraw">0</div>
+            <div class="mini-stat-l">Макс. вывод</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat-v" id="stHours">0.0 ч</div>
+            <div class="mini-stat-l">Наиграно часов</div>
+          </div>
+        </div>
       </div>
 
-      <!-- Статистика игроков: кастомный ник или ID, замазанный наполовину -->
+      <!-- Статистика по игрокам: открывается кнопкой, без выдуманных ников -->
       <div class="card">
-        <div class="sec-head">
-          <span class="sec-title">Статистика игроков</span>
-          <span class="sec-meta" id="playersCountLabel">5 игроков</span>
+        <div class="sec-head" style="margin-bottom:0;">
+          <div>
+            <div class="sec-title">Статистика по игрокам</div>
+            <div class="sec-meta" id="playersSummaryMeta">Данные из сессии</div>
+          </div>
+          <button type="button" class="toggle-stats-btn" id="togglePlayersBtn" onclick="togglePlayersStats()">
+            Открыть
+          </button>
         </div>
         <div class="players-list" id="playersStatsList"></div>
       </div>
@@ -927,7 +1058,6 @@
         </div>
       </div>
 
-      <!-- 4 плитки: Слоты, Кубик, Мины, Дартс -->
       <div class="games-4">
         <button type="button" class="g-tile active" data-game="slots" onclick="chooseGame('slots')">
           <span class="g-icon"><svg width="20" height="20"><use href="#ic-slots"></use></svg></span>
@@ -950,7 +1080,7 @@
       <div class="card">
         <div class="sec-head">
           <span class="sec-title" id="gameTitle">Слоты</span>
-          <span class="sec-meta" id="gameMultMeta">Макс. множитель ×1.9</span>
+          <span class="sec-meta" id="gameMultMeta">Дубль ×1.25 · Три ×1.85</span>
         </div>
         <div class="stage" id="gameStage"></div>
         <div class="result-line" id="resultLine">
@@ -960,7 +1090,7 @@
       </div>
     </section>
 
-    <!-- 3. NFT (чистый раздел с моделью Plush Pepe) -->
+    <!-- 3. NFT -->
     <section id="view-nft" class="view-panel">
       <div class="card nft-clean-stage">
         <div class="plush-hero-model" title="Plush Pepe">
@@ -969,7 +1099,7 @@
       </div>
     </section>
 
-    <!-- 4. АДМИН-ПАНЕЛЬ (доступна только для администратора) -->
+    <!-- 4. АДМИН-ПАНЕЛЬ -->
     <section id="view-admin" class="view-panel">
       <div class="card">
         <div class="sec-head">
@@ -1000,7 +1130,6 @@
     </section>
   </main>
 
-  <!-- Круглые кнопки перехода: Ставка (игровой автомат), Профиль (аватарка), NFT (Plush Pepe), Админ -->
   <nav class="dock" aria-label="Навигация">
     <button type="button" class="round-btn" id="dock-bets" aria-label="Ставка" onclick="switchView('bets')">
       <svg width="22" height="22"><use href="#ic-machine"></use></svg>
@@ -1034,9 +1163,9 @@
 
     const MIN_BET = 50;
     const MAX_BET = 1000000;
-    const MIN_MINES_CELLS = 9;
-    const MAX_MINES_CELLS = 25;
+    const SQUARE_SIZES = [9, 16, 25];
     const MIN_MINES_COUNT = 2;
+    const SESSION_START = Date.now();
 
     function maskHalfId(rawId) {
       const s = String(rawId || "000000");
@@ -1045,10 +1174,20 @@
       return s.slice(0, keep) + "*".repeat(s.length - keep);
     }
 
-    function formatPlayerLabel(item) {
-      const nick = (item.custom_nick || "").trim();
-      if (nick) return nick;
-      return `#${maskHalfId(item.user_id)}`;
+    function parsePlayersFromQuery() {
+      const raw = params.get("players");
+      if (!raw) return [];
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return parsed.map((p) => ({
+          user_id: p.user_id || p.id || "",
+          custom_nick: typeof p.custom_nick === "string" ? p.custom_nick.trim() : "",
+          real_balance: Number(p.real_balance ?? p.balance ?? 0) || 0
+        }));
+      } catch (e) {
+        return [];
+      }
     }
 
     const uidNum = parseInt(tgUser.id || params.get("uid") || "0", 10) || 0;
@@ -1060,11 +1199,17 @@
       demo: Math.max(0, parseInt(params.get("demo") || params.get("balance") || "1000", 10) || 1000),
       real: Math.max(0, parseInt(params.get("real") || "0", 10) || 0),
       bet: Math.max(MIN_BET, Math.min(MAX_BET, parseInt(params.get("bet") || "50", 10) || 50)),
+      bestWin: Math.max(0, parseInt(params.get("best_win") || "0", 10) || 0),
+      maxWithdraw: Math.max(0, parseInt(params.get("max_withdraw") || "0", 10) || 0),
+      baseHours: Math.max(0, parseFloat(params.get("hours") || "0") || 0),
+      playersOpen: false,
+      players: parsePlayersFromQuery(),
       game: "slots",
       busy: false,
       minesCells: 9,
       minesCount: 2,
       minesActive: false,
+      minesRevealed: false,
       minesBoard: [],
       minesBombSet: new Set(),
       minesSafeCount: 0,
@@ -1072,15 +1217,13 @@
       adminLuck: 0,
       adminBanned: false,
       autoBroadcast: false,
-      autoInterval: 5,
-      players: [
-        { user_id: 7988519832, custom_nick: "Vortex", real_balance: 2450 },
-        { user_id: 482910374, custom_nick: "", real_balance: 1620 },
-        { user_id: 918273645, custom_nick: "NightPepe", real_balance: 1180 },
-        { user_id: 304958172, custom_nick: "", real_balance: 740 },
-        { user_id: 665544332, custom_nick: "Kira", real_balance: 410 }
-      ]
+      autoInterval: 5
     };
+
+    function currentPlayedHours() {
+      const elapsedHours = (Date.now() - SESSION_START) / 3600000;
+      return (state.baseHours + elapsedHours).toFixed(1);
+    }
 
     function bal() {
       return state.mode === "real" ? state.real : state.demo;
@@ -1090,7 +1233,28 @@
       const val = Math.max(0, Math.round(nextVal));
       if (state.mode === "real") state.real = val;
       else state.demo = val;
+      syncCurrentPlayerInList();
       renderAll();
+    }
+
+    function recordWin(netProfit) {
+      if (netProfit > state.bestWin) {
+        state.bestWin = Math.round(netProfit);
+      }
+    }
+
+    function syncCurrentPlayerInList() {
+      const nick = (params.get("nick") || "").trim();
+      const idVal = uidNum || params.get("uid") || "";
+      if (!idVal && !nick) return;
+      const idx = state.players.findIndex((p) => String(p.user_id) === String(idVal));
+      const entry = {
+        user_id: idVal,
+        custom_nick: nick,
+        real_balance: state.real
+      };
+      if (idx >= 0) state.players[idx] = entry;
+      else state.players.push(entry);
     }
 
     function fmt(n) {
@@ -1142,19 +1306,38 @@
       document.getElementById("dockAvatar").innerHTML = `<img src="${tgUser.photo_url}" alt="Аватар" />`;
     }
 
+    function togglePlayersStats() {
+      state.playersOpen = !state.playersOpen;
+      const list = document.getElementById("playersStatsList");
+      const btn = document.getElementById("togglePlayersBtn");
+      list.classList.toggle("open", state.playersOpen);
+      btn.textContent = state.playersOpen ? "Скрыть" : "Открыть";
+      if (state.playersOpen) renderPlayersStats();
+    }
+
     function renderPlayersStats() {
       const list = document.getElementById("playersStatsList");
+      const meta = document.getElementById("playersSummaryMeta");
+      if (!state.players.length) {
+        meta.textContent = "Нет сохранённых записей игроков";
+        list.innerHTML = `<div class="player-row"><span class="player-nick" style="color:var(--text-muted)">Список игроков появится при передаче данных из бота</span></div>`;
+        return;
+      }
+
       const sorted = [...state.players].sort((a, b) => b.real_balance - a.real_balance);
-      document.getElementById("playersCountLabel").textContent = `${sorted.length} игроков`;
-      list.innerHTML = sorted.map((p, idx) => `
-        <div class="player-row">
-          <div class="player-left">
-            <span class="player-rank">${idx + 1}.</span>
-            <span class="player-nick">${formatPlayerLabel(p)}</span>
+      meta.textContent = `Записей: ${sorted.length}`;
+      list.innerHTML = sorted.map((p, idx) => {
+        const displayName = p.custom_nick ? p.custom_nick : `#${maskHalfId(p.user_id)}`;
+        return `
+          <div class="player-row">
+            <div class="player-left">
+              <span class="player-rank">${idx + 1}.</span>
+              <span class="player-nick">${displayName}</span>
+            </div>
+            <span class="player-bal">${fmt(p.real_balance)}</span>
           </div>
-          <span class="player-bal">${fmt(p.real_balance)}</span>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     function renderAll() {
@@ -1173,11 +1356,14 @@
       const name = customNick || [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") || "Игрок";
       document.getElementById("profileTitle").textContent = name;
       document.getElementById("profileSub").textContent = tgUser.username ? `@${tgUser.username}` : "Профиль";
-      document.getElementById("profileIdTag").textContent = `ID #${maskHalfId(uidNum || "0000")}`;
+      document.getElementById("profileIdTag").textContent = `ID #${maskHalfId(uidNum || params.get("uid") || "0000")}`;
 
       document.getElementById("stReal").textContent = fmt(state.real);
       document.getElementById("stDemo").textContent = fmt(state.demo);
       document.getElementById("stBet").textContent = fmt(state.bet);
+      document.getElementById("stBestWin").textContent = fmt(state.bestWin);
+      document.getElementById("stMaxWithdraw").textContent = fmt(state.maxWithdraw);
+      document.getElementById("stHours").textContent = `${currentPlayedHours()} ч`;
       document.getElementById("betActiveLabel").textContent = fmt(state.bet);
 
       const inp = document.getElementById("customBetInput");
@@ -1190,7 +1376,7 @@
       if (isAdminUser) {
         document.getElementById("dock-admin").style.display = "flex";
       }
-      renderPlayersStats();
+      if (state.playersOpen) renderPlayersStats();
     }
 
     function switchView(nextView) {
@@ -1211,18 +1397,43 @@
     function chooseGame(gameName) {
       state.game = gameName;
       state.minesActive = false;
+      state.minesRevealed = false;
       document.querySelectorAll(".g-tile").forEach((el) => {
         el.classList.toggle("active", el.dataset.game === gameName);
       });
       renderGame();
     }
 
-    // Сбалансированные множители для защиты казны от абуза
-    function calcMinesStepMultiplier(totalCells, minesCount, step) {
-      const safeTotal = Math.max(1, totalCells - minesCount);
-      const baseRisk = minesCount / totalCells;
-      const raw = Math.pow(1 + baseRisk * 0.72, step);
-      return Number(Math.min(1.85, raw).toFixed(2));
+    // Кубик: выигрыш считается от 3 (3, 4, 5, 6) с аккуратным множителем ×1.35
+    function cubePoseForRoll(roll) {
+      const poses = {
+        1: "rotateX(0deg) rotateY(0deg)",
+        2: "rotateX(0deg) rotateY(-90deg)",
+        3: "rotateX(-90deg) rotateY(0deg)",
+        4: "rotateX(90deg) rotateY(0deg)",
+        5: "rotateX(0deg) rotateY(90deg)",
+        6: "rotateX(0deg) rotateY(180deg)"
+      };
+      return poses[roll] || poses[1];
+    }
+
+    // Мины: только полный квадрат (9, 16, 25) и мягкий множитель
+    function normalizeSquareSize(val) {
+      let best = SQUARE_SIZES[0];
+      let minDiff = Infinity;
+      for (const s of SQUARE_SIZES) {
+        const d = Math.abs(val - s);
+        if (d < minDiff) {
+          minDiff = d;
+          best = s;
+        }
+      }
+      return best;
+    }
+
+    function calcMinesMult(totalCells, minesCount, steps) {
+      const risk = minesCount / totalCells;
+      return Number(Math.min(1.75, Math.pow(1 + risk * 0.55, steps)).toFixed(2));
     }
 
     function renderGame() {
@@ -1232,7 +1443,7 @@
 
       if (state.game === "slots") {
         title.textContent = "Слоты";
-        meta.textContent = "3 в ряд · ×1.9";
+        meta.textContent = "Дубль ×1.2 · Три ×1.8";
         stage.innerHTML = `
           <div class="reels-3">
             <div class="reel" id="r0"><svg width="24" height="24"><use href="#ic-slots"></use></svg></div>
@@ -1243,65 +1454,90 @@
         `;
       } else if (state.game === "dice") {
         title.textContent = "Кубик";
-        meta.textContent = "Число 6 · ×1.65";
+        meta.textContent = "От 3 до 6 · ×1.35";
         stage.innerHTML = `
-          <div style="display:flex;justify-content:center;margin-bottom:9px;">
-            <div class="reel" id="diceCell" style="width:68px;height:68px;font-family:'Syne',sans-serif;font-size:24px;font-weight:800;">?</div>
+          <div class="cube-arena">
+            <div class="cube-3d" id="cube3d">
+              <div class="cube-face face-1"><span class="pip accent" style="grid-column:2;grid-row:2;"></span></div>
+              <div class="cube-face face-2"><span class="pip" style="grid-column:1;grid-row:1;"></span><span class="pip" style="grid-column:3;grid-row:3;"></span></div>
+              <div class="cube-face face-3"><span class="pip" style="grid-column:1;grid-row:1;"></span><span class="pip accent" style="grid-column:2;grid-row:2;"></span><span class="pip" style="grid-column:3;grid-row:3;"></span></div>
+              <div class="cube-face face-4"><span class="pip" style="grid-column:1;grid-row:1;"></span><span class="pip" style="grid-column:3;grid-row:1;"></span><span class="pip" style="grid-column:1;grid-row:3;"></span><span class="pip" style="grid-column:3;grid-row:3;"></span></div>
+              <div class="cube-face face-5"><span class="pip" style="grid-column:1;grid-row:1;"></span><span class="pip" style="grid-column:3;grid-row:1;"></span><span class="pip accent" style="grid-column:2;grid-row:2;"></span><span class="pip" style="grid-column:1;grid-row:3;"></span><span class="pip" style="grid-column:3;grid-row:3;"></span></div>
+              <div class="cube-face face-6"><span class="pip" style="grid-column:1;grid-row:1;"></span><span class="pip" style="grid-column:3;grid-row:1;"></span><span class="pip" style="grid-column:1;grid-row:2;"></span><span class="pip" style="grid-column:3;grid-row:2;"></span><span class="pip" style="grid-column:1;grid-row:3;"></span><span class="pip" style="grid-column:3;grid-row:3;"></span></div>
+            </div>
           </div>
-          <button type="button" class="btn-primary" onclick="runDice()">Бросить · ${fmt(state.bet)}</button>
+          <button type="button" class="btn-primary" onclick="runDice()">Бросить куб · ${fmt(state.bet)}</button>
         `;
       } else if (state.game === "mines") {
-        const c = Math.max(MIN_MINES_CELLS, Math.min(MAX_MINES_CELLS, state.minesCells));
+        const c = normalizeSquareSize(state.minesCells);
         const m = Math.max(MIN_MINES_COUNT, Math.min(c - 2, state.minesCount));
         state.minesCells = c;
         state.minesCount = m;
 
-        const nextMult = calcMinesStepMultiplier(c, m, Math.max(1, state.minesSafeCount + 1));
+        const nextMult = calcMinesMult(c, m, Math.max(1, state.minesSafeCount + 1));
         title.textContent = "Мины";
         meta.textContent = `${m} мин / ${c} кл · шаг ×${nextMult}`;
 
-        const cols = Math.min(5, Math.max(3, Math.ceil(Math.sqrt(c))));
-        const cells = Array.from({ length: c }, (_, idx) => {
-          const st = state.minesBoard[idx] || "";
-          const cls = st === "safe" ? "m-cell safe" : st === "mine" ? "m-cell mine" : "m-cell";
-          const sym = st === "safe" ? "✓" : st === "mine" ? "✕" : "";
-          return `<button type="button" class="${cls}" onclick="clickMineCell(${idx})">${sym}</button>`;
+        const side = Math.sqrt(c);
+        const tilesHtml = Array.from({ length: c }, (_, idx) => {
+          const picked = state.minesBoard[idx];
+          const isBomb = state.minesBombSet.has(idx);
+          const flipped = state.minesRevealed || picked === "safe" || picked === "mine";
+
+          let backClass = "m-back free";
+          let backText = "·";
+          if (isBomb) {
+            backClass = "m-back mine";
+            backText = "✕";
+          } else if (picked === "safe") {
+            backClass = "m-back safe";
+            backText = "✓";
+          }
+
+          return `
+            <button type="button" class="m-tile ${flipped ? "flipped" : ""}" onclick="clickMineCell(${idx})">
+              <span class="m-face m-front"></span>
+              <span class="m-face ${backClass}">${backText}</span>
+            </button>
+          `;
         }).join("");
 
         stage.innerHTML = `
           <div class="controls-2">
             <div class="ctrl-box">
-              <span class="ctrl-lbl">Клеток (9–25)</span>
-              <input type="number" class="ctrl-inp" id="minesCellsInp" min="9" max="25" value="${c}" onchange="updateMinesConfig()" />
+              <span class="ctrl-lbl">Квадрат (9 / 16 / 25)</span>
+              <select class="ctrl-inp" id="minesCellsSel" onchange="updateMinesConfig()">
+                <option value="9" ${c === 9 ? "selected" : ""}>9 клеток (3×3)</option>
+                <option value="16" ${c === 16 ? "selected" : ""}>16 клеток (4×4)</option>
+                <option value="25" ${c === 25 ? "selected" : ""}>25 клеток (5×5)</option>
+              </select>
             </div>
             <div class="ctrl-box">
               <span class="ctrl-lbl">Мин (от 2)</span>
               <input type="number" class="ctrl-inp" id="minesCountInp" min="2" max="${c - 2}" value="${m}" onchange="updateMinesConfig()" />
             </div>
           </div>
-          <div class="mines-board" style="grid-template-columns:repeat(${cols}, 1fr);">${cells}</div>
+          <div class="mines-square-grid" style="grid-template-columns:repeat(${side}, 1fr);">${tilesHtml}</div>
           <button type="button" class="btn-primary" onclick="startOrCashMines()">
             ${state.minesActive && state.minesSafeCount > 0 ? "Забрать выигрыш" : `Новый раунд · ${fmt(state.bet)}`}
           </button>
         `;
       } else if (state.game === "darts") {
         title.textContent = "Дартс";
-        meta.textContent = "Яблочко · ×1.75";
+        meta.textContent = "Внутреннее кольцо · ×1.55";
         stage.innerHTML = `
           <div class="dartboard-wrap">
             <svg class="dartboard-svg" viewBox="0 0 140 140" fill="none">
               <circle cx="70" cy="70" r="64" fill="#171d29" stroke="rgba(255,255,255,0.16)" stroke-width="2" />
               <circle cx="70" cy="70" r="46" fill="#1e2738" stroke="rgba(124,156,255,0.28)" stroke-width="1.5" />
-              <circle cx="70" cy="70" r="28" fill="rgba(79,209,165,0.16)" stroke="rgba(79,209,165,0.45)" stroke-width="1.5" />
-              <circle cx="70" cy="70" r="12" fill="rgba(230,120,140,0.28)" stroke="#e6788c" stroke-width="1.8" />
-              <line x1="70" y1="6" x2="70" y2="134" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
-              <line x1="6" y1="70" x2="134" y2="70" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+              <circle cx="70" cy="70" r="24" fill="rgba(79,209,165,0.18)" stroke="#4fd1a5" stroke-width="1.8" />
+              <circle cx="70" cy="70" r="9" fill="rgba(230,120,140,0.26)" stroke="#e6788c" stroke-width="1.5" />
             </svg>
-            <div class="dart-projectile" id="dartArrow">
-              <svg width="34" height="34"><use href="#ic-arrow-dart"></use></svg>
+            <div class="dart-straight" id="dartArrow">
+              <svg width="34" height="34"><use href="#ic-straight-arrow"></use></svg>
             </div>
           </div>
-          <button type="button" class="btn-primary" onclick="runDarts()">Бросить в доску · ${fmt(state.bet)}</button>
+          <button type="button" class="btn-primary" onclick="runDarts()">Бросить стрелу · ${fmt(state.bet)}</button>
         `;
       }
     }
@@ -1339,10 +1575,20 @@
         r.innerHTML = `<svg width="24" height="24"><use href="${icons[out[idx]]}"></use></svg>`;
       });
 
-      if (out[0] === out[1] && out[1] === out[2]) {
-        const payout = Math.round(stake * 1.9);
+      const isTriple = out[0] === out[1] && out[1] === out[2];
+      const isPair = out[0] === out[1] || out[1] === out[2] || out[0] === out[2];
+
+      if (isTriple) {
+        const payout = Math.round(stake * 1.8);
         setBal(bal() + payout);
-        setResult("Линия собрана", payout - stake, "win");
+        recordWin(payout - stake);
+        setResult("Три одинаковых", payout - stake, "win");
+        sendToBot({ action: "spin_result", mode: state.mode, bet: stake, delta: payout - stake, payout });
+      } else if (isPair) {
+        const payout = Math.round(stake * 1.2);
+        setBal(bal() + payout);
+        recordWin(payout - stake);
+        setResult("Дубль на линии", payout - stake, "win");
         sendToBot({ action: "spin_result", mode: state.mode, bet: stake, delta: payout - stake, payout });
       } else {
         setResult("Без совпадения", -stake, "lose");
@@ -1351,7 +1597,7 @@
       state.busy = false;
     }
 
-    async function runDice() {
+    function runDice() {
       if (state.busy) return;
       sanitizeBet();
       if (bal() < state.bet) {
@@ -1361,42 +1607,40 @@
       state.busy = true;
       const stake = state.bet;
       setBal(bal() - stake);
-      const cell = document.getElementById("diceCell");
-      cell.classList.add("spin");
 
-      for (let i = 0; i < 6; i++) {
-        cell.textContent = String(Math.floor(Math.random() * 6) + 1);
-        await new Promise((r) => setTimeout(r, 65));
-      }
-
+      const cube = document.getElementById("cube3d");
       const roll = Math.floor(Math.random() * 6) + 1;
-      cell.classList.remove("spin");
-      cell.textContent = String(roll);
-
-      if (roll === 6) {
-        const payout = Math.round(stake * 1.65);
-        setBal(bal() + payout);
-        setResult("Выпала шестёрка", payout - stake, "win");
-        sendToBot({ action: "round_result", mode: state.mode, bet: stake, delta: payout - stake, payout });
-      } else {
-        setResult(`Выпало ${roll} (нужно 6)`, -stake, "lose");
-        sendToBot({ action: "round_result", mode: state.mode, bet: stake, delta: -stake, payout: 0 });
+      if (cube) {
+        cube.classList.add("rolling");
       }
-      state.busy = false;
+
+      setTimeout(() => {
+        if (cube) {
+          cube.classList.remove("rolling");
+          cube.style.transform = cubePoseForRoll(roll);
+        }
+        if (roll >= 3) {
+          const payout = Math.round(stake * 1.35);
+          setBal(bal() + payout);
+          recordWin(payout - stake);
+          setResult(`Выпало ${roll} · победа`, payout - stake, "win");
+          sendToBot({ action: "round_result", mode: state.mode, bet: stake, delta: payout - stake, payout });
+        } else {
+          setResult(`Выпало ${roll} (нужно от 3)`, -stake, "lose");
+          sendToBot({ action: "round_result", mode: state.mode, bet: stake, delta: -stake, payout: 0 });
+        }
+        state.busy = false;
+      }, 640);
     }
 
     function updateMinesConfig() {
       if (state.minesActive) return;
-      const cInp = document.getElementById("minesCellsInp");
-      const mInp = document.getElementById("minesCountInp");
-      let c = parseInt(cInp ? cInp.value : state.minesCells, 10);
-      if (Number.isNaN(c)) c = MIN_MINES_CELLS;
-      c = Math.max(MIN_MINES_CELLS, Math.min(MAX_MINES_CELLS, c));
-
-      let m = parseInt(mInp ? mInp.value : state.minesCount, 10);
+      const sel = document.getElementById("minesCellsSel");
+      const inp = document.getElementById("minesCountInp");
+      const c = normalizeSquareSize(parseInt(sel ? sel.value : state.minesCells, 10) || 9);
+      let m = parseInt(inp ? inp.value : state.minesCount, 10);
       if (Number.isNaN(m)) m = MIN_MINES_COUNT;
       m = Math.max(MIN_MINES_COUNT, Math.min(c - 2, m));
-
       state.minesCells = c;
       state.minesCount = m;
       renderGame();
@@ -1404,14 +1648,14 @@
 
     function startOrCashMines() {
       if (state.minesActive && state.minesSafeCount > 0) {
-        const mult = calcMinesStepMultiplier(state.minesCells, state.minesCount, state.minesSafeCount);
+        const mult = calcMinesMult(state.minesCells, state.minesCount, state.minesSafeCount);
         const payout = Math.round(state.bet * mult);
         setBal(bal() + payout);
-        setResult(`Забрано · шаг ×${mult}`, payout - state.bet, "win");
+        recordWin(payout - state.bet);
+        setResult(`Забрано · ×${mult}`, payout - state.bet, "win");
         sendToBot({ action: "round_result", mode: state.mode, bet: state.bet, delta: payout - state.bet, payout });
         state.minesActive = false;
-        state.minesBoard = [];
-        state.minesSafeCount = 0;
+        state.minesRevealed = true;
         renderGame();
         return;
       }
@@ -1432,7 +1676,8 @@
       state.minesBoard = Array(state.minesCells).fill("");
       state.minesSafeCount = 0;
       state.minesActive = true;
-      setResult("Открывай клетки", -state.bet, "neutral");
+      state.minesRevealed = false;
+      setResult("Выбирай клетки", -state.bet, "neutral");
       renderGame();
     }
 
@@ -1441,14 +1686,15 @@
       if (state.minesBombSet.has(idx)) {
         state.minesBoard[idx] = "mine";
         state.minesActive = false;
-        setResult("Мина сработала", -state.bet, "lose");
+        state.minesRevealed = true;
+        setResult("Подорвался на мине", -state.bet, "lose");
         sendToBot({ action: "round_result", mode: state.mode, bet: state.bet, delta: -state.bet, payout: 0 });
       } else {
         state.minesBoard[idx] = "safe";
         state.minesSafeCount += 1;
-        const mult = calcMinesStepMultiplier(state.minesCells, state.minesCount, state.minesSafeCount);
-        const estPayout = Math.round(state.bet * mult);
-        setResult(`Открыто ${state.minesSafeCount} · к выплате ${fmt(estPayout)}`, 0, "win");
+        const mult = calcMinesMult(state.minesCells, state.minesCount, state.minesSafeCount);
+        const est = Math.round(state.bet * mult);
+        setResult(`Открыто ${state.minesSafeCount} · выплата ${fmt(est)}`, 0, "win");
       }
       renderGame();
     }
@@ -1465,43 +1711,40 @@
       setBal(bal() - stake);
 
       const arrow = document.getElementById("dartArrow");
-      const angle = Math.random() * Math.PI * 2;
-      const radius = Math.random() * 56;
-      const dx = Math.cos(angle) * radius;
-      const dy = Math.sin(angle) * radius;
+      const targetX = (Math.random() - 0.5) * 86;
+      const targetY = (Math.random() - 0.5) * 86;
+      const dist = Math.hypot(targetX, targetY);
 
       if (arrow) {
-        arrow.style.transform = `translate(${42 + dx}px, ${-52 + dy}px) rotate(18deg) scale(0.82)`;
-        arrow.classList.remove("landed");
+        arrow.style.transform = `translate(${targetX - 17}px, ${targetY - 78}px) scale(0.8)`;
+        arrow.classList.remove("hit");
         void arrow.offsetWidth;
-        arrow.classList.add("landed");
+        arrow.classList.add("hit");
         setTimeout(() => {
-          arrow.style.transform = `translate(${dx - 16}px, ${dy - 16}px) rotate(-18deg) scale(1)`;
-        }, 30);
+          arrow.style.transform = `translate(${targetX - 17}px, ${targetY - 17}px) scale(1)`;
+        }, 25);
       }
 
-      const hitBull = radius <= 18;
+      // Внутреннее кольцо соответствует радиусу до 24px на доске 140x140
+      const hitInnerRing = dist <= 24;
       setTimeout(() => {
-        if (hitBull) {
-          const payout = Math.round(stake * 1.75);
+        if (hitInnerRing) {
+          const payout = Math.round(stake * 1.55);
           setBal(bal() + payout);
-          setResult("Попадание в центр", payout - stake, "win");
+          recordWin(payout - stake);
+          setResult("Попадание во внутреннее кольцо", payout - stake, "win");
           sendToBot({ action: "round_result", mode: state.mode, bet: stake, delta: payout - stake, payout });
         } else {
-          setResult("Мимо центра доски", -stake, "lose");
+          setResult("Нужно попасть во внутреннее кольцо", -stake, "lose");
           sendToBot({ action: "round_result", mode: state.mode, bet: stake, delta: -stake, payout: 0 });
         }
         state.busy = false;
-      }, 450);
+      }, 400);
     }
 
-    /* Админ-действия */
     function admPickTarget() {
       const val = (document.getElementById("adminTargetInput").value || "").trim();
-      if (!val) {
-        showToast("Введите цель");
-        return;
-      }
+      if (!val) return showToast("Введите цель");
       state.adminTarget = val;
       document.getElementById("adminTargetMeta").textContent = `Цель: ${val}`;
       showToast(`Цель: ${val}`);
@@ -1560,8 +1803,9 @@
 
     document.getElementById("customBetInput").addEventListener("change", sanitizeBet);
 
+    syncCurrentPlayerInList();
     renderAvatar();
     renderAll();
   </script>
 </body>
-</html>
+  </html>
