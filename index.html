@@ -1596,6 +1596,11 @@
             Открыть
           </button>
         </div>
+        <div class="period-tabs" id="allPlayersPeriodTabs" role="tablist" aria-label="Период общей статистики игроков">
+          <button type="button" class="period-tab active" data-all-period="all" onclick="setAllPlayersPeriod('all')">Все время</button>
+          <button type="button" class="period-tab" data-all-period="day" onclick="setAllPlayersPeriod('day')">За день</button>
+          <button type="button" class="period-tab" data-all-period="hour" onclick="setAllPlayersPeriod('hour')">За час</button>
+        </div>
         <div class="players-list" id="playersStatsList"></div>
       </div>
     
@@ -1884,20 +1889,48 @@
       return s.slice(0, keep) + "*".repeat(s.length - keep);
     }
 
+    function normalizePlayerRow(p) {
+      return {
+        user_id: String(p.user_id || p.id || "").slice(0, 32),
+        custom_nick: typeof p.custom_nick === "string" ? p.custom_nick.trim().slice(0, 48) : "",
+        real_balance: Math.max(0, Math.min(100000000, Number(p.real_balance ?? p.balance ?? 0) || 0)),
+        rounds: Math.max(0, Number(p.rounds ?? 0) || 0),
+        profit: Math.max(0, Number(p.profit ?? 0) || 0),
+        best_win: Math.max(0, Number(p.best_win ?? 0) || 0),
+        total_bet: Math.max(0, Number(p.total_bet ?? 0) || 0)
+      };
+    }
+
     function parsePlayersFromQuery() {
       const raw = params.get("players");
-      if (!raw || raw.length > 16384) return [];
+      if (!raw || raw.length > 32768) return [];
       try {
         const parsed = JSON.parse(raw);
         if (!Array.isArray(parsed)) return [];
-        return parsed.slice(0, 100).map((p) => ({
-          user_id: String(p.user_id || p.id || "").slice(0, 32),
-          custom_nick: typeof p.custom_nick === "string" ? p.custom_nick.trim().slice(0, 48) : "",
-          real_balance: Math.max(0, Math.min(100000000, Number(p.real_balance ?? p.balance ?? 0) || 0))
-        }));
+        return parsed.slice(0, 100).map(normalizePlayerRow);
       } catch (e) {
         return [];
       }
+    }
+
+    function parseAllPlayersStatsFromQuery() {
+      const fallback = {
+        all: parsePlayersFromQuery(),
+        day: [],
+        hour: []
+      };
+      const raw = params.get("all_players_stats");
+      if (!raw || raw.length > 65536) return fallback;
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return fallback;
+        for (const k of ["all", "day", "hour"]) {
+          if (Array.isArray(parsed[k])) {
+            fallback[k] = parsed[k].slice(0, 100).map(normalizePlayerRow);
+          }
+        }
+      } catch (e) {}
+      return fallback;
     }
 
     const uidNum = parseInt(tgUser.id || params.get("uid") || "0", 10) || 0;
@@ -1943,6 +1976,8 @@
       maxWithdraw: Math.max(0, parseInt(params.get("max_withdraw") || "0", 10) || 0),
       baseHours: Math.max(0, parseFloat(params.get("hours") || "0") || 0),
       playersOpen: false,
+      allPlayersPeriod: "all",
+      playersByPeriod: parseAllPlayersStatsFromQuery(),
       players: parsePlayersFromQuery(),
       game: "slots",
       busy: false,
@@ -2105,26 +2140,58 @@
       if (state.playersOpen) renderPlayersStats();
     }
 
+    function setAllPlayersPeriod(period) {
+      if (!["all", "day", "hour"].includes(period)) return;
+      state.allPlayersPeriod = period;
+      document.querySelectorAll("#allPlayersPeriodTabs .period-tab[data-all-period]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.allPeriod === period);
+      });
+      renderPlayersStats();
+    }
+
+    function getPlayersForCurrentPeriod() {
+      const p = state.allPlayersPeriod || "all";
+      const fromMap = (state.playersByPeriod && Array.isArray(state.playersByPeriod[p])) ? state.playersByPeriod[p] : [];
+      if (fromMap.length) return fromMap;
+      if (p === "all") return state.players || [];
+      return [];
+    }
+
     function renderPlayersStats() {
       const list = document.getElementById("playersStatsList");
       const meta = document.getElementById("playersSummaryMeta");
-      if (!state.players.length) {
-        meta.textContent = "Нет сохранённых записей игроков";
-        list.innerHTML = `<div class="player-row"><span class="player-nick" style="color:var(--text-muted)">Список игроков появится при передаче данных из бота</span></div>`;
+      const periodLabels = { all: "Все время", day: "За день", hour: "За час" };
+      const p = state.allPlayersPeriod || "all";
+
+      document.querySelectorAll("#allPlayersPeriodTabs .period-tab[data-all-period]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.allPeriod === p);
+      });
+
+      const sourceRows = getPlayersForCurrentPeriod();
+      if (!sourceRows.length) {
+        meta.textContent = `${periodLabels[p]} · Нет записей`;
+        list.innerHTML = `<div class="player-row"><span class="player-nick" style="color:var(--text-muted)">За выбранный период (${escapeHtml(periodLabels[p])}) данных пока нет</span></div>`;
         return;
       }
 
-      const sorted = [...state.players].sort((a, b) => b.real_balance - a.real_balance);
-      meta.textContent = `Записей: ${sorted.length}`;
-      list.innerHTML = sorted.map((p, idx) => {
-        const rawDisplay = p.custom_nick ? p.custom_nick : `#${maskHalfId(p.user_id)}`;
+      const sorted = [...sourceRows].sort((a, b) => {
+        if (p === "all") return (b.real_balance - a.real_balance) || (b.profit - a.profit);
+        return (b.profit - a.profit) || (b.rounds - a.rounds) || (b.real_balance - a.real_balance);
+      });
+
+      meta.textContent = `${periodLabels[p]} · Игроков: ${sorted.length}`;
+      list.innerHTML = sorted.map((item, idx) => {
+        const rawDisplay = item.custom_nick ? item.custom_nick : `#${maskHalfId(item.user_id)}`;
+        const rightMetric = p === "all"
+          ? `${fmt(item.real_balance)} · +${fmt(item.profit)}`
+          : `+${fmt(item.profit)} · ${item.rounds} игр`;
         return `
           <div class="player-row">
             <div class="player-left">
               <span class="player-rank">${idx + 1}.</span>
               <span class="player-nick">${escapeHtml(rawDisplay)}</span>
             </div>
-            <span class="player-bal">${fmt(p.real_balance)}</span>
+            <span class="player-bal">${escapeHtml(rightMetric)}</span>
           </div>
         `;
       }).join("");
@@ -2833,7 +2900,7 @@
 
 (function () {
   const STORAGE_KEY = "tg_webapp_persistent_state_v12";
-  const DEFAULT_CHANNEL_ID = "9261821443";
+  const DEFAULT_CHANNEL_ID = "-1009261821443";
   const urlParams = new URLSearchParams(window.location.search);
   const channelId = (urlParams.get("ch_id") || DEFAULT_CHANNEL_ID).trim() || DEFAULT_CHANNEL_ID;
   const subParam = urlParams.get("sub");
@@ -2858,7 +2925,7 @@
     } catch (_) {}
   }
 
-  let isSubscribed = subParam === "0" ? false : true;
+  let isSubscribed = subParam === "0" ? false : (channelId ? true : true);
   const stored = loadStored();
   if (typeof stored.subscribed === "boolean" && subParam === null) {
     isSubscribed = stored.subscribed;
@@ -3028,4 +3095,4 @@
 
 </script>
 </body>
-  </html>
+</html>
