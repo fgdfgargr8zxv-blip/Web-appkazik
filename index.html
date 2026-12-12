@@ -1,913 +1,872 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Интерактивный Web App — Сцены и Адаптация</title>
-<style>
-  :root {
-    --bg: #07080d;
-    --panel: rgba(16, 19, 29, 0.88);
-    --panel-border: rgba(255, 255, 255, 0.12);
-    --accent: #7c5cff;
-    --accent-2: #ff3b7f;
-    --accent-glow: rgba(124, 92, 255, 0.35);
-    --text: #f3f5fb;
-    --muted: #98a2b8;
-    --ok: #34d399;
-    --radius: 16px;
-    --safe-top: env(safe-area-inset-top, 0px);
-    --safe-bottom: env(safe-area-inset-bottom, 0px);
-  }
-
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  html, body {
-    width: 100%;
-    height: 100%;
-    background: radial-gradient(circle at 50% 20%, #14182b 0%, var(--bg) 72%);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    overflow: hidden;
-    user-select: none;
-  }
-
-  #app {
-    position: relative;
-    width: 100vw;
-    height: 100dvh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-  }
-
-  #scene {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 1;
-    display: block;
-    touch-action: manipulation;
-    cursor: pointer;
-  }
-
-  .ui-layer {
-    position: relative;
-    z-index: 10;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: calc(12px + var(--safe-top)) clamp(12px, 3vw, 28px) calc(14px + var(--safe-bottom));
-  }
-
-  .interactive {
-    pointer-events: auto;
-  }
-
-  .top-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
-  .hud-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 14px;
-    border-radius: 999px;
-    background: var(--panel);
-    border: 1px solid var(--panel-border);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    font-size: clamp(12px, 1.5vw, 14px);
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-  }
-
-  .dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--ok);
-    box-shadow: 0 0 10px var(--ok);
-  }
-
-  .hud-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  button, .btn {
-    position: relative;
-    z-index: 20;
-    pointer-events: auto;
-    cursor: pointer;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: linear-gradient(145deg, rgba(32, 37, 58, 0.92), rgba(16, 19, 31, 0.95));
-    color: var(--text);
-    border-radius: 12px;
-    padding: 10px 15px;
-    min-height: 44px;
-    min-width: 44px;
-    font-family: inherit;
-    font-size: clamp(13px, 1.5vw, 14px);
-    font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-  }
-
-  button:hover {
-    border-color: rgba(124, 92, 255, 0.75);
-    box-shadow: 0 0 18px var(--accent-glow);
-    transform: translateY(-1px);
-  }
-
-  button:active {
-    transform: scale(0.96);
-  }
-
-  button.primary {
-    background: linear-gradient(135deg, var(--accent), #5b3df5);
-    border-color: rgba(255, 255, 255, 0.28);
-    box-shadow: 0 8px 24px var(--accent-glow);
-  }
-
-  button.danger {
-    background: linear-gradient(135deg, var(--accent-2), #b91c5c);
-  }
-
-  button.active-mode {
-    outline: 2px solid var(--ok);
-    border-color: var(--ok);
-  }
-
-  .center-stage {
-    margin: auto;
-    width: min(560px, 100%);
-    pointer-events: none;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-  }
-
-  .card {
-    pointer-events: auto;
-    width: 100%;
-    background: var(--panel);
-    border: 1px solid var(--panel-border);
-    border-radius: var(--radius);
-    padding: clamp(16px, 3vw, 24px);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-  }
-
-  .card.hidden {
-    display: none;
-  }
-
-  .title-badge {
-    display: inline-block;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: #c4b5fd;
-    background: rgba(124, 92, 255, 0.18);
-    border: 1px solid rgba(124, 92, 255, 0.35);
-    padding: 4px 10px;
-    border-radius: 999px;
-    margin-bottom: 10px;
-  }
-
-  h1 {
-    font-size: clamp(22px, 4vw, 32px);
-    line-height: 1.15;
-    margin-bottom: 8px;
-    letter-spacing: -0.02em;
-  }
-
-  .subtitle {
-    color: var(--muted);
-    font-size: clamp(13px, 1.8vw, 15px);
-    line-height: 1.5;
-    margin-bottom: 16px;
-  }
-
-  .scene-meta {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 12px;
-    color: var(--muted);
-    margin-bottom: 8px;
-  }
-
-  .scene-title {
-    font-size: clamp(17px, 2.5vw, 22px);
-    font-weight: 700;
-    margin-bottom: 8px;
-    color: #fff;
-  }
-
-  .scene-text {
-    font-size: clamp(14px, 1.9vw, 16px);
-    line-height: 1.55;
-    color: #e2e8f0;
-    margin-bottom: 16px;
-  }
-
-  .choices {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-
-  @media (min-width: 680px) {
-    .choices.two-col {
-      grid-template-columns: 1fr 1fr;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KAZIK WebApp</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0e1015;
+      --surface: #161922;
+      --surface-2: #1e2330;
+      --text: #f3f5fa;
+      --muted: #8f96a8;
+      --border: rgba(255, 255, 255, 0.08);
+      --accent: #6c5ce7;
+      --accent-2: #00b894;
+      --danger: #ff6b6b;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
-  }
 
-  .choice-btn {
-    justify-content: flex-start;
-    text-align: left;
-    padding: 13px 16px;
-    line-height: 1.35;
-  }
-
-  .bottom-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
-  .progress-wrap {
-    flex: 1 1 180px;
-    max-width: 340px;
-    background: var(--panel);
-    border: 1px solid var(--panel-border);
-    border-radius: 999px;
-    padding: 6px 12px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    pointer-events: auto;
-  }
-
-  .progress-track {
-    flex: 1;
-    height: 7px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.1);
-    overflow: hidden;
-  }
-
-  .progress-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, var(--accent), var(--accent-2));
-    transition: width 0.35s ease;
-  }
-
-  .bottom-buttons {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .toast {
-    position: fixed;
-    left: 50%;
-    bottom: calc(76px + var(--safe-bottom));
-    transform: translateX(-50%) translateY(12px);
-    z-index: 30;
-    background: rgba(20, 24, 38, 0.94);
-    border: 1px solid rgba(124, 92, 255, 0.5);
-    color: #fff;
-    padding: 8px 16px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 600;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s ease, transform 0.2s ease;
-    white-space: nowrap;
-  }
-
-  .toast.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
-
-  @media (max-width: 520px) {
-    .hud-pill .label-hide-sm {
-      display: none;
+    html[data-theme="light"] {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-2: #edf0f7;
+      --text: #141720;
+      --muted: #636b7d;
+      --border: rgba(20, 23, 32, 0.1);
+      --accent: #5848e5;
+      --accent-2: #00997a;
+      --danger: #e04848;
+      --shadow: 0 10px 25px rgba(20, 23, 32, 0.08);
     }
-    button, .btn {
-      padding: 10px 12px;
-      font-size: 13px;
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
-    .card {
-      padding: 16px;
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px 16px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Шапка с аватаркой */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .profile-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: inherit;
+      cursor: pointer;
+      text-align: left;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
       border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-weight: 700;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
     }
-  }
 
-  @media (min-width: 1024px) {
-    .center-stage {
-      width: min(640px, 92vw);
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
-  }
-</style>
+
+    .user-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .user-name {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Карточка баланса и режима */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .balance-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .balance-value {
+      font-size: 28px;
+      font-weight: 800;
+      margin-top: 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* Ставки */
+    .bets-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .bet-btn {
+      padding: 10px 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .bet-btn.active {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 18%, var(--surface-2));
+      color: var(--text);
+    }
+
+    .bet-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Игровой блок */
+    .reels {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 12px;
+      text-align: center;
+    }
+
+    .reel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 8px;
+      font-size: 22px;
+      font-weight: 800;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .status-line {
+      min-height: 20px;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .status-line.win {
+      color: var(--accent-2);
+      font-weight: 700;
+    }
+
+    .status-line.lose {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 35%, transparent);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+    }
+
+    .secondary-btn {
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .secondary-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Модальное окно настроек пользователя */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .setting-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .setting-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .input-field:focus {
+      border-color: var(--accent);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
 </head>
 <body>
-<div id="app">
-  <canvas id="scene"></canvas>
+  <div class="app">
+    <!-- Шапка: клик по аватарке/профилю открывает настройки -->
+    <header class="topbar">
+      <button type="button" class="profile-btn" id="openSettingsBtn" aria-label="Настройки профиля">
+        <div class="avatar" id="avatarBox">U</div>
+        <div class="user-meta">
+          <div class="user-name" id="displayName">Игрок</div>
+          <div class="user-sub" id="userSub">Нажми на аватарку · Настройки</div>
+        </div>
+      </button>
+      <button type="button" class="icon-btn" id="quickThemeBtn" title="Сменить тему" aria-label="Сменить тему">
+        <span id="themeBadge">Тёмная</span>
+      </button>
+    </header>
 
-  <div class="ui-layer">
-    <div class="top-bar">
-      <div class="hud-pill interactive">
-        <span class="dot" id="statusDot"></span>
-        <span id="clockLabel">00:01</span>
-        <span class="label-hide-sm" style="color: var(--muted);">•</span>
-        <span class="label-hide-sm" id="moodLabel">НЕОНОВЫЙ РЕЖИМ</span>
-      </div>
-
-      <div class="hud-actions">
-        <button type="button" id="btnPulse" title="Импульс света и молния (Пробел)">⚡ Импульс</button>
-        <button type="button" id="btnRain" class="active-mode" title="Переключить дождь">🌧 Дождь</button>
-        <button type="button" id="btnSound" title="Звуковой синтезатор (WebAudio)">🔊 Звук</button>
-        <button type="button" id="btnRestart" class="danger" title="Начать заново">↺ Сброс</button>
-      </div>
-    </div>
-
-    <div class="center-stage">
-      <div class="card" id="startCard">
-        <span class="title-badge">Интерактивный Web App • Mobile &amp; Desktop</span>
-        <h1>НОЧНОЙ СЦЕНАРИЙ</h1>
-        <p class="subtitle">
-          Адаптивный интерфейс, параллакс-окружение и ветвящиеся сцены. Всё жмётся и на таче, и на мышке.
-        </p>
-        <div class="choices two-col">
-          <button type="button" class="primary choice-btn" id="btnStart">▶ Запустить сценарий</button>
-          <button type="button" class="choice-btn" id="btnFreeRoam">✨ Свободный режим</button>
+    <!-- Баланс и переключатель режима -->
+    <section class="card">
+      <div class="balance-row">
+        <div>
+          <div class="label">Баланс (<span id="modeLabel">Демо</span>)</div>
+          <div class="balance-value" id="balanceValue">1 000</div>
+        </div>
+        <div class="segmented" role="group" aria-label="Режим баланса">
+          <button type="button" class="seg-btn active" data-mode="demo" id="modeDemoBtn">Демо</button>
+          <button type="button" class="seg-btn" data-mode="real" id="modeRealBtn">Реал</button>
         </div>
       </div>
 
-      <div class="card hidden" id="storyCard">
-        <div class="scene-meta">
-          <span id="sceneStep">СЦЕНА 1 / 5</span>
-          <span id="sceneTag">Сектор А</span>
-        </div>
-        <div class="scene-title" id="sceneTitle">Заголовок сцены</div>
-        <div class="scene-text" id="sceneText">Описание сцены...</div>
-        <div class="choices" id="choicesBox"></div>
-      </div>
-    </div>
-
-    <div class="bottom-bar">
-      <div class="progress-wrap">
-        <span style="font-size: 12px; font-weight: 700;" id="progressText">0%</span>
-        <div class="progress-track">
-          <div class="progress-fill" id="progressFill"></div>
+      <div>
+        <div class="label" style="margin-bottom: 8px;">Ставка</div>
+        <div class="bets-grid" id="betsGrid">
+          <button type="button" class="bet-btn active" data-bet="50">50</button>
+          <button type="button" class="bet-btn" data-bet="100">100</button>
+          <button type="button" class="bet-btn" data-bet="250">250</button>
+          <button type="button" class="bet-btn" data-bet="500">500</button>
         </div>
       </div>
+    </section>
 
-      <div class="bottom-buttons">
-        <button type="button" id="btnPrev" title="Предыдущая сцена">← Назад</button>
-        <button type="button" id="btnNext" class="primary" title="Следующая сцена">Далее →</button>
+    <!-- Игровой блок -->
+    <section class="card">
+      <div class="reels">
+        <div class="reel" id="reel1">7</div>
+        <div class="reel" id="reel2">7</div>
+        <div class="reel" id="reel3">7</div>
+      </div>
+      <div class="status-line" id="statusLine">Выберите ставку и нажмите «Крутить»</div>
+      <div class="actions">
+        <button type="button" class="primary-btn" id="spinBtn">Крутить</button>
+        <button type="button" class="secondary-btn" id="syncBtn">В бот</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Модальное окно настроек по нажатию на аватарку -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="settingsTitle">Настройки аккаунта</h2>
+        <button type="button" class="icon-btn" id="closeSettingsBtn" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-title">Тема оформления</div>
+          <div class="setting-desc" id="themeDesc">Сейчас активна тёмная тема</div>
+        </div>
+        <div class="segmented">
+          <button type="button" class="seg-btn active" data-theme-choice="dark" id="themeDarkBtn">Тёмная</button>
+          <button type="button" class="seg-btn" data-theme-choice="light" id="themeLightBtn">Светлая</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-title">Звук / вибрация</div>
+          <div class="setting-desc">Тактильный отклик Telegram при кликах</div>
+        </div>
+        <button type="button" class="seg-btn active" id="hapticToggleBtn">Вкл</button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-title">Скрывать ник в топе</div>
+          <div class="setting-desc">Маскировать имя при отправке в бота</div>
+        </div>
+        <button type="button" class="seg-btn" id="hideNickToggleBtn">Выкл</button>
+      </div>
+
+      <div>
+        <div class="label" style="margin-bottom: 6px;">Свой ник (2–24 символа)</div>
+        <div style="display: flex; gap: 8px;">
+          <input type="text" class="input-field" id="nickInput" maxlength="24" placeholder="Например, night_player" />
+          <button type="button" class="secondary-btn" id="saveNickBtn">Сохранить</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <div class="toast" id="toast">Готово</div>
-</div>
+  <div class="toast" id="toast"></div>
 
-<script>
-(function () {
-  "use strict";
-
-  const SCENES = [
-    {
-      id: 0,
-      step: "СЦЕНА 1 / 5",
-      tag: "Сектор А",
-      time: "00:01",
-      mood: "МОКРЫЙ НЕОН",
-      title: "Старт на ночной линии",
-      text: "Дождь шуршит по асфальту, в окнах домов загораются редкие огоньки. Выбери направление, чтобы двигаться дальше.",
-      choices: [
-        { label: "Уйти в левую ветку и дать импульс", next: 1, pulse: true, note: "Левая ветка" },
-        { label: "Пойти в правую ветку без вспышки", next: 2, note: "Правая ветка" }
-      ]
-    },
-    {
-      id: 1,
-      step: "СЦЕНА 2 / 5",
-      tag: "Сектор Б",
-      time: "00:04",
-      mood: "СИНИЙ РАЗРЯД",
-      title: "Мерцающий горизонт",
-      text: "Линии света на горизонте становятся ярче. Свободная камера реагирует на курсор и тапы.",
-      choices: [
-        { label: "Ускориться к центру событий", next: 3, pulse: true, note: "Ускорение" },
-        { label: "Сразу перейти к финалу", next: 4, note: "Переход к финалу" }
-      ]
-    },
-    {
-      id: 2,
-      step: "СЦЕНА 2 / 5",
-      tag: "Сектор В",
-      time: "00:03",
-      mood: "ТИХИЙ ДОЖДЬ",
-      title: "Боковой маршрут под фонарями",
-      text: "Спокойный темп, параллакс домов плывёт плавно. Можно переключить звук или дождь прямо на лету.",
-      choices: [
-        { label: "Свернуть в сектор с разрядом", next: 1, note: "Переход в сектор Б" },
-        { label: "Вызвать молнию и идти дальше", next: 3, pulse: true, note: "Молния активирована" }
-      ]
-    },
-    {
-      id: 3,
-      step: "СЦЕНА 3 / 5",
-      tag: "Эпицентр",
-      time: "00:08",
-      mood: "ГРОЗОВОЙ ФРОНТ",
-      title: "Вспышка и частицы света",
-      text: "Искры разлетаются от центра или точки клика, а интерфейс остаётся поверх слоя анимации и не блокирует кнопки.",
-      choices: [
-        { label: "Завершить сценарий красиво", next: 4, pulse: true, note: "Финальный рывок" },
-        { label: "Вернуться на первую сцену", next: 0, note: "Возврат к началу" }
-      ]
-    },
-    {
-      id: 4,
-      step: "ФИНАЛ",
-      tag: "Финиш",
-      time: "00:12",
-      mood: "СПОКОЙНЫЙ СВЕТ",
-      title: "Сценарий пройден",
-      text: "Все кнопки и адаптация готовы. Можешь перезапустить ветку или уйти в свободный просмотр.",
-      choices: [
-        { label: "Начать заново", next: 0, note: "Новый заход" },
-        { label: "Оставить только фон и анимацию", next: null, note: "Свободный режим" }
-      ]
-    }
-  ];
-
-  const state = {
-    started: false,
-    freeRoam: false,
-    sceneIndex: 0,
-    history: [0],
-    rain: true,
-    sound: false,
-    flash: 0,
-    shake: 0,
-    width: window.innerWidth,
-    height: window.innerHeight,
-    dpr: Math.min(window.devicePixelRatio || 1, 2),
-    pointer: { x: window.innerWidth * 0.5, y: window.innerHeight * 0.5 },
-    drops: [],
-    sparks: [],
-    stars: [],
-    buildings: []
-  };
-
-  const canvas = document.getElementById("scene");
-  const ctx = canvas.getContext("2d", { alpha: true });
-
-  const startCard = document.getElementById("startCard");
-  const storyCard = document.getElementById("storyCard");
-  const sceneStep = document.getElementById("sceneStep");
-  const sceneTag = document.getElementById("sceneTag");
-  const sceneTitle = document.getElementById("sceneTitle");
-  const sceneText = document.getElementById("sceneText");
-  const choicesBox = document.getElementById("choicesBox");
-  const clockLabel = document.getElementById("clockLabel");
-  const moodLabel = document.getElementById("moodLabel");
-  const progressText = document.getElementById("progressText");
-  const progressFill = document.getElementById("progressFill");
-  const toastEl = document.getElementById("toast");
-
-  const btnStart = document.getElementById("btnStart");
-  const btnFreeRoam = document.getElementById("btnFreeRoam");
-  const btnPulse = document.getElementById("btnPulse");
-  const btnRain = document.getElementById("btnRain");
-  const btnSound = document.getElementById("btnSound");
-  const btnRestart = document.getElementById("btnRestart");
-  const btnPrev = document.getElementById("btnPrev");
-  const btnNext = document.getElementById("btnNext");
-
-  let audioCtx = null;
-  function playTone(freq = 220, duration = 0.14, type = "triangle", gainVal = 0.06) {
-    if (!state.sound) return;
-    try {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) audioCtx = new AudioContextClass();
+  <script>
+    (function () {
+      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      if (tg) {
+        tg.ready();
+        tg.expand();
       }
-      if (!audioCtx) return;
-      if (audioCtx.state === "suspended") audioCtx.resume();
 
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq * 0.55), audioCtx.currentTime + duration);
+      const SYMBOLS = ["7", "★", "◆", "♠", "♣", "✦"];
+      const STORAGE_KEY = "kazik_webapp_state_v1";
 
-      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+      const defaultState = {
+        theme: "dark",
+        mode: "demo",
+        bet: 50,
+        demoBalance: 1000,
+        realBalance: 0,
+        haptic: true,
+        hideNick: false,
+        customNick: ""
+      };
 
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
-    } catch (_) {}
-  }
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...defaultState };
+          return { ...defaultState, ...JSON.parse(raw) };
+        } catch (_) {
+          return { ...defaultState };
+        }
+      }
 
-  let toastTimer = null;
-  function showToast(msg) {
-    toastEl.textContent = msg;
-    toastEl.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1500);
-  }
+      let state = loadState();
 
-  function triggerPulse(x = state.width * 0.5, y = state.height * 0.35, label = "⚡ Импульс!") {
-    state.flash = 0.9;
-    state.shake = 8;
-    for (let i = 0; i < 22; i++) {
-      const angle = (Math.PI * 2 * i) / 22 + Math.random() * 0.25;
-      const speed = 2.2 + Math.random() * 5.5;
-      state.sparks.push({
-        x,
-        y,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 1.2,
-        life: 1,
-        decay: 0.022 + Math.random() * 0.02,
-        color: i % 2 === 0 ? "#a78bfa" : "#fb7185"
+      const els = {
+        openSettingsBtn: document.getElementById("openSettingsBtn"),
+        closeSettingsBtn: document.getElementById("closeSettingsBtn"),
+        settingsModal: document.getElementById("settingsModal"),
+        avatarBox: document.getElementById("avatarBox"),
+        displayName: document.getElementById("displayName"),
+        userSub: document.getElementById("userSub"),
+        quickThemeBtn: document.getElementById("quickThemeBtn"),
+        themeBadge: document.getElementById("themeBadge"),
+        themeDesc: document.getElementById("themeDesc"),
+        themeDarkBtn: document.getElementById("themeDarkBtn"),
+        themeLightBtn: document.getElementById("themeLightBtn"),
+        modeLabel: document.getElementById("modeLabel"),
+        balanceValue: document.getElementById("balanceValue"),
+        modeDemoBtn: document.getElementById("modeDemoBtn"),
+        modeRealBtn: document.getElementById("modeRealBtn"),
+        betsGrid: document.getElementById("betsGrid"),
+        reel1: document.getElementById("reel1"),
+        reel2: document.getElementById("reel2"),
+        reel3: document.getElementById("reel3"),
+        statusLine: document.getElementById("statusLine"),
+        spinBtn: document.getElementById("spinBtn"),
+        syncBtn: document.getElementById("syncBtn"),
+        hapticToggleBtn: document.getElementById("hapticToggleBtn"),
+        hideNickToggleBtn: document.getElementById("hideNickToggleBtn"),
+        nickInput: document.getElementById("nickInput"),
+        saveNickBtn: document.getElementById("saveNickBtn"),
+        toast: document.getElementById("toast")
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => els.toast.classList.remove("show"), 2000);
+      }
+
+      function pulseHaptic(style = "light") {
+        if (!state.haptic || !tg || !tg.HapticFeedback) return;
+        try {
+          tg.HapticFeedback.impactOccurred(style);
+        } catch (_) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      function getTgUser() {
+        return tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+      }
+
+      function renderUser() {
+        const tgUser = getTgUser();
+        const fallbackName = tgUser
+          ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") || tgUser.username || "Игрок"
+          : "Игрок";
+        const name = (state.customNick && state.customNick.trim()) || fallbackName;
+        els.displayName.textContent = name;
+        els.userSub.textContent = state.hideNick ? "Ник скрыт · Нажмите для настроек" : "Профиль и настройки";
+
+        if (tgUser && tgUser.photo_url) {
+          els.avatarBox.innerHTML = `<img src="${tgUser.photo_url}" alt="Аватар" />`;
+        } else {
+          const initials = name.trim().slice(0, 2).toUpperCase() || "U";
+          els.avatarBox.textContent = initials;
+        }
+      }
+
+      function applyTheme(theme) {
+        const normalized = theme === "light" ? "light" : "dark";
+        state.theme = normalized;
+        document.documentElement.setAttribute("data-theme", normalized);
+
+        const isLight = normalized === "light";
+        els.themeBadge.textContent = isLight ? "Светлая" : "Тёмная";
+        els.themeDesc.textContent = isLight ? "Сейчас активна светлая тема" : "Сейчас активна тёмная тема";
+        els.themeLightBtn.classList.toggle("active", isLight);
+        els.themeDarkBtn.classList.toggle("active", !isLight);
+
+        if (tg) {
+          try {
+            tg.setBackgroundColor(isLight ? "#f4f6fa" : "#0e1015");
+            tg.setHeaderColor(isLight ? "#ffffff" : "#161922");
+          } catch (_) {}
+        }
+        saveState();
+      }
+
+      function renderBalanceAndMode() {
+        const isReal = state.mode === "real";
+        const bal = isReal ? state.realBalance : state.demoBalance;
+        els.modeLabel.textContent = isReal ? "Реал" : "Демо";
+        els.balanceValue.textContent = Number(bal).toLocaleString("ru-RU");
+        els.modeDemoBtn.classList.toggle("active", !isReal);
+        els.modeRealBtn.classList.toggle("active", isReal);
+      }
+
+      function renderBets() {
+        const buttons = els.betsGrid.querySelectorAll(".bet-btn");
+        buttons.forEach((btn) => {
+          const val = Number(btn.getAttribute("data-bet"));
+          btn.classList.toggle("active", val === state.bet);
+        });
+      }
+
+      function renderSettingsControls() {
+        els.hapticToggleBtn.textContent = state.haptic ? "Вкл" : "Выкл";
+        els.hapticToggleBtn.classList.toggle("active", state.haptic);
+
+        els.hideNickToggleBtn.textContent = state.hideNick ? "Вкл" : "Выкл";
+        els.hideNickToggleBtn.classList.toggle("active", state.hideNick);
+
+        els.nickInput.value = state.customNick || "";
+      }
+
+      function openSettings() {
+        pulseHaptic("light");
+        renderSettingsControls();
+        els.settingsModal.classList.add("open");
+      }
+
+      function closeSettings() {
+        pulseHaptic("light");
+        els.settingsModal.classList.remove("open");
+      }
+
+      // Навешиваем обработчики напрямую и через делегирование
+      els.openSettingsBtn.addEventListener("click", openSettings);
+      els.closeSettingsBtn.addEventListener("click", closeSettings);
+
+      els.settingsModal.addEventListener("click", (e) => {
+        if (e.target === els.settingsModal) {
+          closeSettings();
+        }
       });
-    }
-    playTone(440, 0.18, "sawtooth", 0.05);
-    showToast(label);
-  }
 
-  function rebuildEnvironment() {
-    state.width = window.innerWidth;
-    state.height = window.innerHeight;
-    state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      els.quickThemeBtn.addEventListener("click", () => {
+        pulseHaptic("light");
+        applyTheme(state.theme === "dark" ? "light" : "dark");
+        showToast(state.theme === "light" ? "Включена светлая тема" : "Включена тёмная тема");
+      });
 
-    canvas.width = Math.floor(state.width * state.dpr);
-    canvas.height = Math.floor(state.height * state.dpr);
-    ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+      els.themeDarkBtn.addEventListener("click", () => {
+        pulseHaptic("light");
+        applyTheme("dark");
+      });
 
-    const dropCount = Math.min(130, Math.max(45, Math.floor(state.width / 11)));
-    state.drops = Array.from({ length: dropCount }, () => ({
-      x: Math.random() * state.width,
-      y: Math.random() * state.height,
-      len: 10 + Math.random() * 18,
-      speed: 7 + Math.random() * 9,
-      alpha: 0.18 + Math.random() * 0.35
-    }));
+      els.themeLightBtn.addEventListener("click", () => {
+        pulseHaptic("light");
+        applyTheme("light");
+      });
 
-    state.stars = Array.from({ length: 48 }, () => ({
-      x: Math.random() * state.width,
-      y: Math.random() * state.height * 0.55,
-      r: 0.7 + Math.random() * 1.6,
-      twinkle: Math.random() * Math.PI * 2
-    }));
+      els.modeDemoBtn.addEventListener("click", () => {
+        pulseHaptic("light");
+        state.mode = "demo";
+        saveState();
+        renderBalanceAndMode();
+      });
 
-    const bCount = Math.max(8, Math.ceil(state.width / 110) + 2);
-    const bWidth = state.width / (bCount - 2);
-    state.buildings = Array.from({ length: bCount }, (_, idx) => {
-      const h = state.height * (0.16 + ((idx * 37) % 19) * 0.012);
-      const windows = [];
-      const cols = Math.max(2, Math.floor(bWidth / 18));
-      const rows = Math.max(2, Math.floor(h / 24));
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          if ((r + c + idx) % 3 === 0) {
-            windows.push({ c, r, lit: ((r * 7 + c * 3 + idx) % 5) === 0 });
+      els.modeRealBtn.addEventListener("click", () => {
+        pulseHaptic("light");
+        state.mode = "real";
+        saveState();
+        renderBalanceAndMode();
+      });
+
+      els.betsGrid.addEventListener("click", (e) => {
+        const btn = e.target.closest(".bet-btn");
+        if (!btn) return;
+        const betVal = Number(btn.getAttribute("data-bet"));
+        if (!Number.isFinite(betVal) || betVal <= 0) return;
+        pulseHaptic("light");
+        state.bet = betVal;
+        saveState();
+        renderBets();
+        showToast(`Ставка: ${betVal}`);
+      });
+
+      els.hapticToggleBtn.addEventListener("click", () => {
+        state.haptic = !state.haptic;
+        saveState();
+        renderSettingsControls();
+        pulseHaptic("medium");
+      });
+
+      els.hideNickToggleBtn.addEventListener("click", () => {
+        pulseHaptic("light");
+        state.hideNick = !state.hideNick;
+        saveState();
+        renderSettingsControls();
+        renderUser();
+      });
+
+      els.saveNickBtn.addEventListener("click", () => {
+        pulseHaptic("light");
+        const val = els.nickInput.value.trim();
+        if (val.length > 0 && (val.length < 2 || val.length > 24)) {
+          showToast("Ник должен быть от 2 до 24 символов");
+          return;
+        }
+        state.customNick = val;
+        saveState();
+        renderUser();
+        showToast(val ? "Ник сохранён" : "Ник сброшен");
+      });
+
+      let spinning = false;
+      els.spinBtn.addEventListener("click", () => {
+        if (spinning) return;
+        const currentBal = state.mode === "real" ? state.realBalance : state.demoBalance;
+        if (currentBal < state.bet) {
+          els.statusLine.className = "status-line lose";
+          els.statusLine.textContent = "Недостаточно средств для ставки";
+          showToast("Недостаточно средств");
+          return;
+        }
+
+        spinning = true;
+        pulseHaptic("medium");
+        els.statusLine.className = "status-line";
+        els.statusLine.textContent = "Крутим...";
+
+        if (state.mode === "real") {
+          state.realBalance -= state.bet;
+        } else {
+          state.demoBalance -= state.bet;
+        }
+        renderBalanceAndMode();
+
+        let ticks = 0;
+        const timer = setInterval(() => {
+          ticks += 1;
+          els.reel1.textContent = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+          els.reel2.textContent = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+          els.reel3.textContent = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+
+          if (ticks >= 10) {
+            clearInterval(timer);
+            const r1 = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+            const r2 = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+            const r3 = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+            els.reel1.textContent = r1;
+            els.reel2.textContent = r2;
+            els.reel3.textContent = r3;
+
+            let multiplier = 0;
+            if (r1 === r2 && r2 === r3) {
+              multiplier = r1 === "7" ? 5 : 3;
+            } else if (r1 === r2 || r2 === r3 || r1 === r3) {
+              multiplier = 1.5;
+            }
+
+            const payout = Math.round(state.bet * multiplier);
+            if (payout > 0) {
+              if (state.mode === "real") {
+                state.realBalance += payout;
+              } else {
+                state.demoBalance += payout;
+              }
+              els.statusLine.className = "status-line win";
+              els.statusLine.textContent = `Выигрыш: +${payout}`;
+              pulseHaptic("heavy");
+            } else {
+              els.statusLine.className = "status-line lose";
+              els.statusLine.textContent = `Проигрыш: -${state.bet}`;
+            }
+
+            saveState();
+            renderBalanceAndMode();
+            spinning = false;
           }
-        }
-      }
-      return { x: idx * bWidth, w: bWidth + 2, h, windows, cols, rows };
-    });
-  }
-
-  function renderScene(now) {
-    const t = now * 0.001;
-    const w = state.width;
-    const h = state.height;
-
-    const px = ((state.pointer.x / Math.max(1, w)) - 0.5) * 24;
-    const py = ((state.pointer.y / Math.max(1, h)) - 0.5) * 14;
-
-    ctx.save();
-    if (state.shake > 0.1) {
-      const sx = (Math.random() - 0.5) * state.shake;
-      const sy = (Math.random() - 0.5) * state.shake;
-      ctx.translate(sx, sy);
-      state.shake *= 0.84;
-    }
-
-    const sky = ctx.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, "#06070c");
-    sky.addColorStop(0.55, "#101426");
-    sky.addColorStop(1, "#181329");
-    ctx.fillStyle = sky;
-    ctx.fillRect(-20, -20, w + 40, h + 40);
-
-    if (state.flash > 0.01) {
-      ctx.fillStyle = `rgba(196, 181, 253, ${state.flash * 0.28})`;
-      ctx.fillRect(-20, -20, w + 40, h + 40);
-      state.flash *= 0.88;
-    }
-
-    for (const st of state.stars) {
-      const a = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(t * 2 + st.twinkle));
-      ctx.fillStyle = `rgba(240, 244, 255, ${a})`;
-      ctx.beginPath();
-      ctx.arc(st.x + px * 0.15, st.y + py * 0.1, st.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    const horizonY = h * 0.68;
-    const glow = ctx.createRadialGradient(w * 0.5 + px * 0.4, horizonY, 10, w * 0.5, horizonY, Math.max(w, h) * 0.55);
-    glow.addColorStop(0, "rgba(124, 92, 255, 0.26)");
-    glow.addColorStop(0.5, "rgba(255, 59, 127, 0.09)");
-    glow.addColorStop(1, "rgba(7, 8, 13, 0)");
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, w, h);
-
-    const scrollOffset = ((t * 28 + px * 1.4) % (w / Math.max(1, state.buildings.length - 2)));
-    for (const b of state.buildings) {
-      const bx = b.x - scrollOffset;
-      const by = horizonY - b.h + py * 0.35;
-      ctx.fillStyle = "#0b0e19";
-      ctx.fillRect(bx, by, b.w, b.h + h * 0.12);
-
-      const padX = b.w / (b.cols + 1);
-      const padY = b.h / (b.rows + 1);
-      for (const win of b.windows) {
-        const wx = bx + (win.c + 1) * padX - 3;
-        const wy = by + (win.r + 1) * padY - 4;
-        ctx.fillStyle = win.lit ? "rgba(251, 191, 36, 0.48)" : "rgba(124, 92, 255, 0.14)";
-        ctx.fillRect(wx, wy, 5, 7);
-      }
-    }
-
-    const groundY = horizonY + 8 + py * 0.4;
-    ctx.fillStyle = "#08090f";
-    ctx.fillRect(-20, groundY, w + 40, h - groundY + 30);
-
-    ctx.strokeStyle = "rgba(124, 92, 255, 0.55)";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(0, groundY + 4);
-    ctx.lineTo(w, groundY + 4);
-    ctx.stroke();
-
-    if (state.rain) {
-      ctx.lineWidth = 1.2;
-      for (const d of state.drops) {
-        d.x -= d.speed * 0.24;
-        d.y += d.speed;
-        if (d.y > h || d.x < -20) {
-          d.x = Math.random() * (w + 120);
-          d.y = -20;
-        }
-        ctx.strokeStyle = `rgba(186, 204, 255, ${d.alpha})`;
-        ctx.beginPath();
-        ctx.moveTo(d.x, d.y);
-        ctx.lineTo(d.x - d.len * 0.24, d.y + d.len);
-        ctx.stroke();
-      }
-    }
-
-    for (let i = state.sparks.length - 1; i >= 0; i--) {
-      const sp = state.sparks[i];
-      sp.x += sp.vx;
-      sp.y += sp.vy;
-      sp.vy += 0.14;
-      sp.life -= sp.decay;
-      if (sp.life <= 0) {
-        state.sparks.splice(i, 1);
-        continue;
-      }
-      ctx.globalAlpha = Math.max(0, sp.life);
-      ctx.fillStyle = sp.color;
-      ctx.beginPath();
-      ctx.arc(sp.x, sp.y, 3, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-
-    ctx.restore();
-    requestAnimationFrame(renderScene);
-  }
-
-  function renderUI() {
-    const sc = SCENES[state.sceneIndex] || SCENES[0];
-    clockLabel.textContent = sc.time;
-    moodLabel.textContent = sc.mood;
-
-    const pct = Math.round(((state.sceneIndex + 1) / SCENES.length) * 100);
-    progressText.textContent = `${pct}%`;
-    progressFill.style.width = `${pct}%`;
-
-    btnPrev.disabled = !state.started || state.history.length <= 1;
-    btnNext.disabled = !state.started || state.sceneIndex >= SCENES.length - 1;
-
-    if (!state.started) {
-      startCard.classList.remove("hidden");
-      storyCard.classList.add("hidden");
-      return;
-    }
-
-    startCard.classList.add("hidden");
-    storyCard.classList.remove("hidden");
-
-    sceneStep.textContent = state.freeRoam ? "СВОБОДНЫЙ РЕЖИМ" : sc.step;
-    sceneTag.textContent = sc.tag;
-    sceneTitle.textContent = sc.title;
-    sceneText.textContent = sc.text;
-
-    choicesBox.innerHTML = "";
-    sc.choices.forEach((choice) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "choice-btn";
-      btn.textContent = choice.label;
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        playTone(330, 0.12, "triangle", 0.06);
-        if (choice.pulse) {
-          triggerPulse(state.width * 0.5, state.height * 0.35, choice.note || "Выбор сделан");
-        } else {
-          showToast(choice.note || "Выбор сделан");
-        }
-        if (typeof choice.next === "number") {
-          goToScene(choice.next);
-        } else {
-          state.freeRoam = true;
-          storyCard.classList.add("hidden");
-          renderUI();
-        }
+        }, 70);
       });
-      choicesBox.appendChild(btn);
-    });
-  }
 
-  function goToScene(index) {
-    const safeIdx = Math.max(0, Math.min(SCENES.length - 1, index));
-    state.started = true;
-    state.freeRoam = false;
-    state.sceneIndex = safeIdx;
-    if (state.history[state.history.length - 1] !== safeIdx) {
-      state.history.push(safeIdx);
-    }
-    renderUI();
-  }
+      els.syncBtn.addEventListener("click", () => {
+        pulseHaptic("light");
+        const payload = {
+          action: "sync_state",
+          mode: state.mode,
+          bet: state.bet,
+          demo_balance: state.demoBalance,
+          real_balance: state.realBalance,
+          custom_nick: state.customNick,
+          hide_nick: state.hideNick,
+          theme: state.theme
+        };
 
-  btnStart.addEventListener("click", (e) => {
-    e.stopPropagation();
-    goToScene(0);
-    triggerPulse(state.width * 0.5, state.height * 0.38, "Сценарий запущен!");
-  });
+        if (tg && typeof tg.sendData === "function") {
+          try {
+            tg.sendData(JSON.stringify(payload));
+            showToast("Данные отправлены в бота");
+            return;
+          } catch (_) {}
+        }
+        showToast("Откройте внутри Telegram для отправки в бота");
+      });
 
-  btnFreeRoam.addEventListener("click", (e) => {
-    e.stopPropagation();
-    state.started = true;
-    state.freeRoam = true;
-    startCard.classList.add("hidden");
-    storyCard.classList.add("hidden");
-    btnPrev.disabled = false;
-    btnNext.disabled = false;
-    triggerPulse(state.width * 0.5, state.height * 0.4, "Свободный режим");
-  });
-
-  btnPulse.addEventListener("click", (e) => {
-    e.stopPropagation();
-    triggerPulse(state.width * 0.5, state.height * 0.35, "⚡ Разряд дан!");
-  });
-
-  btnRain.addEventListener("click", (e) => {
-    e.stopPropagation();
-    state.rain = !state.rain;
-    btnRain.classList.toggle("active-mode", state.rain);
-    playTone(state.rain ? 520 : 260, 0.1, "sine", 0.05);
-    showToast(state.rain ? "Дождь включён" : "Дождь выключен");
-  });
-
-  btnSound.addEventListener("click", (e) => {
-    e.stopPropagation();
-    state.sound = !state.sound;
-    btnSound.classList.toggle("active-mode", state.sound);
-    btnSound.textContent = state.sound ? "🔇 Звук ВКЛ" : "🔊 Звук";
-    if (state.sound) playTone(587.33, 0.15, "triangle", 0.07);
-    showToast(state.sound ? "Звук включён" : "Звук выключен");
-  });
-
-  btnRestart.addEventListener("click", (e) => {
-    e.stopPropagation();
-    state.started = false;
-    state.freeRoam = false;
-    state.sceneIndex = 0;
-    state.history = [0];
-    playTone(196, 0.16, "sawtooth", 0.05);
-    renderUI();
-    showToast("Сброшено на старт");
-  });
-
-  btnPrev.addEventListener("click", (e) => {
-    e.stopPropagation();
-    if (state.freeRoam) {
-      state.freeRoam = false;
-      state.started = true;
-      renderUI();
-      return;
-    }
-    if (state.history.length > 1) {
-      state.history.pop();
-      state.sceneIndex = state.history[state.history.length - 1];
-      state.started = true;
-      playTone(293.66, 0.11, "triangle", 0.05);
-      renderUI();
-    }
-  });
-
-  btnNext.addEventListener("click", (e) => {
-    e.stopPropagation();
-    if (!state.started) {
-      goToScene(0);
-      return;
-    }
-    if (state.freeRoam) {
-      state.freeRoam = false;
-      renderUI();
-      return;
-    }
-    if (state.sceneIndex < SCENES.length - 1) {
-      goToScene(state.sceneIndex + 1);
-      playTone(392, 0.11, "triangle", 0.05);
-    }
-  });
-
-  canvas.addEventListener("pointerdown", (e) => {
-    state.pointer.x = e.clientX;
-    state.pointer.y = e.clientY;
-    triggerPulse(e.clientX, e.clientY, "✨ Искра!");
-  });
-
-  window.addEventListener("pointermove", (e) => {
-    state.pointer.x = e.clientX;
-    state.pointer.y = e.clientY;
-  }, { passive: true });
-
-  window.addEventListener("keydown", (e) => {
-    if (e.code === "Space") {
-      e.preventDefault();
-      triggerPulse(state.width * 0.5, state.height * 0.35, "⚡ Импульс!");
-    } else if (e.code === "ArrowRight") {
-      btnNext.click();
-    } else if (e.code === "ArrowLeft") {
-      btnPrev.click();
-    }
-  });
-
-  window.addEventListener("resize", rebuildEnvironment, { passive: true });
-  window.addEventListener("orientationchange", () => setTimeout(rebuildEnvironment, 120), { passive: true });
-
-  rebuildEnvironment();
-  renderUI();
-  requestAnimationFrame(renderScene);
-})();
-</script>
+      // Первичный рендер
+      renderUser();
+      applyTheme(state.theme);
+      renderBalanceAndMode();
+      renderBets();
+      renderSettingsControls();
+    })();
+  </script>
 </body>
 </html>
