@@ -1441,6 +1441,91 @@
       box-shadow: 0 0 14px var(--accent-soft);
     }
 
+
+    /* Smooth collapsible drawers, lists & modal animations */
+    .settings-drawer {
+      display: grid;
+      grid-template-rows: 0fr;
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 1px solid transparent;
+      opacity: 0;
+      transform: translateY(-4px);
+      overflow: hidden;
+      transition:
+        grid-template-rows 0.32s var(--ease-spring),
+        margin-top 0.32s var(--ease-spring),
+        padding-top 0.32s var(--ease-spring),
+        border-color 0.25s var(--ease-smooth),
+        opacity 0.24s var(--ease-smooth),
+        transform 0.32s var(--ease-spring);
+    }
+    .settings-drawer > * {
+      min-height: 0;
+    }
+    .settings-drawer.open {
+      grid-template-rows: 1fr;
+      margin-top: 11px;
+      padding-top: 11px;
+      border-top-color: var(--border);
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .players-list {
+      display: grid;
+      grid-template-rows: 0fr;
+      gap: 0;
+      max-height: 0;
+      overflow-y: auto;
+      margin-top: 0;
+      opacity: 0;
+      transform: translateY(4px);
+      transition:
+        grid-template-rows 0.32s var(--ease-spring),
+        max-height 0.34s var(--ease-spring),
+        margin-top 0.28s var(--ease-spring),
+        gap 0.28s var(--ease-spring),
+        opacity 0.24s var(--ease-smooth),
+        transform 0.32s var(--ease-spring);
+    }
+    .players-list.open {
+      grid-template-rows: repeat(auto-fill, minmax(0, auto));
+      gap: 6px;
+      max-height: 185px;
+      margin-top: 8px;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .nick-modal-backdrop {
+      display: flex;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s var(--ease-smooth);
+    }
+    .nick-modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .nick-modal {
+      transform: translateY(14px) scale(0.96);
+      opacity: 0;
+      transition: transform 0.32s var(--ease-spring), opacity 0.24s var(--ease-smooth);
+    }
+    .nick-modal-backdrop.open .nick-modal {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
   </style>
 </head>
 <body data-theme="emerald">
@@ -2063,6 +2148,7 @@
       autoInterval: 5
     };
 
+    window.state = state;
     saveTheme(state.theme);
 
     function currentPlayedHours() {
@@ -2323,7 +2409,10 @@
     }
 
     function renderAll() {
-      document.body.dataset.theme = state.theme;
+      if (state.theme && THEMES[state.theme]) {
+        document.body.dataset.theme = state.theme;
+        saveTheme(state.theme);
+      }
       document.querySelectorAll(".theme-chip[data-theme-choice]").forEach((chip) => {
         chip.classList.toggle("active", chip.dataset.themeChoice === state.theme);
       });
@@ -3137,14 +3226,23 @@
   let selectedValue = 25;
   let selectedAsset = "USDT";
 
+  const STARS_PACK_MAP = {
+    25: { rate: 10, credits: 250 },
+    100: { rate: 12, credits: 1200 },
+    250: { rate: 14, credits: 3500 },
+    500: { rate: 16, credits: 8000 }
+  };
+
   function calcStarsPack(starsCount) {
     const s = Math.max(1, Math.min(50000, parseInt(starsCount || 0, 10) || 0));
-    let rate = 10;
+    if (Object.prototype.hasOwnProperty.call(STARS_PACK_MAP, s)) {
+      return { stars: s, rate: STARS_PACK_MAP[s].rate, credits: STARS_PACK_MAP[s].credits };
+    }
+    let rate = 8;
     if (s >= 500) rate = 16;
     else if (s >= 250) rate = 14;
     else if (s >= 100) rate = 12;
     else if (s >= 25) rate = 10;
-    else rate = 8;
     return { stars: s, rate, credits: s * rate };
   }
 
@@ -3345,35 +3443,46 @@
       const botUsername = (urlParams.get("bot_user") || "Kazinohuesosov_bot").replace(/^@/, "");
       const sbpParamUrl = (urlParams.get("sbp_url") || "").trim();
       const rocketParamUrl = (urlParams.get("rocket_url") || "https://t.me/xrocket").trim();
+      const starsInt = Math.max(1, Math.min(50000, parseInt(String(rawVal || 25), 10) || 25));
+
       const targetUrl = selectedMethod === "crypto"
         ? rocketParamUrl
         : (selectedMethod === "sbp" && sbpParamUrl
             ? sbpParamUrl
-            : (selectedMethod === "stars"
-                ? "https://t.me/" + botUsername + "?start=topup_stars_" + encodeURIComponent(String(Math.max(1, parseInt(rawVal || 25, 10) || 25))) + "_" + modeKey
-                : "https://t.me/" + botUsername + "?start=topup_" + selectedMethod + "_" + encodeURIComponent(String(rawVal))));
+            : ("https://t.me/" + botUsername + "?start=topup_" + selectedMethod + "_" + encodeURIComponent(String(selectedMethod === "stars" ? starsInt : rawVal)) + "_" + modeKey));
 
       if (extLink && extLinkBox) {
         extLink.href = targetUrl;
         extLink.textContent = selectedMethod === "crypto"
           ? "↗ Перейти в xRocket для оплаты"
-          : (selectedMethod === "sbp" ? "↗ Перейти к форме СБП" : "↗ Перейти в бота за счётом ⭐");
+          : (selectedMethod === "sbp" ? "↗ Перейти к форме СБП" : "↗ Открыть бота для счёта ⭐");
         extLinkBox.style.display = "block";
       }
 
-      if (window.Telegram && window.Telegram.WebApp) {
+      const tgWebApp = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      if (tgWebApp && typeof tgWebApp.sendData === "function") {
         try {
-          if (typeof window.Telegram.WebApp.sendData === "function") {
-            window.Telegram.WebApp.sendData(JSON.stringify(payload));
+          if (statusText) {
+            statusText.textContent = selectedMethod === "stars"
+              ? "Отправка запроса в бота: счёт на " + starsInt + " ⭐..."
+              : "Отправка запроса в бота...";
+          }
+          tgWebApp.sendData(JSON.stringify(payload));
+          return;
+        } catch (_) {}
+      }
+
+      // Fallback if opened in regular browser outside Telegram WebApp
+      if (tgWebApp) {
+        try {
+          if (targetUrl.startsWith("https://t.me/") && typeof tgWebApp.openTelegramLink === "function") {
+            tgWebApp.openTelegramLink(targetUrl);
+          } else if (typeof tgWebApp.openLink === "function") {
+            tgWebApp.openLink(targetUrl);
           }
         } catch (_) {}
-        try {
-          if (targetUrl.startsWith("https://t.me/") && typeof window.Telegram.WebApp.openTelegramLink === "function") {
-            window.Telegram.WebApp.openTelegramLink(targetUrl);
-          } else if (typeof window.Telegram.WebApp.openLink === "function") {
-            window.Telegram.WebApp.openLink(targetUrl);
-          }
-        } catch (_) {}
+      } else if (targetUrl && targetUrl !== "#") {
+        window.open(targetUrl, "_blank", "noopener,noreferrer");
       }
     });
   }
