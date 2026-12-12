@@ -1224,6 +1224,174 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
+  
+    .edit-nick-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.2s var(--ease-bounce), background 0.2s, border-color 0.2s;
+    }
+
+    .edit-nick-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .edit-nick-btn:active {
+      transform: scale(0.9);
+    }
+
+    .nick-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      background: rgba(4, 6, 5, 0.78);
+      backdrop-filter: blur(10px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .nick-modal-backdrop.open {
+      display: flex;
+    }
+
+    .nick-modal {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 15px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .period-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .period-tab {
+      padding: 6px 8px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-family: 'Manrope', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease-smooth);
+    }
+
+    .period-tab.active {
+      color: var(--text);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+  
+    .sub-gate-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(9, 11, 18, 0.92);
+      backdrop-filter: blur(10px);
+    }
+    .sub-gate-overlay.active {
+      display: flex;
+    }
+    .sub-gate-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card-bg, #151926);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .sub-gate-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .sub-gate-desc {
+      font-size: 13px;
+      opacity: 0.85;
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+    .sub-gate-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .topup-section {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .topup-methods {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .topup-method-btn {
+      padding: 9px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: inherit;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .topup-method-btn.active {
+      border-color: #4f8cff;
+      background: rgba(79, 140, 255, 0.22);
+    }
+    .topup-amounts {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .topup-amt-btn {
+      padding: 7px 6px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.03);
+      color: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .topup-amt-btn.active {
+      border-color: #2ecc71;
+      background: rgba(46, 204, 113, 0.2);
+    }
+
   </style>
 </head>
 <body data-theme="emerald">
@@ -1250,6 +1418,9 @@
         <path d="M5.2 19.2C6.4 16.2 9 14.5 12 14.5C15 14.5 17.6 16.2 18.8 19.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
       </symbol>
 
+      <symbol id="ic-pencil" viewBox="0 0 24 24" fill="none">
+        <path d="M16.862 3.487a2.25 2.25 0 1 1 3.182 3.182L7.5 19.213l-4.243 1.06 1.06-4.242L16.862 3.487Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+      </symbol>
       <symbol id="ic-gear" viewBox="0 0 24 24" fill="none">
         <path d="M12 15.2A3.2 3.2 0 1 0 12 8.8A3.2 3.2 0 1 0 12 15.2Z" stroke="currentColor" stroke-width="1.7" />
         <path d="M19.4 13.5V10.5L17.2 9.9A5.4 5.4 0 0 0 16.6 8.4L17.9 6.5L15.8 4.4L13.9 5.7A5.4 5.4 0 0 0 12.4 5.1L11.8 2.9H8.8L8.2 5.1A5.4 5.4 0 0 0 6.7 5.7L4.8 4.4L2.7 6.5L4 8.4A5.4 5.4 0 0 0 3.4 9.9L1.2 10.5V13.5L3.4 14.1A5.4 5.4 0 0 0 4 15.6L2.7 17.5L4.8 19.6L6.7 18.3A5.4 5.4 0 0 0 8.2 18.9L8.8 21.1H11.8L12.4 18.9A5.4 5.4 0 0 0 13.9 18.3L15.8 19.6L17.9 17.5L16.6 15.6A5.4 5.4 0 0 0 17.2 14.1L19.4 13.5Z" transform="translate(1.7 0)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
@@ -1327,7 +1498,12 @@
             </div>
           </div>
           <div style="min-width:0; flex:1;">
-            <div class="profile-name" id="profileTitle">Игрок</div>
+            <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+              <div class="profile-name" id="profileTitle">Игрок</div>
+              <button type="button" class="edit-nick-btn" id="openNickEditorBtn" aria-label="Изменить кастомный ник" onclick="openNickModal()">
+                <svg width="13" height="13"><use href="#ic-pencil"></use></svg>
+              </button>
+            </div>
             <div class="profile-sub">
               <span id="profileSub">@player</span>
               <span class="pill-tag" id="profileIdTag">ID #0000</span>
@@ -1373,6 +1549,12 @@
           </div>
         </div>
 
+        <div class="period-tabs" role="tablist" aria-label="Период статистики">
+          <button type="button" class="period-tab active" data-period="all" onclick="setStatsPeriod('all')">За всё время</button>
+          <button type="button" class="period-tab" data-period="day" onclick="setStatsPeriod('day')">За день</button>
+          <button type="button" class="period-tab" data-period="hour" onclick="setStatsPeriod('hour')">За час</button>
+        </div>
+
         <div class="mini-stats">
           <div class="mini-stat">
             <div class="mini-stat-v" id="stReal">0</div>
@@ -1416,6 +1598,27 @@
         </div>
         <div class="players-list" id="playersStatsList"></div>
       </div>
+    
+      <div class="card topup-section" id="profileTopupSection">
+        <div style="font-weight:700;font-size:14px;">💳 Пополнение</div>
+        <div class="topup-methods" role="group" aria-label="Способ пополнения">
+          <button type="button" class="topup-method-btn active" data-topup-method="stars">⭐ Звёзды</button>
+          <button type="button" class="topup-method-btn" data-topup-method="sbp">🏦 СБП</button>
+          <button type="button" class="topup-method-btn" data-topup-method="crypto">🪙 Криптовалюта</button>
+        </div>
+        <div class="topup-amounts" role="group" aria-label="Сумма пополнения">
+          <button type="button" class="topup-amt-btn active" data-topup-amount="100">+100</button>
+          <button type="button" class="topup-amt-btn" data-topup-amount="500">+500</button>
+          <button type="button" class="topup-amt-btn" data-topup-amount="1000">+1 000</button>
+          <button type="button" class="topup-amt-btn" data-topup-amount="5000">+5 000</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input id="topupCustomInput" type="number" min="1" max="100000000" value="100" aria-label="Сумма пополнения" style="flex:1;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:rgba(0,0,0,0.25);color:inherit;" />
+          <button id="topupSubmitBtn" type="button" class="btn btn-primary" style="white-space:nowrap;">Пополнить</button>
+        </div>
+        <div id="topupStatusText" style="margin-top:8px;font-size:12px;opacity:0.85;">Способ: Звёзды · Сумма: 100</div>
+      </div>
+
     </section>
 
     <section id="view-bets" class="view-panel">
@@ -1531,6 +1734,24 @@
     </button>
   </nav>
 
+    <div class="nick-modal-backdrop" id="nickModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="nickModalTitle">
+    <div class="nick-modal">
+      <div class="sec-head" style="margin-bottom:0;">
+        <span class="sec-title" id="nickModalTitle">Кастомный ник</span>
+        <button type="button" class="bet-pill" onclick="closeNickModal()">Закрыть</button>
+      </div>
+      <div class="sec-meta" id="tgFixedNickHint">TG-ник фиксирован и не меняется. Без кастомного ника для других показывается полускрытый ID.</div>
+      <input type="text" id="customNickInput" class="bet-input" maxlength="32" placeholder="Введите свой ник (до 32 символов)" />
+      <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;cursor:pointer;">
+        <input type="checkbox" id="hideNickCheckbox" />
+        <span>Скрыть ник (показывать полускрытый ID)</span>
+      </label>
+      <div class="bet-row">
+        <button type="button" class="btn-primary" style="flex:1;" onclick="saveCustomNickSettings()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
@@ -1630,21 +1851,30 @@
     }
 
     function effectiveMult(baseMult, betAmount = state.bet) {
-      if (baseMult <= 1) return 1.0;
+      const numBase = Number(baseMult) || 0;
+      if (numBase <= 0) return 0;
+      // Коэффициент около 1x (например 1.00): чистый возврат ставки без минуса
+      if (numBase <= 1.02) return 1.0;
+
       const safeBet = Math.max(MIN_BET, Number(betAmount) || MIN_BET);
       const damping = getBetDampingFactor(safeBet);
-      const bonus = (baseMult - 1) * damping;
+      const bonus = Math.max(0.08, (numBase - 1) * damping);
       let finalMult = 1 + bonus;
 
       const maxAllowedMult = 1 + MAX_PROFIT_CAP / safeBet;
       finalMult = Math.min(finalMult, maxAllowedMult);
-      return Number(Math.max(1.08, finalMult).toFixed(2));
+      // Гарантируем, что при выигрышном исходе множитель не ниже 1.05x
+      return Number(Math.max(1.05, finalMult).toFixed(2));
     }
 
     function calcCappedPayout(stake, mult) {
+      if (!mult || mult <= 0) return 0;
+      // При 1x возвращаем ровно ставку
+      if (Math.abs(mult - 1.0) < 0.001) return stake;
       const rawPayout = Math.round(stake * mult);
       const maxTotalPayout = stake + MAX_PROFIT_CAP;
-      return Math.min(rawPayout, maxTotalPayout);
+      // Выигрышная выплата всегда не меньше самой ставки
+      return Math.max(stake, Math.min(rawPayout, maxTotalPayout));
     }
 
     function maskHalfId(rawId) {
@@ -1673,6 +1903,30 @@
     const uidNum = parseInt(tgUser.id || params.get("uid") || "0", 10) || 0;
     const isAdminUser = ADMIN_IDS.has(uidNum);
 
+    function parseStatsFromQuery() {
+      const fallback = {
+        all: { rounds: 0, profit: 0, best_win: 0, total_bet: 0 },
+        day: { rounds: 0, profit: 0, best_win: 0, total_bet: 0 },
+        hour: { rounds: 0, profit: 0, best_win: 0, total_bet: 0 }
+      };
+      const raw = params.get("stats");
+      if (!raw) return fallback;
+      try {
+        const p = JSON.parse(raw);
+        for (const k of ["all", "day", "hour"]) {
+          if (p && typeof p[k] === "object" && p[k] !== null) {
+            fallback[k] = {
+              rounds: Math.max(0, parseInt(p[k].rounds || 0, 10) || 0),
+              profit: Math.max(0, parseInt(p[k].profit || 0, 10) || 0),
+              best_win: Math.max(0, parseInt(p[k].best_win || 0, 10) || 0),
+              total_bet: Math.max(0, parseInt(p[k].total_bet || 0, 10) || 0)
+            };
+          }
+        }
+      } catch (e) {}
+      return fallback;
+    }
+
     const state = {
       view: "profile",
       theme: getInitialTheme(),
@@ -1680,6 +1934,10 @@
       mode: params.get("mode") === "real" ? "real" : "demo",
       demo: Math.max(0, Math.min(10000000, parseInt(params.get("demo") || params.get("balance") || "1000", 10) || 1000)),
       real: Math.max(0, Math.min(10000000, parseInt(params.get("real") || "0", 10) || 0)),
+      customNick: (params.get("custom_nick") || "").trim().slice(0, 32),
+      hideNick: params.get("hide_nick") === "1",
+      statsPeriod: "all",
+      periodStats: parseStatsFromQuery(),
       bet: Math.max(MIN_BET, Math.min(MAX_BET, parseInt(params.get("bet") || "50", 10) || 50)),
       bestWin: Math.max(0, parseInt(params.get("best_win") || "0", 10) || 0),
       maxWithdraw: Math.max(0, parseInt(params.get("max_withdraw") || "0", 10) || 0),
@@ -1723,8 +1981,13 @@
     }
 
     function recordWin(netProfit) {
-      if (netProfit > state.bestWin) {
-        state.bestWin = Math.round(netProfit);
+      const p = Math.max(0, Math.round(netProfit));
+      if (p > state.bestWin) state.bestWin = p;
+      for (const k of ["all", "day", "hour"]) {
+        const st = state.periodStats[k] || { rounds: 0, profit: 0, best_win: 0, total_bet: 0 };
+        st.profit += p;
+        if (p > st.best_win) st.best_win = p;
+        state.periodStats[k] = st;
       }
     }
 
@@ -1762,6 +2025,8 @@
           demo: state.demo,
           real: state.real,
           theme: state.theme,
+          custom_nick: state.customNick,
+          hide_nick: state.hideNick,
           event_id: `${Date.now()}_${Math.floor(secureRandom() * 100000)}`
         }));
       } catch (e) {}
@@ -1884,16 +2149,25 @@
       document.getElementById("modeText").textContent = isReal ? "Реал" : "Демо";
       document.getElementById("modeSwitch").dataset.mode = state.mode;
 
-      const customNick = (params.get("nick") || "").trim().slice(0, 48);
-      const name = customNick || [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") || "Игрок";
-      document.getElementById("profileTitle").textContent = name;
-      document.getElementById("profileSub").textContent = tgUser.username ? `@${tgUser.username}` : "Профиль";
+      const tgNick = (params.get("nick") || "").trim().slice(0, 48) || [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") || "Игрок";
+      const displayName = (state.customNick && !state.hideNick) ? state.customNick : tgNick;
+      document.getElementById("profileTitle").textContent = displayName;
+      const handle = tgUser.username ? `@${tgUser.username}` : (params.get("user") ? `@${params.get("user")}` : "TG без @username");
+      document.getElementById("profileSub").textContent = state.customNick
+        ? `${tgNick} · ${handle}`
+        : `${handle} · ник не задан`;
       document.getElementById("profileIdTag").textContent = `ID #${maskHalfId(uidNum || params.get("uid") || "0000")}`;
+
+      document.querySelectorAll(".period-tab[data-period]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.period === state.statsPeriod);
+      });
+      const pStat = state.periodStats[state.statsPeriod] || { rounds: 0, profit: 0, best_win: 0, total_bet: 0 };
+      const shownBestWin = state.statsPeriod === "all" ? Math.max(state.bestWin, pStat.best_win) : pStat.best_win;
+      document.getElementById("stBestWin").textContent = fmt(shownBestWin);
 
       document.getElementById("stReal").textContent = fmt(state.real);
       document.getElementById("stDemo").textContent = fmt(state.demo);
       document.getElementById("stBet").textContent = fmt(state.bet);
-      document.getElementById("stBestWin").textContent = fmt(state.bestWin);
       document.getElementById("stMaxWithdraw").textContent = fmt(state.maxWithdraw);
       document.getElementById("stHours").textContent = `${currentPlayedHours()} ч`;
       document.getElementById("betActiveLabel").textContent = fmt(state.bet);
@@ -1991,10 +2265,12 @@
         if (counts[i] === 3) {
           const tripleM = effectiveMult(SLOT_SYMBOLS[i].baseTriple, betAmount);
           const pairM = effectiveMult(SLOT_SYMBOLS[i].basePair, betAmount);
+          const maxCapMult = Number((1 + MAX_PROFIT_CAP / Math.max(MIN_BET, Number(betAmount) || MIN_BET)).toFixed(2));
+          const boosted = Math.max(tripleM, Number((pairM + 0.25).toFixed(2)));
           return {
             type: "triple",
             sym: SLOT_SYMBOLS[i],
-            mult: Math.max(tripleM, Number((pairM + 0.15).toFixed(2)))
+            mult: Math.min(boosted, maxCapMult)
           };
         }
       }
@@ -2214,17 +2490,25 @@
       const outcome = evaluateSlotsOutcome(out, stake);
       if (outcome.type === "triple") {
         const payout = calcCappedPayout(stake, outcome.mult);
-        const profit = payout - stake;
+        const profit = Math.max(0, payout - stake);
         setBal(bal() + payout);
-        recordWin(profit);
-        setResult(`3× «${outcome.sym.label}» · ×${outcome.mult.toFixed(2)}`, profit, "win");
+        if (profit > 0) recordWin(profit);
+        setResult(
+          profit > 0 ? `3× «${outcome.sym.label}» · ×${outcome.mult.toFixed(2)}` : `Возврат ставки · ×${outcome.mult.toFixed(2)}`,
+          profit,
+          profit > 0 ? "win" : "neutral"
+        );
         sendToBot({ action: "spin_result", mode: state.mode, bet: stake, delta: profit, payout, mult: outcome.mult });
       } else if (outcome.type === "pair") {
         const payout = calcCappedPayout(stake, outcome.mult);
-        const profit = payout - stake;
+        const profit = Math.max(0, payout - stake);
         setBal(bal() + payout);
-        recordWin(profit);
-        setResult(`Дубль «${outcome.sym.label}» · ×${outcome.mult.toFixed(2)}`, profit, "win");
+        if (profit > 0) recordWin(profit);
+        setResult(
+          profit > 0 ? `Дубль «${outcome.sym.label}» · ×${outcome.mult.toFixed(2)}` : `Возврат ставки · ×${outcome.mult.toFixed(2)}`,
+          profit,
+          profit > 0 ? "win" : "neutral"
+        );
         sendToBot({ action: "spin_result", mode: state.mode, bet: stake, delta: profit, payout, mult: outcome.mult });
       } else {
         setResult("Без совпадения", -stake, "lose");
@@ -2259,10 +2543,14 @@
         if (baseM) {
           const mult = effectiveMult(baseM, stake);
           const payout = calcCappedPayout(stake, mult);
-          const profit = payout - stake;
+          const profit = Math.max(0, payout - stake);
           setBal(bal() + payout);
-          recordWin(profit);
-          setResult(`${roll} точек · ×${mult.toFixed(2)}`, profit, "win");
+          if (profit > 0) recordWin(profit);
+          setResult(
+            profit > 0 ? `${roll} точек · ×${mult.toFixed(2)}` : `${roll} точек · возврат ×${mult.toFixed(2)}`,
+            profit,
+            profit > 0 ? "win" : "neutral"
+          );
           sendToBot({ action: "round_result", mode: state.mode, bet: stake, delta: profit, payout, mult });
         } else {
           setResult(`${roll} точек (нужно от 3)`, -stake, "lose");
@@ -2414,10 +2702,14 @@
 
         if (ringResult.hit) {
           const payout = calcCappedPayout(stake, ringResult.mult);
-          const profit = payout - stake;
+          const profit = Math.max(0, payout - stake);
           setBal(bal() + payout);
-          recordWin(profit);
-          setResult(`${ringResult.ringName} · ×${ringResult.mult.toFixed(2)}`, profit, "win");
+          if (profit > 0) recordWin(profit);
+          setResult(
+            profit > 0 ? `${ringResult.ringName} · ×${ringResult.mult.toFixed(2)}` : `${ringResult.ringName} · возврат ×${ringResult.mult.toFixed(2)}`,
+            profit,
+            profit > 0 ? "win" : "neutral"
+          );
           sendToBot({ action: "round_result", mode: state.mode, bet: stake, delta: profit, payout, mult: ringResult.mult });
         } else {
           setResult(`${ringResult.ringName} · проигрыш`, -stake, "lose");
@@ -2425,6 +2717,49 @@
         }
         state.busy = false;
       }, 345);
+    }
+
+
+    function setStatsPeriod(period) {
+      if (!["all", "day", "hour"].includes(period)) return;
+      state.statsPeriod = period;
+      renderAll();
+    }
+
+    function openNickModal() {
+      const inp = document.getElementById("customNickInput");
+      const chk = document.getElementById("hideNickCheckbox");
+      const hint = document.getElementById("tgFixedNickHint");
+      const tgNick = (params.get("nick") || "").trim().slice(0, 48) || [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") || "Игрок";
+      hint.textContent = `Базовый Telegram-ник: ${tgNick} (не меняется). Если кастомный ник не задан или скрыт — в ленте/канале показывается полускрытый ID.`;
+      inp.value = state.customNick || "";
+      chk.checked = Boolean(state.hideNick);
+      document.getElementById("nickModalBackdrop").classList.add("open");
+      inp.focus();
+    }
+
+    function closeNickModal() {
+      document.getElementById("nickModalBackdrop").classList.remove("open");
+    }
+
+    function saveCustomNickSettings() {
+      const inp = document.getElementById("customNickInput");
+      const chk = document.getElementById("hideNickCheckbox");
+      const cleaned = (inp.value || "").replace(/[\x00-\x1F\x7F]/g, "").trim().slice(0, 32);
+      state.customNick = cleaned;
+      state.hideNick = Boolean(chk.checked);
+      syncCurrentPlayerInList();
+      renderAll();
+      closeNickModal();
+      showToast(state.hideNick ? "Ник скрыт (показан ID)" : (cleaned ? `Ник: ${cleaned}` : "Ник сброшен"));
+      sendToBot({
+        action: "set_nick",
+        mode: state.mode,
+        bet: state.bet,
+        delta: 0,
+        custom_nick: state.customNick,
+        hide_nick: state.hideNick
+      });
     }
 
     function admPickTarget() {
@@ -2494,5 +2829,203 @@
     renderAvatar();
     renderAll();
   </script>
+<script>
+
+(function () {
+  const STORAGE_KEY = "tg_webapp_persistent_state_v12";
+  const DEFAULT_CHANNEL_ID = "9261821443";
+  const urlParams = new URLSearchParams(window.location.search);
+  const channelId = (urlParams.get("ch_id") || DEFAULT_CHANNEL_ID).trim() || DEFAULT_CHANNEL_ID;
+  const subParam = urlParams.get("sub");
+
+  const chDisplay = document.getElementById("subChannelIdDisplay");
+  if (chDisplay) chDisplay.textContent = channelId;
+
+  function loadStored() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveStored(patch) {
+    try {
+      const current = loadStored();
+      const next = Object.assign({}, current, patch, { updatedAt: Date.now() });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch (_) {}
+  }
+
+  let isSubscribed = subParam === "0" ? false : true;
+  const stored = loadStored();
+  if (typeof stored.subscribed === "boolean" && subParam === null) {
+    isSubscribed = stored.subscribed;
+  }
+
+  const overlay = document.getElementById("subGateOverlay");
+  function syncSubscriptionGate() {
+    if (!overlay) return;
+    if (isSubscribed) {
+      overlay.classList.remove("active");
+    } else {
+      overlay.classList.add("active");
+    }
+    saveStored({ subscribed: isSubscribed, channelId });
+  }
+
+  const checkBtn = document.getElementById("subCheckBtn");
+  if (checkBtn) {
+    checkBtn.addEventListener("click", function () {
+      isSubscribed = true;
+      syncSubscriptionGate();
+      if (window.Telegram && window.Telegram.WebApp) {
+        try {
+          window.Telegram.WebApp.sendData(JSON.stringify({
+            action: "check_sub",
+            channel_id: channelId,
+            event_id: "sub_" + Date.now()
+          }));
+        } catch (_) {}
+      }
+    });
+  }
+
+  if (typeof window.state === "object" && window.state !== null) {
+    if (typeof stored.demo === "number" && !Number.isNaN(stored.demo)) window.state.demo = stored.demo;
+    if (typeof stored.real === "number" && !Number.isNaN(stored.real)) window.state.real = stored.real;
+    if (typeof stored.bet === "number" && !Number.isNaN(stored.bet)) window.state.bet = stored.bet;
+    if (typeof stored.bestWin === "number" && !Number.isNaN(stored.bestWin)) window.state.bestWin = stored.bestWin;
+    if (typeof stored.maxWithdraw === "number" && !Number.isNaN(stored.maxWithdraw)) window.state.maxWithdraw = stored.maxWithdraw;
+    if (typeof stored.customNick === "string") window.state.customNick = stored.customNick;
+    if (typeof stored.hideNick === "boolean") window.state.hideNick = stored.hideNick;
+    if (typeof stored.theme === "string") window.state.theme = stored.theme;
+  }
+
+  setInterval(function () {
+    if (typeof window.state === "object" && window.state !== null) {
+      saveStored({
+        demo: window.state.demo,
+        real: window.state.real,
+        bet: window.state.bet,
+        bestWin: window.state.bestWin,
+        maxWithdraw: window.state.maxWithdraw,
+        customNick: window.state.customNick,
+        hideNick: window.state.hideNick,
+        theme: window.state.theme,
+        subscribed: isSubscribed
+      });
+    }
+  }, 500);
+
+  window.addEventListener("beforeunload", function () {
+    if (typeof window.state === "object" && window.state !== null) {
+      saveStored({
+        demo: window.state.demo,
+        real: window.state.real,
+        bet: window.state.bet,
+        bestWin: window.state.bestWin,
+        maxWithdraw: window.state.maxWithdraw,
+        customNick: window.state.customNick,
+        hideNick: window.state.hideNick,
+        theme: window.state.theme,
+        subscribed: isSubscribed
+      });
+    }
+  });
+
+  let selectedMethod = "stars";
+  let selectedAmount = 100;
+  const methodLabels = { stars: "Звёзды", sbp: "СБП", crypto: "Криптовалюта" };
+
+  const methodBtns = document.querySelectorAll("[data-topup-method]");
+  const amtBtns = document.querySelectorAll("[data-topup-amount]");
+  const customInput = document.getElementById("topupCustomInput");
+  const submitBtn = document.getElementById("topupSubmitBtn");
+  const statusText = document.getElementById("topupStatusText");
+
+  function refreshTopupStatus() {
+    if (statusText) {
+      statusText.textContent = "Способ: " + (methodLabels[selectedMethod] || selectedMethod) + " · Сумма: " + selectedAmount;
+    }
+  }
+
+  methodBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      methodBtns.forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      selectedMethod = btn.getAttribute("data-topup-method") || "stars";
+      refreshTopupStatus();
+    });
+  });
+
+  amtBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      amtBtns.forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      selectedAmount = parseInt(btn.getAttribute("data-topup-amount") || "100", 10) || 100;
+      if (customInput) customInput.value = String(selectedAmount);
+      refreshTopupStatus();
+    });
+  });
+
+  if (customInput) {
+    customInput.addEventListener("input", function () {
+      const val = parseInt(customInput.value || "0", 10);
+      if (!Number.isNaN(val) && val > 0) {
+        selectedAmount = val;
+        refreshTopupStatus();
+      }
+    });
+  }
+
+  if (submitBtn) {
+    submitBtn.addEventListener("click", function () {
+      if (!isSubscribed) {
+        syncSubscriptionGate();
+        return;
+      }
+      const amt = customInput ? parseInt(customInput.value || "0", 10) : selectedAmount;
+      if (Number.isNaN(amt) || amt <= 0) return;
+
+      if (typeof window.state === "object" && window.state !== null) {
+        const modeKey = (window.state.mode === "demo") ? "demo" : "real";
+        window.state[modeKey] = (Number(window.state[modeKey]) || 0) + amt;
+        if (typeof window.renderAll === "function") {
+          window.renderAll();
+        }
+        saveStored({
+          demo: window.state.demo,
+          real: window.state.real,
+          subscribed: isSubscribed
+        });
+      }
+
+      if (statusText) {
+        statusText.textContent = "Зачислено +" + amt + " (" + (methodLabels[selectedMethod] || selectedMethod) + ")";
+      }
+
+      if (window.Telegram && window.Telegram.WebApp) {
+        try {
+          window.Telegram.WebApp.sendData(JSON.stringify({
+            action: "topup",
+            method: selectedMethod,
+            amount: amt,
+            mode: (window.state && window.state.mode === "demo") ? "demo" : "real",
+            event_id: "topup_" + Date.now()
+          }));
+        } catch (_) {}
+      }
+    });
+  }
+
+  syncSubscriptionGate();
+  if (typeof window.renderAll === "function") {
+    window.renderAll();
+  }
+})();
+
+</script>
 </body>
-</html>
+  </html>
