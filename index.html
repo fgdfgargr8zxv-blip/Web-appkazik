@@ -833,13 +833,14 @@
     }
 
     .cube-3d.rolling {
-      animation: cubeSpin3D 0.56s linear infinite;
+      transition: none !important;
+      animation: cubeSpin3D 0.45s linear infinite !important;
     }
 
     @keyframes cubeSpin3D {
-      0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1.06); }
-      50% { transform: rotateX(210deg) rotateY(190deg) rotateZ(90deg) scale(0.96); }
-      100% { transform: rotateX(360deg) rotateY(360deg) rotateZ(180deg) scale(1.06); }
+      0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1.05); }
+      50% { transform: rotateX(225deg) rotateY(195deg) rotateZ(90deg) scale(0.97); }
+      100% { transform: rotateX(360deg) rotateY(360deg) rotateZ(180deg) scale(1.05); }
     }
 
     .cube-face {
@@ -1397,9 +1398,7 @@
       0%, 100% { box-shadow: 0 6px 18px var(--accent-soft); }
       50% { box-shadow: 0 8px 26px var(--accent-glow); }
     }
-    .btn-primary, .g-tile.active, .period-tab.active {
-      animation: activeGlowPulse 2.8s var(--ease-smooth) infinite;
-    }
+    
 
   
     @keyframes breatheAura {
@@ -1422,12 +1421,8 @@
         filter: drop-shadow(0 12px 24px var(--accent-glow));
       }
     }
-    .topbar, .plush-hero-model, .cube-3d, .dartboard-svg {
-      animation: modelBreathe 4.2s var(--ease-smooth) infinite;
-    }
-    .card.breathe-card {
-      animation: breatheAura 5.4s var(--ease-smooth) infinite;
-    }
+    .dartboard-svg { display: block; }
+    
     .rank-delta-badge {
       display: inline-flex;
       align-items: center;
@@ -2021,13 +2016,24 @@
       return fallback;
     }
 
+    const PERSIST_KEY = `tg_webapp_state_v16_${uidNum || "anon"}`;
+    let savedLocal = null;
+    try {
+      const rawLocal = localStorage.getItem(PERSIST_KEY);
+      if (rawLocal) savedLocal = JSON.parse(rawLocal);
+    } catch (e) {}
+
     const state = {
       view: "profile",
-      theme: getInitialTheme(),
+      theme: (savedLocal && THEMES[savedLocal.theme]) ? savedLocal.theme : getInitialTheme(),
       settingsOpen: false,
-      mode: params.get("mode") === "real" ? "real" : "demo",
-      demo: Math.max(0, Math.min(10000000, parseInt(params.get("demo") || params.get("balance") || "1000", 10) || 1000)),
-      real: Math.max(0, Math.min(10000000, parseInt(params.get("real") || "0", 10) || 0)),
+      mode: (savedLocal && (savedLocal.mode === "real" || savedLocal.mode === "demo")) ? savedLocal.mode : (params.get("mode") === "real" ? "real" : "demo"),
+      demo: (savedLocal && typeof savedLocal.demo === "number")
+        ? Math.max(0, Math.min(10000000, savedLocal.demo))
+        : Math.max(0, Math.min(10000000, parseInt(params.get("demo") || params.get("balance") || "1000", 10) || 1000)),
+      real: (savedLocal && typeof savedLocal.real === "number")
+        ? Math.max(0, Math.min(10000000, savedLocal.real))
+        : Math.max(0, Math.min(10000000, parseInt(params.get("real") || "0", 10) || 0)),
       customNick: (params.get("custom_nick") || "").trim().slice(0, 32),
       hideNick: params.get("hide_nick") === "1",
       statsPeriod: "all",
@@ -2718,6 +2724,9 @@
       const cube = document.getElementById("cube3d");
       const roll = secureRandInt(6) + 1;
       if (cube) {
+        cube.style.transform = "";
+        cube.classList.remove("rolling");
+        void cube.offsetWidth;
         cube.classList.add("rolling");
       }
 
@@ -3340,7 +3349,9 @@
         ? rocketParamUrl
         : (selectedMethod === "sbp" && sbpParamUrl
             ? sbpParamUrl
-            : "https://t.me/" + botUsername + "?start=topup_" + selectedMethod + "_" + encodeURIComponent(String(rawVal)));
+            : (selectedMethod === "stars"
+                ? "https://t.me/" + botUsername + "?start=topup_stars_" + encodeURIComponent(String(Math.max(1, parseInt(rawVal || 25, 10) || 25))) + "_" + modeKey
+                : "https://t.me/" + botUsername + "?start=topup_" + selectedMethod + "_" + encodeURIComponent(String(rawVal))));
 
       if (extLink && extLinkBox) {
         extLink.href = targetUrl;
