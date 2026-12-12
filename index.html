@@ -1392,6 +1392,15 @@
       background: rgba(46, 204, 113, 0.2);
     }
 
+
+    @keyframes activeGlowPulse {
+      0%, 100% { box-shadow: 0 6px 18px var(--accent-soft); }
+      50% { box-shadow: 0 8px 26px var(--accent-glow); }
+    }
+    .btn-primary, .g-tile.active, .period-tab.active {
+      animation: activeGlowPulse 2.8s var(--ease-smooth) infinite;
+    }
+
   </style>
 </head>
 <body data-theme="emerald">
@@ -1549,11 +1558,7 @@
           </div>
         </div>
 
-        <div class="period-tabs" role="tablist" aria-label="Период статистики">
-          <button type="button" class="period-tab active" data-period="all" onclick="setStatsPeriod('all')">За всё время</button>
-          <button type="button" class="period-tab" data-period="day" onclick="setStatsPeriod('day')">За день</button>
-          <button type="button" class="period-tab" data-period="hour" onclick="setStatsPeriod('hour')">За час</button>
-        </div>
+
 
         <div class="mini-stats">
           <div class="mini-stat">
@@ -1611,17 +1616,17 @@
           <button type="button" class="topup-method-btn" data-topup-method="sbp">🏦 СБП</button>
           <button type="button" class="topup-method-btn" data-topup-method="crypto">🪙 Криптовалюта</button>
         </div>
-        <div class="topup-amounts" role="group" aria-label="Сумма пополнения">
-          <button type="button" class="topup-amt-btn active" data-topup-amount="100">+100</button>
-          <button type="button" class="topup-amt-btn" data-topup-amount="500">+500</button>
-          <button type="button" class="topup-amt-btn" data-topup-amount="1000">+1 000</button>
-          <button type="button" class="topup-amt-btn" data-topup-amount="5000">+5 000</button>
+        <div class="topup-amounts" role="group" aria-label="Пакет звёзд">
+          <button type="button" class="topup-amt-btn active" data-topup-stars="25" data-topup-amount="250">25 ⭐ → 250<br><span style="font-size:10px;opacity:0.75;">курс 1:10</span></button>
+          <button type="button" class="topup-amt-btn" data-topup-stars="100" data-topup-amount="1200">100 ⭐ → 1 200<br><span style="font-size:10px;opacity:0.75;">курс 1:12</span></button>
+          <button type="button" class="topup-amt-btn" data-topup-stars="250" data-topup-amount="3500">250 ⭐ → 3 500<br><span style="font-size:10px;opacity:0.75;">курс 1:14</span></button>
+          <button type="button" class="topup-amt-btn" data-topup-stars="500" data-topup-amount="8000">500 ⭐ → 8 000<br><span style="font-size:10px;opacity:0.75;">курс 1:16</span></button>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
-          <input id="topupCustomInput" type="number" min="1" max="100000000" value="100" aria-label="Сумма пополнения" style="flex:1;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:rgba(0,0,0,0.25);color:inherit;" />
-          <button id="topupSubmitBtn" type="button" class="btn btn-primary" style="white-space:nowrap;">Пополнить</button>
+          <input id="topupCustomInput" type="number" min="1" max="50000" value="25" aria-label="Количество звёзд" style="flex:1;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:rgba(0,0,0,0.25);color:inherit;" />
+          <button id="topupSubmitBtn" type="button" class="btn btn-primary" style="white-space:nowrap;">Оплатить звёздами</button>
         </div>
-        <div id="topupStatusText" style="margin-top:8px;font-size:12px;opacity:0.85;">Способ: Звёзды · Сумма: 100</div>
+        <div id="topupStatusText" style="margin-top:8px;font-size:12px;opacity:0.85;">Пакет: 25 ⭐ → 250 баланса (курс 1:10)</div>
       </div>
 
     </section>
@@ -2044,6 +2049,28 @@
       return Number(n || 0).toLocaleString("ru-RU");
     }
 
+    function hapticPulse(style = "light") {
+      try {
+        if (tg && tg.HapticFeedback) {
+          if (style === "success" || style === "error" || style === "warning") {
+            tg.HapticFeedback.notificationOccurred(style);
+            return;
+          }
+          if (style === "selection") {
+            tg.HapticFeedback.selectionChanged();
+            return;
+          }
+          tg.HapticFeedback.impactOccurred(style);
+          return;
+        }
+      } catch (e) {}
+      try {
+        if (navigator && typeof navigator.vibrate === "function") {
+          navigator.vibrate(style === "heavy" ? 28 : style === "medium" ? 18 : 10);
+        }
+      } catch (e) {}
+    }
+
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
@@ -2077,6 +2104,7 @@
 
     function applyTheme(themeKey, notify = true) {
       if (!THEMES[themeKey]) return;
+      hapticPulse("light");
       state.theme = themeKey;
       document.body.dataset.theme = themeKey;
       saveTheme(themeKey);
@@ -2142,6 +2170,7 @@
 
     function setAllPlayersPeriod(period) {
       if (!["all", "day", "hour"].includes(period)) return;
+      hapticPulse("selection");
       state.allPlayersPeriod = period;
       document.querySelectorAll("#allPlayersPeriodTabs .period-tab[data-all-period]").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.allPeriod === period);
@@ -2225,11 +2254,8 @@
         : `${handle} · ник не задан`;
       document.getElementById("profileIdTag").textContent = `ID #${maskHalfId(uidNum || params.get("uid") || "0000")}`;
 
-      document.querySelectorAll(".period-tab[data-period]").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.period === state.statsPeriod);
-      });
-      const pStat = state.periodStats[state.statsPeriod] || { rounds: 0, profit: 0, best_win: 0, total_bet: 0 };
-      const shownBestWin = state.statsPeriod === "all" ? Math.max(state.bestWin, pStat.best_win) : pStat.best_win;
+      const pStat = state.periodStats["all"] || { rounds: 0, profit: 0, best_win: 0, total_bet: 0 };
+      const shownBestWin = Math.max(state.bestWin, pStat.best_win);
       document.getElementById("stBestWin").textContent = fmt(shownBestWin);
 
       document.getElementById("stReal").textContent = fmt(state.real);
@@ -2269,6 +2295,7 @@
 
     function chooseGame(gameName) {
       if (state.busy) return;
+      hapticPulse("selection");
       state.game = gameName;
       state.minesActive = false;
       state.minesRevealed = false;
@@ -2526,6 +2553,7 @@
       }
       state.busy = true;
       const stake = state.bet;
+      hapticPulse("light");
       setBal(bal() - stake);
 
       const reels = [0, 1, 2].map((i) => document.getElementById(`r${i}`));
@@ -2559,7 +2587,7 @@
         const payout = calcCappedPayout(stake, outcome.mult);
         const profit = Math.max(0, payout - stake);
         setBal(bal() + payout);
-        if (profit > 0) recordWin(profit);
+        if (profit > 0) { recordWin(profit); hapticPulse("success"); }
         setResult(
           profit > 0 ? `3× «${outcome.sym.label}» · ×${outcome.mult.toFixed(2)}` : `Возврат ставки · ×${outcome.mult.toFixed(2)}`,
           profit,
@@ -2570,7 +2598,7 @@
         const payout = calcCappedPayout(stake, outcome.mult);
         const profit = Math.max(0, payout - stake);
         setBal(bal() + payout);
-        if (profit > 0) recordWin(profit);
+        if (profit > 0) { recordWin(profit); hapticPulse("success"); }
         setResult(
           profit > 0 ? `Дубль «${outcome.sym.label}» · ×${outcome.mult.toFixed(2)}` : `Возврат ставки · ×${outcome.mult.toFixed(2)}`,
           profit,
@@ -2578,6 +2606,7 @@
         );
         sendToBot({ action: "spin_result", mode: state.mode, bet: stake, delta: profit, payout, mult: outcome.mult });
       } else {
+        hapticPulse("error");
         setResult("Без совпадения", -stake, "lose");
         sendToBot({ action: "spin_result", mode: state.mode, bet: stake, delta: -stake, payout: 0 });
       }
@@ -2593,6 +2622,7 @@
       }
       state.busy = true;
       const stake = state.bet;
+      hapticPulse("light");
       setBal(bal() - stake);
 
       const cube = document.getElementById("cube3d");
@@ -2612,7 +2642,7 @@
           const payout = calcCappedPayout(stake, mult);
           const profit = Math.max(0, payout - stake);
           setBal(bal() + payout);
-          if (profit > 0) recordWin(profit);
+          if (profit > 0) { recordWin(profit); hapticPulse("success"); }
           setResult(
             profit > 0 ? `${roll} точек · ×${mult.toFixed(2)}` : `${roll} точек · возврат ×${mult.toFixed(2)}`,
             profit,
@@ -2691,6 +2721,7 @@
           applyMineTileDom(i, true);
         }
         syncMinesMetaAndButton();
+        hapticPulse("error");
         setResult("Подорвался на мине", -state.minesLockedBet, "lose");
         sendToBot({ action: "round_result", mode: state.mode, bet: state.minesLockedBet, delta: -state.minesLockedBet, payout: 0 });
       } else {
@@ -2713,6 +2744,7 @@
       }
       state.busy = true;
       const stake = state.bet;
+      hapticPulse("light");
       setBal(bal() - stake);
 
       const boardCenter = 82;
@@ -2771,7 +2803,7 @@
           const payout = calcCappedPayout(stake, ringResult.mult);
           const profit = Math.max(0, payout - stake);
           setBal(bal() + payout);
-          if (profit > 0) recordWin(profit);
+          if (profit > 0) { recordWin(profit); hapticPulse("success"); }
           setResult(
             profit > 0 ? `${ringResult.ringName} · ×${ringResult.mult.toFixed(2)}` : `${ringResult.ringName} · возврат ×${ringResult.mult.toFixed(2)}`,
             profit,
@@ -3003,8 +3035,19 @@
   });
 
   let selectedMethod = "stars";
-  let selectedAmount = 100;
-  const methodLabels = { stars: "Звёзды", sbp: "СБП", crypto: "Криптовалюта" };
+  let selectedStars = 25;
+  const methodLabels = { stars: "Звёзды (XTR)", sbp: "СБП", crypto: "Криптовалюта" };
+
+  function calcCreditsForStars(starsCount) {
+    const s = Math.max(1, Math.min(50000, parseInt(starsCount || 0, 10) || 0));
+    let rate = 10;
+    if (s >= 500) rate = 16;
+    else if (s >= 250) rate = 14;
+    else if (s >= 100) rate = 12;
+    else if (s >= 25) rate = 10;
+    else rate = 8;
+    return { stars: s, rate, credits: s * rate };
+  }
 
   const methodBtns = document.querySelectorAll("[data-topup-method]");
   const amtBtns = document.querySelectorAll("[data-topup-amount]");
@@ -3013,13 +3056,15 @@
   const statusText = document.getElementById("topupStatusText");
 
   function refreshTopupStatus() {
+    const calc = calcCreditsForStars(selectedStars);
     if (statusText) {
-      statusText.textContent = "Способ: " + (methodLabels[selectedMethod] || selectedMethod) + " · Сумма: " + selectedAmount;
+      statusText.textContent = "Пакет: " + calc.stars + " ⭐ → +" + calc.credits.toLocaleString("ru-RU") + " баланса (курс 1:" + calc.rate + ")";
     }
   }
 
   methodBtns.forEach(function (btn) {
     btn.addEventListener("click", function () {
+      if (typeof hapticPulse === "function") hapticPulse("selection");
       methodBtns.forEach(function (b) { b.classList.remove("active"); });
       btn.classList.add("active");
       selectedMethod = btn.getAttribute("data-topup-method") || "stars";
@@ -3029,10 +3074,11 @@
 
   amtBtns.forEach(function (btn) {
     btn.addEventListener("click", function () {
+      if (typeof hapticPulse === "function") hapticPulse("selection");
       amtBtns.forEach(function (b) { b.classList.remove("active"); });
       btn.classList.add("active");
-      selectedAmount = parseInt(btn.getAttribute("data-topup-amount") || "100", 10) || 100;
-      if (customInput) customInput.value = String(selectedAmount);
+      selectedStars = parseInt(btn.getAttribute("data-topup-stars") || btn.getAttribute("data-topup-amount") || "25", 10) || 25;
+      if (customInput) customInput.value = String(selectedStars);
       refreshTopupStatus();
     });
   });
@@ -3041,7 +3087,7 @@
     customInput.addEventListener("input", function () {
       const val = parseInt(customInput.value || "0", 10);
       if (!Number.isNaN(val) && val > 0) {
-        selectedAmount = val;
+        selectedStars = val;
         refreshTopupStatus();
       }
     });
@@ -3053,34 +3099,25 @@
         syncSubscriptionGate();
         return;
       }
-      const amt = customInput ? parseInt(customInput.value || "0", 10) : selectedAmount;
-      if (Number.isNaN(amt) || amt <= 0) return;
+      if (typeof hapticPulse === "function") hapticPulse("medium");
+      const rawAmt = customInput ? parseInt(customInput.value || "0", 10) : selectedStars;
+      if (Number.isNaN(rawAmt) || rawAmt <= 0) return;
 
-      if (typeof window.state === "object" && window.state !== null) {
-        const modeKey = (window.state.mode === "demo") ? "demo" : "real";
-        window.state[modeKey] = (Number(window.state[modeKey]) || 0) + amt;
-        if (typeof window.renderAll === "function") {
-          window.renderAll();
-        }
-        saveStored({
-          demo: window.state.demo,
-          real: window.state.real,
-          subscribed: isSubscribed
-        });
-      }
-
+      const calc = calcCreditsForStars(rawAmt);
       if (statusText) {
-        statusText.textContent = "Зачислено +" + amt + " (" + (methodLabels[selectedMethod] || selectedMethod) + ")";
+        statusText.textContent = "Запрос инвойса на " + calc.stars + " ⭐ (+" + calc.credits.toLocaleString("ru-RU") + ", курс 1:" + calc.rate + ")...";
       }
 
       if (window.Telegram && window.Telegram.WebApp) {
         try {
           window.Telegram.WebApp.sendData(JSON.stringify({
-            action: "topup",
+            action: "create_stars_invoice",
+            stars: calc.stars,
+            rate: calc.rate,
+            credits: calc.credits,
             method: selectedMethod,
-            amount: amt,
             mode: (window.state && window.state.mode === "demo") ? "demo" : "real",
-            event_id: "topup_" + Date.now()
+            event_id: "inv_" + Date.now()
           }));
         } catch (_) {}
       }
@@ -3095,4 +3132,4 @@
 
 </script>
 </body>
-</html>
+  </html>
